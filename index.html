@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Paddle Review · 發球特刊</title>
+<meta name="claude:search" content="一本可翻頁的匹克球線上雜誌特刊，主題是發球：整理 YouTube 上觀看數最高的五支發球長片教學。讀者可以看觀看數長條圖、五篇名師專欄與球場示意圖、勾選十項發球檢查清單，並用 45 分鐘訓練菜單的計時器在球場上練習。版面是象牙色紙張、墨色與酒紅色的運動雜誌風格，類似網球雜誌或跑步雜誌的專題。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+TC:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 高級運動雜誌的專題特刊，篤定、有出處、不喊口號
+   IDEA: 一本可以翻頁的紙本雜誌：The Paddle Review 發球特刊
+   PICTURE: 墨線球場圖與揮拍弧線、CSS 長條圖、可勾選的檢查清單與球場計時器
+   COLOUR and TYPE: 象牙紙、墨色、唯一強調色酒紅；Noto Serif TC、Playfair Display、IBM Plex Mono
+   LAYOUT: 固定刊頭與頁碼，一頁一篇；820px 以下雙欄收成單欄 */
+@font-face{font-family:'QuoteFix';src:local('Georgia'),local('Times New Roman'),local('Liberation Serif'),local('DejaVu Serif');unicode-range:U+2018-201D}
+:root{color-scheme:light;--paper:#F4F0E7;--ink:#161513;--red:#A3311D;--redl:#E58B76;--mute:#5f5a50;--soft:#E9E3D3;--amber:#B7862C;--green:#4F6B3A;
+--serif:'QuoteFix','Noto Serif TC','Songti TC','PMingLiU',Georgia,serif;--disp:'Playfair Display',Georgia,'Times New Roman','Noto Serif TC',serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--red);color:#fff}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.dark :focus-visible{outline-color:var(--redl)}
+[tabindex="-1"]:focus{outline:none}
+ul,ol{list-style:none}
+.ico{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* chrome */
+.top{position:fixed;inset:0 0 auto 0;height:52px;display:flex;align-items:center;gap:18px;padding:0 24px;background:var(--paper);border-bottom:1px solid var(--ink);z-index:30}
+.brand{display:inline-flex;align-items:center;gap:.26em;min-height:44px;font-family:var(--disp);font-weight:700;font-size:19px;white-space:nowrap;text-decoration:none}
+.brand i,.mh i{color:var(--red);font-style:italic}
+.issue{font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--mute);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top nav{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;font-family:var(--mono);font-size:13px;letter-spacing:.02em;border:1px solid var(--ink);padding:5px 12px;border-radius:2px;line-height:1.3;text-decoration:none;white-space:nowrap;color:inherit}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.pill{background:var(--red);color:#fff;border-color:var(--red);border-radius:99px}
+.pill:hover{background:#7f2515;border-color:#7f2515;color:#fff}
+.short{display:none}
+.prog{position:fixed;top:52px;left:0;right:0;height:2px;z-index:30}
+.prog b{display:block;height:2px;background:var(--red);width:0;transition:width .3s}
+main{position:fixed;inset:54px 0 46px 0;z-index:1}
+.slide{display:none;position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#bdb4a2 transparent}
+.slide.on{display:block}
+.top{view-transition-name:vtop}.folio{view-transition-name:vfolio}#slides{view-transition-name:vpage}
+@media(prefers-reduced-motion:no-preference){
+::view-transition-old(vpage){animation:vtOut .38s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(vpage){animation:vtIn .55s cubic-bezier(.16,1,.3,1) both}
+html[data-dir=back]::view-transition-old(vpage){animation-name:vtOutB}
+html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
+::view-transition-group(pgh){animation-duration:.6s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+::view-transition-old(pgh),::view-transition-new(pgh){height:100%;object-fit:none;object-position:left top}
+@keyframes vtOut{to{opacity:0;transform:translateX(-36px)}}
+@keyframes vtIn{from{opacity:0;transform:translateX(56px);clip-path:inset(0 0 0 14%)}to{opacity:1;transform:none;clip-path:inset(0)}}
+@keyframes vtOutB{to{opacity:0;transform:translateX(36px)}}
+@keyframes vtInB{from{opacity:0;transform:translateX(-56px);clip-path:inset(0 14% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+}
+.wrap{max-width:1180px;margin:0 auto;padding:38px 32px 80px}
+.folio{position:fixed;inset:auto 0 0 0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-top:1px solid var(--ink);background:var(--paper);z-index:30;font-family:var(--mono);font-size:13px;letter-spacing:.02em}
+.folio button{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:44px}
+.folio button:disabled{opacity:.25;cursor:default}
+.folio span{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* type */
+.h1{font-weight:900;font-size:clamp(30px,4.4vw,54px);line-height:1.15;letter-spacing:-.005em;text-wrap:balance;word-break:keep-all;overflow-wrap:break-word}
+.hno{font-family:var(--disp);font-style:italic;font-weight:700;color:var(--red);margin-right:.12em}
+.deck{font-size:18px;color:#3b372f;margin:16px 0 0;max-width:34em;text-wrap:pretty}
+.lede,.pts p,.fact p,.drill p,.tl p,.invite{text-wrap:pretty}
+.sec{font-family:var(--mono);font-size:13px;letter-spacing:.06em;border-bottom:2px solid var(--ink);padding-bottom:6px;margin:34px 0 0}
+.sec.first{margin-top:0}
+.nw{white-space:nowrap}
+.src{font-family:var(--mono);font-size:13px;line-height:1.8;color:var(--mute);margin-top:10px}
+.src a{color:var(--mute)}
+.disc{font-family:var(--mono);font-size:13px;line-height:1.65;color:var(--mute)}
+.pull{font-weight:700;font-size:clamp(22px,3vw,32px);line-height:1.45;border-left:4px solid var(--red);padding:4px 0 4px 22px;margin:34px 0 8px;text-wrap:balance}
+.pullby{font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--mute);padding-left:26px}
+.fact{background:var(--soft);border-left:3px solid var(--red);padding:16px 20px;margin-top:26px;font-size:15px}
+.fact b{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--red);font-weight:500;margin-bottom:4px}
+.fact p{line-height:1.7}
+.feature{background:var(--ink);color:var(--paper);padding:24px 28px;margin-top:30px}
+.feature h3{font-weight:700;font-size:20px;line-height:1.4;margin-bottom:10px}
+.feature ol{counter-reset:f}
+.feature li{counter-increment:f;display:flex;gap:14px;align-items:baseline;padding:11px 0;border-top:1px solid #4a463e;font-size:15.5px;line-height:1.7}
+.feature li::before{content:counter(f);font-family:var(--disp);font-style:italic;font-weight:700;font-size:24px;color:var(--redl);min-width:22px}
+.feature li b{display:block;color:#fff}
+
+/* cover */
+#s1 .wrap{padding-top:0}
+.mast{background:var(--ink);color:var(--paper);margin:0 calc(50% - 50vw) 36px;padding:30px 24px 24px;text-align:center}
+.issueline{font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:#b9b3a5;margin-bottom:8px}
+.mh{font-family:var(--disp);font-weight:900;font-size:clamp(48px,11vw,160px);line-height:1;letter-spacing:-.02em}
+.mh i{color:var(--redl)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 54px}
+#s1 .h1{font-size:clamp(36px,5vw,64px);line-height:1.08}
+.h1 .sub{display:block;font-size:.5em;font-weight:700;line-height:1.3;margin-top:.45em;color:#3b372f}
+.lede{margin-top:22px;font-size:17px;max-width:36em}
+.dropcap::first-letter{float:left;font-weight:900;font-size:3.6em;line-height:.9;padding:.04em .1em 0 0;color:var(--red)}
+.lines{margin-top:26px}
+.cl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:10px 0;min-height:48px;border-top:1px solid var(--ink);text-decoration:none}
+.lines li:last-child .cl{border-bottom:1px solid var(--ink)}
+.cl i{font-family:var(--disp);font-style:italic;font-weight:700;color:var(--red);font-size:21px}
+.cl span{font-weight:600}
+.cl span small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.cl em{font-family:var(--mono);font-style:normal;font-size:13px;color:var(--mute)}
+.cl:hover span{color:var(--red)}
+.card{border:1px solid var(--ink);padding:20px 22px;margin-bottom:22px;background:rgba(255,255,255,.4)}
+.card h3{font-family:var(--mono);font-size:13px;letter-spacing:.04em;font-weight:500;color:var(--mute);margin-bottom:10px}
+.card p{font-size:14.5px;line-height:1.7;margin:8px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px}
+.stats b{display:block;font-family:var(--disp);font-weight:900;font-size:clamp(28px,3.4vw,40px);line-height:1.05;white-space:nowrap}
+.stats b small{font-family:var(--serif);font-size:.45em;font-weight:700;margin-left:2px}
+.stats span{font-size:14px;color:var(--mute)}
+.gl dt{font-family:var(--mono);font-size:13px;color:var(--red);margin-top:8px}
+.gl dd{font-size:14.5px;line-height:1.65}
+.codebig{font-family:var(--mono);font-weight:500;font-size:40px;letter-spacing:.14em;color:var(--red);line-height:1.1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* numbers */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:26px}
+.kpis div{padding:14px 16px}
+.kpis div+div{border-left:1px solid var(--ink)}
+.kpis b{display:block;font-family:var(--disp);font-weight:900;font-size:clamp(30px,4vw,46px);line-height:1.05;white-space:nowrap}
+.kpis b small{font-family:var(--serif);font-size:.42em;font-weight:700;margin-left:3px}
+.kpis span{font-size:14.5px;color:var(--mute)}
+.sorter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:26px 0 6px}
+.sorter span{font-family:var(--mono);font-size:13px;color:var(--mute);margin-right:4px}
+.sorter button{min-height:44px;font-family:var(--mono);font-size:13px;border:1px solid var(--ink);padding:6px 14px;border-radius:2px}
+.sorter button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.bars li{border-bottom:1px solid var(--ink)}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;text-decoration:none}
+.bn{grid-column:1;grid-row:1/3;font-family:var(--disp);font-style:italic;font-weight:700;font-size:44px;line-height:1;color:var(--red)}
+.bt{grid-column:2;grid-row:1}
+.bt b{display:block;font-family:var(--disp);font-style:italic;font-weight:500;font-size:19px;line-height:1.3}
+.bt small{display:block;font-family:var(--mono);font-size:13px;color:var(--mute);margin-top:2px}
+.bv{grid-column:3;grid-row:1/3;font-family:var(--disp);font-weight:900;font-size:30px;line-height:1;text-align:right;white-space:nowrap}
+.bv small{display:block;font-family:var(--mono);font-weight:400;font-size:13px;color:var(--mute);margin-top:4px}
+.track{grid-column:2;grid-row:2;height:14px;background:var(--soft);position:relative}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--red);transition:width .5s cubic-bezier(.16,1,.3,1)}
+.tag{display:inline-block;font-family:var(--mono);font-size:13px;border:1px dashed var(--ink);padding:0 6px;margin-left:6px;color:var(--ink)}
+.bar:hover .bt b{color:var(--red)}
+
+/* features */
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin-top:22px;border-top:2px solid var(--ink)}
+.meta div{padding:9px 0;border-bottom:1px solid var(--ink);display:flex;gap:12px;align-items:baseline}
+.meta dt{font-family:var(--mono);font-size:13px;color:var(--mute);flex:none;min-width:3em}
+.meta dd{font-size:15px;line-height:1.5}
+.meta .wide{grid-column:1/-1}
+.mod{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:0 52px;margin-top:30px}
+.pts{counter-reset:p}
+.pts li{counter-increment:p;display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 12px;padding:15px 0;border-bottom:1px solid var(--ink)}
+.pts li::before{content:counter(p);grid-row:1/3;font-family:var(--disp);font-style:italic;font-weight:700;font-size:28px;line-height:1.1;color:var(--red)}
+.pts b{font-weight:700;font-size:17.5px;line-height:1.45}
+.pts p{font-size:15.5px;line-height:1.75;color:#2c2924}
+.watch{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:60px;margin-top:24px;padding:12px 20px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:700;font-size:18px}
+.watch small{display:block;font-family:var(--mono);font-weight:400;font-size:13px;color:#cfc9ba}
+.watch:hover{background:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:1px solid var(--ink);font-size:14.5px;text-decoration:none}
+.chip em{font-family:var(--mono);font-style:normal;font-size:13px;color:var(--red)}
+.chip:hover{background:var(--ink);color:var(--paper)}
+.chip:hover em{color:var(--redl)}
+.court{margin-top:30px}
+.court svg{display:block;width:100%;height:auto;margin-top:12px}
+.court svg.tall{max-width:380px}
+.legend{margin-top:10px}
+.legend li{display:flex;gap:12px;align-items:baseline;padding:4px 0;font-size:15px;line-height:1.6}
+.legend svg{flex:none;width:34px;height:10px;margin:0}
+.coderow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border:1px dashed var(--ink)}
+.coderow b{font-family:var(--mono);font-weight:500;letter-spacing:.12em;color:var(--red)}
+.coderow .btn{min-height:44px}
+
+/* shared code */
+.scroll{overflow-x:auto}
+.mx{width:100%;border-collapse:collapse;margin-top:24px;font-size:15px}
+.mx th,.mx td{border-bottom:1px solid var(--ink);padding:10px 8px;vertical-align:middle}
+.mx thead th{font-family:var(--mono);font-size:13px;font-weight:500;text-align:center;border-bottom:2px solid var(--ink);white-space:nowrap}
+.mx thead th:first-child{text-align:left}
+.mx tbody th{text-align:left;font-weight:700;line-height:1.45;min-width:12em}
+.mx tbody th small{display:block;font-weight:400;font-size:13.5px;color:var(--mute);line-height:1.55;margin-top:2px}
+.mx td{text-align:center;font-size:20px;line-height:1}
+.mx .y{color:var(--red)}
+.mx .no{color:#b9b3a5}
+.mx td.n{font-family:var(--disp);font-weight:900;font-size:22px;white-space:nowrap}
+.mx tr.top5 th{color:var(--red)}
+
+/* checklist */
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 18px;align-items:center;margin-top:26px;padding:14px 18px;border:1px solid var(--ink);background:rgba(255,255,255,.45)}
+.prow b{font-family:var(--disp);font-weight:900;font-size:36px;line-height:1;white-space:nowrap}
+.prow b small{font-family:var(--mono);font-weight:400;font-size:13px;color:var(--mute);margin-left:6px}
+.pbar{height:12px;background:var(--soft);position:relative}
+.pbar i{position:absolute;inset:0 auto 0 0;background:var(--red);width:0;transition:width .35s}
+.tabs{display:flex;border-bottom:2px solid var(--ink);margin-top:22px;overflow-x:auto}
+.tabs button{flex:1 1 0;min-height:52px;padding:8px 14px;font-weight:700;font-size:16px;border:1px solid transparent;border-bottom:0;white-space:nowrap}
+.tabs button small{display:block;font-family:var(--mono);font-weight:400;font-size:13px;color:var(--mute)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.tabs button[aria-selected="true"] small{color:#cfc9ba}
+.panel{padding-top:6px}
+.ck{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 14px;padding:16px 4px;border-bottom:1px solid var(--ink);cursor:pointer;align-items:start}
+.ck input{position:absolute;opacity:0;width:1px;height:1px}
+.box{width:28px;height:28px;border:2px solid var(--ink);display:grid;place-items:center;margin-top:2px;background:var(--paper)}
+.box svg{width:18px;height:18px;stroke:#fff;stroke-width:3;fill:none;opacity:0}
+.ck input:checked+.box{background:var(--red);border-color:var(--red)}
+.ck input:checked+.box svg{opacity:1}
+.ck input:focus-visible+.box{outline:2px solid var(--red);outline-offset:3px}
+.ck b{display:block;font-size:17px;line-height:1.45}
+.ck small{display:block;font-size:15px;line-height:1.65;color:#3b372f;margin-top:3px}
+.ck small em{display:block;font-style:normal;font-family:var(--mono);font-size:13px;color:var(--mute);margin-top:2px}
+.ck input:checked~span b{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.done{display:none;margin-top:20px;padding:16px 20px;background:var(--ink);color:var(--paper);font-size:16px}
+.done.on{display:block}
+.done a{color:var(--redl);font-weight:700}
+
+/* training */
+.split{display:flex;height:40px;margin-top:26px;border:1px solid var(--ink)}
+.split div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;border-left:1px solid var(--ink);white-space:nowrap;overflow:hidden}
+.split div:first-child{border-left:0}
+.split div span{margin-right:4px}
+.split div.on{background:var(--red);color:#fff}
+.timer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 20px;align-items:center;margin-top:18px;padding:16px 20px;background:var(--ink);color:var(--paper)}
+.clock{font-family:var(--disp);font-weight:900;font-size:clamp(36px,5vw,52px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tnow small{display:block;font-family:var(--mono);font-size:13px;color:#cfc9ba}
+.tnow b{font-size:18px}
+.timer .row .btn{border-color:var(--paper);min-height:44px}
+.timer .row .btn:hover{background:var(--paper);color:var(--ink)}
+.timer .row .pill{border-color:var(--red)}
+.tl{margin-top:26px;border-top:2px solid var(--ink)}
+.tl li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 24px;padding:20px 0;border-bottom:1px solid var(--ink);position:relative}
+.tl li.on{background:linear-gradient(90deg,rgba(163,49,29,.08),transparent 70%)}
+.tl li.on .tt b{color:var(--red)}
+.tt b{display:block;font-family:var(--disp);font-weight:900;font-size:30px;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tt span{display:block;font-family:var(--mono);font-size:13px;color:var(--mute);margin-top:4px}
+.tl h3{font-size:20px;font-weight:900;line-height:1.35}
+.tl h3 i{font-family:var(--disp);color:var(--red);margin-right:.2em}
+.tl p{font-size:15.5px;line-height:1.75;margin-top:6px}
+.pass{margin-top:10px;padding:8px 12px;border-left:3px solid var(--red);background:var(--soft);font-size:15px}
+.pass b{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--red);margin-right:8px}
+
+/* page endings */
+.endrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,400px);gap:18px 40px;align-items:center;margin-top:52px;padding-top:22px;border-top:2px solid var(--ink)}
+.endrow.solo{grid-template-columns:minmax(280px,400px);justify-content:end}
+.invite{font-size:17px;line-height:1.65;max-width:34em}
+.invite a{color:var(--red);font-weight:600}
+.nextp{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px;padding:14px 20px;border:1px solid var(--ink);text-decoration:none}
+.nextp small{display:block;font-family:var(--mono);font-size:13px;color:var(--mute)}
+.nextp strong{display:block;font-size:21px;font-weight:700;line-height:1.3}
+.nextp strong i{font-family:var(--disp);font-style:italic;color:var(--red);margin-right:.2em}
+.nextp .ico{flex:none;width:26px;height:26px}
+.nextp:hover{background:var(--ink);color:var(--paper)}
+.nextp:hover small{color:#cfc9ba}
+.nextp:hover strong i{color:var(--redl)}
+
+/* coach's corner */
+.slide.dark{background:var(--ink);color:var(--paper);scrollbar-color:#4a463e transparent}
+.dark .deck{color:#cfc9ba}
+.dark .sec{border-color:var(--paper)}
+.dark .btn{border-color:var(--paper)}
+.dark .btn:hover{background:var(--paper);color:var(--ink)}
+.dark .pill{background:var(--red);border-color:var(--red);color:#fff}
+.dark .disc,.dark .src,.dark .src a{color:#b9b3a5}
+.cgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 54px;margin-top:26px}
+.price{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--paper);margin:12px 0}
+.price div{padding:14px 6px;text-align:center}
+.price div+div{border-left:1px solid var(--paper)}
+.price small{display:block;font-family:var(--mono);font-size:13px;color:#b9b3a5}
+.price strong{display:block;font-family:var(--disp);font-weight:900;font-size:26px;line-height:1.25;white-space:nowrap}
+.price em{display:block;font-style:normal;font-size:13px;color:#cfc9ba}
+.plain li{padding:9px 0;border-top:1px solid #4a463e;font-size:15px;display:flex;gap:12px}
+.plain li span:first-child{font-family:var(--mono);font-size:13px;color:var(--redl);flex:none;min-width:3.4em;padding-top:2px}
+.drill{padding:12px 0;border-top:1px solid #4a463e}
+.drill b{display:block;font-weight:700;font-size:16.5px}
+.drill p{font-size:15px;line-height:1.7;color:#cfc9ba}
+.codewrap{border:1px solid var(--paper);padding:18px 20px;margin-top:22px}
+.codewrap h3{font-family:var(--mono);font-size:13px;font-weight:500;color:#b9b3a5;margin-bottom:6px}
+.dark .codebig{color:var(--redl)}
+.codewrap p{font-size:15px;line-height:1.7;color:#cfc9ba;margin:8px 0 12px}
+.btn.big{display:inline-flex;align-items:center;min-height:52px;padding:12px 26px;font-size:16px;margin-top:24px}
+.alt{margin-top:14px;font-size:15.5px;color:#cfc9ba}
+.alt a{color:var(--paper)}
+.srcs{columns:2;column-gap:40px;font-family:var(--mono);font-size:13px;line-height:1.7;color:#b9b3a5;margin-top:10px}
+.srcs a{display:block;margin-bottom:6px;break-inside:avoid;color:#b9b3a5}
+
+/* toc */
+.toc{position:fixed;inset:0;background:var(--paper);z-index:50;display:none;overflow:auto;padding:70px 32px 40px}
+.toc.on{display:block}
+.toc .in{max-width:760px;margin:0 auto}
+.toc .x{position:fixed;top:12px;right:20px;min-height:44px}
+.toch{font-family:var(--disp);font-weight:900;font-size:clamp(28px,4vw,40px);line-height:1.1;margin-bottom:18px}
+.toc a{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:12px 0;border-top:1px solid var(--ink);text-decoration:none;font-weight:600;font-size:19px}
+.toc a:last-child{border-bottom:1px solid var(--ink)}
+.toc a i{font-family:var(--disp);font-style:italic;font-weight:700;color:var(--red)}
+.toc a em{font-family:var(--mono);font-style:normal;font-size:13px;color:var(--mute);font-weight:400}
+.toc a:hover,.toc a[aria-current="page"]{color:var(--red)}
+.toc a[aria-current="page"] em::after{content:' · 目前'}
+
+@media (max-width:820px){
+ .wrap{padding:24px 18px 70px}
+ .top{padding:0 14px;gap:10px}
+ .brand{font-size:16px}
+ .issue{display:none}
+ .top nav{margin-left:auto;gap:8px}
+ .long{display:none}.short{display:inline-flex;align-items:center}
+ .top .btn{min-height:44px;min-width:44px;padding:8px 13px}
+ main{bottom:52px}
+ .folio{height:52px;padding:0 8px}
+ .cgrid,.mod,.cgrid2{grid-template-columns:minmax(0,1fr)}
+ .meta{grid-template-columns:minmax(0,1fr)}
+ .deck{font-size:16.5px}
+ .bar{grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px}
+ .bn{font-size:32px}
+ .bt b{font-size:16.5px}
+ .bv{font-size:24px}
+ .kpis div{padding:12px 8px}
+ .kpis span{font-size:13px}
+ .tl li{grid-template-columns:minmax(0,1fr);gap:6px}
+ .tt{display:flex;gap:12px;align-items:baseline}
+ .tt b{font-size:24px}
+ .timer{grid-template-columns:auto minmax(0,1fr)}
+ .timer .row{grid-column:1/-1}
+ .prow{grid-template-columns:auto minmax(0,1fr)}
+ .prow .btn{grid-column:1/-1;justify-self:start;min-height:44px}
+ .price{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .price div:nth-child(3){border-left:0}
+ .price div:nth-child(n+3){border-top:1px solid var(--paper)}
+ .endrow,.endrow.solo{grid-template-columns:minmax(0,1fr);margin-top:40px}
+ .btn.big{width:100%;justify-content:center}
+ .srcs{columns:1}
+ .srcs a,.src a{min-height:44px;display:inline-flex;align-items:center}
+ .srcs a{display:flex}
+ .codebig{font-size:34px}
+ .toc{padding:64px 18px 30px}
+ .feature{padding:20px 18px}
+ .split div span{display:none}
+ .mh{font-size:clamp(30px,9vw,80px);white-space:nowrap}
+}
+@media (max-width:600px){
+ .mx thead{display:none}
+ .mx tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--ink);padding:12px 0}
+ .mx tbody th{grid-column:1/-1;border:0;padding:0 0 8px;min-width:0}
+ .mx td{border:0;padding:2px 0}
+ .mx td::before{content:attr(data-l);display:block;font-family:var(--mono);font-size:13px;color:var(--mute);margin-bottom:6px;white-space:nowrap}
+}
+@media (max-width:420px){
+ .stats b{font-size:26px}
+ .kpis b{font-size:26px}
+ .tabs button{font-size:15px;padding:8px 8px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <defs>
+  <marker id="aR" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 9 5 0 9z" fill="#A3311D"/></marker>
+  <marker id="aK" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 9 5 0 9z" fill="#161513"/></marker>
+  <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#161513" stroke-width="1" opacity=".28"/></pattern>
+ </defs>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#1" data-go="1">The Paddle <i>Review</i></a>
+  <span class="issue">發球特刊 · 2026 年 12 月 · NinjaPB</span>
+  <nav>
+    <button class="btn" id="tocBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="toc" aria-label="目錄"><span class="long">目錄</span><span class="short"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13"/></svg></span></button>
+    <a class="btn pill" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener"><span class="long">預約教練課</span><span class="short">預約課程</span></a>
+  </nav>
+</header>
+<div class="prog"><b id="bar"></b></div>
+
+<main id="slides">
+
+<!-- ===== 01 COVER ===== -->
+<section class="slide on" id="s1" aria-label="封面">
+<div class="wrap">
+  <div class="mast">
+    <p class="issueline">發球特刊 · 2026 年 12 月 · NinjaPB</p>
+    <p class="mh" aria-hidden="true">The Paddle <i>Review</i></p>
+  </div>
+  <div class="cgrid">
+    <div>
+      <h1 class="h1">匹克球發球完全聖經<span class="sub">YouTube 百萬流量教練的共同密碼</span></h1>
+      <p class="deck">五支英文長片、合計 408 萬次觀看、近 56 分鐘教學。我們看完每一支的逐字稿，對照 2026 年版 USA Pickleball 規則，整理成五篇專欄、一張十項檢查清單和一份 45 分鐘練習菜單。</p>
+      <p class="lede dropcap">發球是匹克球裡唯一完全由自己掌控的一拍。球沒有來球速度可借，力量、深度和旋轉都得自己製造；雙彈跳規則又讓發球方一開局就處於劣勢。這期特刊挑出 YouTube 上觀看數最高的五支發球長片，從 Kyle Koszuta 的規則入門、職業選手 Jaume Vich 的重砲，到 Enhance Pickleball 的第三拍戰術，找出五位教練不約而同強調的事。</p>
+      <ol class="lines">
+        <li><a class="cl" href="#2" data-go="2"><i>I</i><span>百萬流量排行<small>五支長片的觀看數與片長</small></span><em>p.02</em></a></li>
+        <li><a class="cl" href="#3" data-go="3"><i>II</i><span>先求合法，再求穩定<small>ThatPickleballGuy · Kyle Koszuta</small></span><em>p.03</em></a></li>
+        <li><a class="cl" href="#4" data-go="4"><i>III</i><span>手去哪，球就去哪<small>Ed Ju × Jaume Vich</small></span><em>p.04</em></a></li>
+        <li><a class="cl" href="#5" data-go="5"><i>IV</i><span>由低到高，擊穿三顆球<small>PrimeTime Pickleball · Jordan Briones</small></span><em>p.05</em></a></li>
+        <li><a class="cl" href="#6" data-go="6"><i>V</i><span>深度先於力量<small>Enhance Pickleball · 技術篇</small></span><em>p.06</em></a></li>
+        <li><a class="cl" href="#7" data-go="7"><i>VI</i><span>發球是第三拍的開頭<small>Enhance Pickleball · 戰術篇</small></span><em>p.07</em></a></li>
+        <li><a class="cl" href="#8" data-go="8"><i>VII</i><span>五位教練的共同密碼</span><em>p.08</em></a></li>
+        <li><a class="cl" href="#9" data-go="9"><i>VIII</i><span>發球現場檢查清單<small>可勾選，手機適用</small></span><em>p.09</em></a></li>
+        <li><a class="cl" href="#10" data-go="10"><i>IX</i><span>45 分鐘實戰訓練菜單<small>附球場計時器</small></span><em>p.10</em></a></li>
+        <li><a class="cl" href="#11" data-go="11"><i>X</i><span>Coach's Corner</span><em>p.11</em></a></li>
+      </ol>
+    </div>
+    <div>
+      <div class="card" style="margin-top:6px">
+        <h3>本期數字</h3>
+        <div class="stats">
+          <div><b>5</b><span>支長片教學</span></div>
+          <div><b>408.3<small>萬</small></b><span>總觀看次數</span></div>
+          <div><b>55:58</b><span>總片長</span></div>
+        </div>
+        <p class="disc" style="margin-top:12px">觀看數擷取自 YouTube，2026 年 12 月 8 日。</p>
+      </div>
+      <div class="card">
+        <h3>名詞小註</h3>
+        <dl class="gl">
+          <dt>DUPR</dt><dd>Dynamic Universal Pickleball Rating，通用的匹克球等級評分。</dd>
+          <dt>USAP</dt><dd>USA Pickleball，美國匹克球全國管理組織，本刊的規則依據。</dd>
+          <dt>廚房（Non-Volley Zone）</dt><dd>球網兩側各 7 呎的禁止截擊區；發球落在廚房或廚房線上都算失誤。</dd>
+          <dt>RPO</dt><dd>Racket Professional Organization，球拍運動教練認證組織。</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>Six Zero 官網折扣碼</h3>
+        <div class="codebig">NINJA</div>
+        <p>結帳輸入可享 9 折。推薦連結不會自動帶入折扣碼，請記得手動輸入。</p>
+        <div class="row">
+          <button class="btn" data-copy="NINJA">複製折扣碼</button>
+          <a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">前往官網 ↗</a>
+        </div>
+        <p class="disc" style="margin-top:12px">揭露：Coach Ninja 為 Six Zero 官方品牌大使，折扣碼與連結屬推廣用途。</p>
+      </div>
+    </div>
+  </div>
+  <div class="endrow solo"><a class="nextp" href="#2" data-go="2"><span><small>開始閱讀</small><strong><i>I</i>百萬流量排行</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
+</section>
+
+<!-- ===== 02 NUMBERS ===== -->
+<section class="slide" id="s2" aria-label="百萬流量排行">
+<div class="wrap">
+  <h2 class="h1"><i class="hno">I</i>百萬流量排行：五支片，408 萬次觀看</h2>
+  <p class="deck">以發球為主題、排除 Shorts 的長片教學中，觀看數最高的五支。最早上架的是 2020 年 PrimeTime 的五個技巧，將近七年後仍有 81.5 萬次觀看。</p>
+  <div class="kpis">
+    <div><b>408.3<small>萬</small></b><span>總觀看次數</span></div>
+    <div><b>55:58</b><span>總片長</span></div>
+    <div><b>81.7<small>萬</small></b><span>平均每支觀看</span></div>
+  </div>
+  <div class="sorter" role="group" aria-label="長條圖排序">
+    <span>排序</span>
+    <button type="button" data-sort="v" aria-pressed="true">依觀看數</button>
+    <button type="button" data-sort="s" aria-pressed="false">依片長</button>
+  </div>
+  <ol class="bars" id="bars" aria-live="polite"></ol>
+  <p class="src">長條長度依目前排序的指標計算，最大值為滿格。點任一列可直接翻到該篇專欄。<br>資料來源：各影片 YouTube 頁面的公開觀看數與片長，擷取於 2026 年 12 月 8 日（台北時間）；「萬」四捨五入到小數一位。排行為本刊整理。</p>
+  <div class="pull">Enhance Pickleball 是唯一有兩支入榜的頻道：一支教動作，一支教戰術。</div>
+  <div class="pullby">本刊整理</div>
+  <div class="endrow solo"><a class="nextp" href="#3" data-go="3"><span><small>下一篇專欄</small><strong><i>II</i>先求合法，再求穩定</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
+</section>
+
+<!-- ===== 03 KYLE ===== -->
+<section class="slide" id="s3" aria-label="專欄 II：Kyle Koszuta">
+<div class="wrap">
+  <h2 class="h1"><i class="hno">II</i>先求合法，再求穩定</h2>
+  <p class="deck">曾在職業層級打過一年半的 Kyle Koszuta，先把規則講清楚，再把發球拆成腳、手、揮拍三點檢查。這是五支片裡最適合新手的一支。</p>
+  <dl class="meta">
+    <div><dt>頻道</dt><dd>ThatPickleballGuy（Kyle Koszuta）</dd></div>
+    <div><dt>觀看</dt><dd>105.9 萬 · 片長 9:38</dd></div>
+    <div><dt>上架</dt><dd>2023 年 5 月 8 日</dd></div>
+    <div class="wide"><dt>適合</dt><dd>新手到 3.5 級，建立完整的發球觀念</dd></div>
+  </dl>
+  <div class="mod">
+    <div>
+      <div class="sec first">核心重點</div>
+      <ol class="pts">
+        <li><b>發球合法規則</b><p>擊球瞬間至少要有一腳踩在底線後方的地面，不能騰空發球。凌空發球要由下往上揮，在腰部以下擊球、拍頭不高於手腕；改用落地發球（Drop Serve）就不受這些揮拍限制，但只能讓球自然落下，不能往下砸。球要斜對角過網，落在廚房線上算失誤，落在其他線上都算好球。</p></li>
+        <li><b>四大優先順序</b><p>① 穩定進球（Consistency）→ ② 深度（Depth）→ ③ 落點（Placement）與 ④ 力量（Power）。Kyle 說後兩項的順序可以互換。</p></li>
+        <li><b>三點動作檢查：腳、手、揮拍</b><p>建議用大陸式握拍（像握手）。右手持拍者左腳約 45 度、右腳平行底線，留出轉髖空間。落地發球時手臂伸直放球，讓每次的放球位置一樣；放球後微蹲、轉體、由下往上擊球，拍頭最後指向目標。拋球發球則把球拿近身體，小幅輕拋就好。</p></li>
+        <li><b>發力與發球前例行動作</b><p>力量來自重心從後腳移到前腳，再加上核心旋轉，只靠手臂發不出足夠的力量。影片最後的「秘密」是建立發球前的例行動作：他當場設計了「拍兩下球、深呼吸」，用來避免因分心或貪求大力而失誤。</p></li>
+      </ol>
+    </div>
+    <div>
+      <figure class="court">
+        <figcaption class="sec first">合法發球的落點</figcaption>
+        <svg class="tall" viewBox="0 10 400 420" role="img" aria-labelledby="dAt dAd"><title id="dAt">合法發球示意圖</title><desc id="dAd">俯視球場：發球者站在右側底線後方，球斜對角越過球網和對方的廚房，落進對角發球區。落在廚房線上算失誤，落在底線、邊線或中線上算好球。</desc>
+          <rect x="120" y="30" width="80" height="120" fill="#E9E3D3"/>
+          <rect x="120" y="150" width="160" height="56" fill="url(#hatch)"/>
+          <rect x="120" y="30" width="160" height="352" fill="none" stroke="#161513" stroke-width="1.5"/>
+          <path d="M200 30V150M200 262V382M120 262H280" stroke="#161513" stroke-width="1"/>
+          <path d="M108 206H292" stroke="#161513" stroke-width="3.5"/>
+          <path d="M120 150H280" stroke="#A3311D" stroke-width="3" stroke-dasharray="7 5"/>
+          <path d="M252 394 168 62" fill="none" stroke="#A3311D" stroke-width="2.6" marker-end="url(#aR)"/>
+          <circle cx="256" cy="402" r="8" fill="#161513"/>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" stroke="#F4F0E7" stroke-width="4" stroke-linejoin="round" paint-order="stroke" dominant-baseline="middle">
+            <text x="100" y="206" text-anchor="end" fill="#161513">網</text>
+            <text x="200" y="180" text-anchor="middle" fill="#161513">廚房</text>
+            <text x="146" y="112" text-anchor="middle" fill="#161513">發球區</text>
+            <text x="288" y="140" fill="#A3311D">廚房線</text>
+            <text x="288" y="160" fill="#A3311D">壓線＝失誤</text>
+            <text x="288" y="40" fill="#161513">其他線</text>
+            <text x="288" y="60" fill="#161513">壓線＝好球</text>
+            <text x="272" y="414" fill="#161513">你：一腳在底線後</text>
+          </g>
+        </svg>
+        <p class="src">示意圖不依比例。規則：USA Pickleball 2026 年版官方規則；球場尺寸見 <a href="https://usapickleball.org/what-is-pickleball/layout-of-the-court/" target="_blank" rel="noopener">USA Pickleball 球場配置 ↗</a></p>
+      </figure>
+      <div class="fact"><b>規則查核</b><p>依 2026 年版 USA Pickleball 規則，凌空發球要同時符合三點：揮拍呈明顯的向上弧線、拍頭最高點不高於手腕關節最高處、擊球點不高於腰部。落地發球要從自然高度放球，不能推送球；任何發球都不能在擊球前用手或球拍替球加旋轉。影片中的「拍面低於手腕和腰部」是簡化說法。</p></div>
+      <div class="sec">跳到影片段落</div>
+      <div class="chips">
+        <a class="chip" href="https://www.youtube.com/watch?v=BmdnJNCEwxI&amp;t=22s" target="_blank" rel="noopener"><em>0:22</em>發球規則</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=BmdnJNCEwxI&amp;t=179s" target="_blank" rel="noopener"><em>2:59</em>落地發球</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=BmdnJNCEwxI&amp;t=376s" target="_blank" rel="noopener"><em>6:16</em>發力</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=BmdnJNCEwxI&amp;t=466s" target="_blank" rel="noopener"><em>7:46</em>例行動作</a>
+      </div>
+      <a class="watch" href="https://www.youtube.com/watch?v=BmdnJNCEwxI" target="_blank" rel="noopener"><span>觀看原片<small>How to Serve A Pickleball | Beginner's Guide</small></span><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="endrow"><p class="invite">不確定自己的發球動作是否合法？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">雙北小班課，現場慢動作錄影分析 →</a></p><a class="nextp" href="#4" data-go="4"><span><small>下一篇專欄</small><strong><i>III</i>手去哪，球就去哪</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
+</section>
+
+<!-- ===== 04 JAUME ===== -->
+<section class="slide" id="s4" aria-label="專欄 III：Ed Ju × Jaume Vich">
+<div class="wrap">
+  <h2 class="h1"><i class="hno">III</i>手去哪，球就去哪</h2>
+  <p class="deck">Ed Ju 請職業選手 Jaume Vich 拆解他的重砲發球。答案不是手臂更用力：身體動作固定不變，只用收拍的位置控制深淺。</p>
+  <dl class="meta">
+    <div><dt>頻道</dt><dd>Ed Ju</dd></div>
+    <div><dt>觀看</dt><dd>92.6 萬 · 片長 9:35</dd></div>
+    <div><dt>上架</dt><dd>2024 年 1 月 17 日</dd></div>
+    <div class="wide"><dt>主講</dt><dd>職業選手 Jaume Vich（影片標題標示 DUPR 6.6）；適合想提高球速與壓迫感的進階玩家</dd></div>
+  </dl>
+  <div class="mod">
+    <div>
+      <div class="sec first">核心重點</div>
+      <ol class="pts">
+        <li><b>預備與爆發姿勢</b><p>重心從中間、略往前的位置出發，不往後仰。持拍手非常放鬆、拍頭朝下，微幅轉髖之後讓手臂向上加速。想直接搶分時，他會在自己習慣的那一側先下蹲，再往前「跳進球裡」，把身體的動能送進球中。</p></li>
+        <li><b>手去哪，球就去哪</b><p>轉體動作保持一樣，只改變收拍：收得低、靠近身體，打出短斜角；把手收高，球就會變深；對兩種都沒把握的日子，收在中間，打一顆稍快的中路球。</p></li>
+        <li><b>看對手發球</b><p>正反拍都不錯的對手，就一直發中路，讓他自己選。反拍弱的對手，收高發深球，讓他沒時間繞到正手。很想避開反拍、習慣繞過來打正手的對手，改發短斜角：他還是得追過去，卻會讓出整片場地。</p></li>
+        <li><b>修正縮身與退步發球</b><p>Ed 擊球後身體往後閃，等於先給了球力量又收回來。Jaume 要他往前送，收拍時擊球側的肩膀要到另一側肩膀前方。想全力發球又怕出界，就往底線後退一步：空間變多，球有足夠距離往下掉。他最不想看到的是發球掛網，所以會讓球高過網一些。</p></li>
+      </ol>
+    </div>
+    <div>
+      <figure class="court">
+        <figcaption class="sec first">收拍高度決定深淺</figcaption>
+        <svg class="tall" viewBox="0 10 400 420" role="img" aria-labelledby="dBt dBd"><title id="dBt">收拍高度與落點示意圖</title><desc id="dBd">俯視球場：三條從同一個發球位置出發的路線。收拍低，球落在靠近廚房線的邊線附近，形成短斜角；收在中間，球落在發球區中段；收拍高，球落在底線附近。</desc>
+          <rect x="120" y="150" width="160" height="56" fill="url(#hatch)"/>
+          <rect x="120" y="30" width="160" height="352" fill="none" stroke="#161513" stroke-width="1.5"/>
+          <path d="M200 30V150M200 262V382M120 150H280M120 262H280" stroke="#161513" stroke-width="1"/>
+          <path d="M108 206H292" stroke="#161513" stroke-width="3.5"/>
+          <path d="M252 394 152 48" fill="none" stroke="#A3311D" stroke-width="2.6" marker-end="url(#aR)"/>
+          <path d="M252 394 168 98" fill="none" stroke="#161513" stroke-width="1.8" marker-end="url(#aK)"/>
+          <path d="M252 394 130 138" fill="none" stroke="#161513" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#aK)"/>
+          <circle cx="256" cy="402" r="8" fill="#161513"/>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" stroke="#F4F0E7" stroke-width="4" stroke-linejoin="round" paint-order="stroke" dominant-baseline="middle">
+            <text x="112" y="46" text-anchor="end" fill="#A3311D">收高：深球</text>
+            <text x="112" y="96" text-anchor="end" fill="#161513">收中：求穩</text>
+            <text x="112" y="140" text-anchor="end" fill="#161513">收低：短斜角</text>
+            <text x="200" y="180" text-anchor="middle" fill="#161513">廚房</text>
+            <text x="300" y="206" fill="#161513">網</text>
+            <text x="272" y="414" fill="#161513">轉體動作不變</text>
+          </g>
+        </svg>
+        <p class="src">示意圖不依比例，依影片中 Jaume Vich 的說明繪製。</p>
+      </figure>
+      <div class="fact"><b>本刊提醒</b><p>Jaume 的「跳進球裡」要配合規則：USA Pickleball 規定擊球瞬間至少一腳要接觸底線後方的發球區地面。重心往前送可以，騰空擊球就是失誤。</p></div>
+      <div class="sec">跳到影片段落</div>
+      <div class="chips">
+        <a class="chip" href="https://www.youtube.com/watch?v=7TNfGh9x80o&amp;t=23s" target="_blank" rel="noopener"><em>0:23</em>預備姿勢</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7TNfGh9x80o&amp;t=195s" target="_blank" rel="noopener"><em>3:15</em>手去哪，球就去哪</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7TNfGh9x80o&amp;t=319s" target="_blank" rel="noopener"><em>5:19</em>轉髖與前送</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7TNfGh9x80o&amp;t=385s" target="_blank" rel="noopener"><em>6:25</em>修正 Ed 的發球</a>
+      </div>
+      <a class="watch" href="https://www.youtube.com/watch?v=7TNfGh9x80o" target="_blank" rel="noopener"><span>觀看原片<small>EXPLOSIVE Pickleball Serve (SLOW MO) ft. Jaume Vich</small></span><span aria-hidden="true">↗</span></a>
+      <div class="coderow"><span>裝備小註：影片說明欄列出 Jaume 使用的球拍是 Six Zero Black Diamond Power。Six Zero 官網折扣碼</span><b>NINJA</b><button class="btn" data-copy="NINJA">複製折扣碼</button><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">Six Zero 官網 ↗</a></div>
+      <p class="disc" style="margin-top:8px">揭露：Coach Ninja 為 Six Zero 官方品牌大使。</p>
+    </div>
+  </div>
+  <div class="endrow"><p class="invite">想加力又怕失誤？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">讓教練用慢動作錄影找出縮身與收拍的問題 →</a></p><a class="nextp" href="#5" data-go="5"><span><small>下一篇專欄</small><strong><i>IV</i>由低到高，擊穿三顆球</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
+</section>
+
+<!-- ===== 05 PRIMETIME ===== -->
+<section class="slide" id="s5" aria-label="專欄 IV：PrimeTime Pickleball">
+<div class="wrap">
+  <h2 class="h1"><i class="hno">IV</i>由低到高，擊穿三顆球</h2>
+  <p class="deck">PrimeTime Pickleball 的 Jordan Briones 用五個小修正，處理初中階最常見的毛病：只用手腕、站姿太開、握太緊、後擺太大、拋球太高。</p>
+  <dl class="meta">
+    <div><dt>頻道</dt><dd>PrimeTime Pickleball</dd></div>
+    <div><dt>觀看</dt><dd>81.5 萬 · 片長 7:46</dd></div>
+    <div><dt>上架</dt><dd>2020 年 2 月 14 日</dd></div>
+    <div class="wide"><dt>主講</dt><dd>Jordan Briones；適合發球僵硬、動作不流暢的初中階玩家</dd></div>
+  </dl>
+  <div class="mod">
+    <div>
+      <div class="sec first">五個技巧</div>
+      <ol class="pts">
+        <li><b>啟動全身動力鏈</b><p>別只用手臂或手腕。由腿到核心、再轉到手臂，所有肌肉一起出力，才能發出穩定又有力的球，之後學上旋發球也用得到。</p></li>
+        <li><b>閉鎖或半閉鎖式站姿</b><p>胸口正對球網的開放式站姿很難轉體。讓非持拍側的肩膀朝向球網，揮拍時身體才能順暢旋轉。</p></li>
+        <li><b>由低到高、流暢揮拍</b><p>握拍放鬆，避免急促頓挫的揮拍。想像一次要擊穿排成一列的三顆球，從低處起拍，最後收到對側肩膀上方。</p></li>
+        <li><b>精簡後擺</b><p>不需要把拍子大幅拉到身後。站好位置，把拍子放在擊球側的髖部旁，由低到高揮出就有足夠力量。</p></li>
+        <li><b>放球，不要拋球</b><p>直接從手中擊球很彆扭，往上拋又難抓時機。最穩定的方式是把球拿在身體前方、約腰部高度，開始向前揮拍時同時放開。</p></li>
+      </ol>
+    </div>
+    <div>
+      <figure class="court">
+        <figcaption class="sec first">揮拍路徑側視圖</figcaption>
+        <svg viewBox="0 0 400 250" role="img" aria-labelledby="dCt dCd"><title id="dCt">由低到高的揮拍路徑</title><desc id="dCd">側視圖：球拍從髖部旁的低點出發，沿著向上的弧線穿過排成一列的三顆球，最後收到對側肩膀上方。虛線表示不需要的大幅後擺。</desc>
+          <path d="M20 232H380" stroke="#161513" stroke-width="1.5"/>
+          <path d="M70 196 C40 186 26 150 36 112" fill="none" stroke="#161513" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <path d="M70 196 C150 200 236 168 296 72" fill="none" stroke="#A3311D" stroke-width="2.8" marker-end="url(#aR)"/>
+          <circle cx="150" cy="190" r="9" fill="#F4F0E7" stroke="#161513" stroke-width="1.6"/>
+          <circle cx="190" cy="180" r="9" fill="#F4F0E7" stroke="#161513" stroke-width="1.6"/>
+          <circle cx="228" cy="164" r="9" fill="#F4F0E7" stroke="#161513" stroke-width="1.6"/>
+          <rect x="60" y="188" width="20" height="16" rx="3" fill="#161513"/>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" stroke="#F4F0E7" stroke-width="4" stroke-linejoin="round" paint-order="stroke" dominant-baseline="middle">
+            <text x="70" y="218" text-anchor="middle" fill="#161513">髖部旁起拍</text>
+            <text x="190" y="146" text-anchor="middle" fill="#161513">擊穿三顆球</text>
+            <text x="300" y="50" text-anchor="middle" fill="#A3311D">收到對側肩上方</text>
+            <text x="44" y="96" fill="#161513">不必大後擺</text>
+          </g>
+        </svg>
+        <p class="src">示意圖不依比例，依影片中的第三、四個技巧繪製。</p>
+      </figure>
+      <div class="sec">跳到影片段落</div>
+      <div class="chips">
+        <a class="chip" href="https://www.youtube.com/watch?v=fThStvI53oA&amp;t=27s" target="_blank" rel="noopener"><em>0:27</em>動力鏈</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=fThStvI53oA&amp;t=108s" target="_blank" rel="noopener"><em>1:48</em>站姿</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=fThStvI53oA&amp;t=181s" target="_blank" rel="noopener"><em>3:01</em>流暢揮拍</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=fThStvI53oA&amp;t=289s" target="_blank" rel="noopener"><em>4:49</em>精簡後擺</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=fThStvI53oA&amp;t=352s" target="_blank" rel="noopener"><em>5:52</em>放球</a>
+      </div>
+      <a class="watch" href="https://www.youtube.com/watch?v=fThStvI53oA" target="_blank" rel="noopener"><span>觀看原片<small>5 Tips for PERFECT Pickleball Serve Technique</small></span><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="endrow"><p class="invite">動作總是卡卡的？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">帶著你的發球來上課，慢動作錄影逐格對照 →</a></p><a class="nextp" href="#6" data-go="6"><span><small>下一篇專欄</small><strong><i>V</i>深度先於力量</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
+</section>
+
+<!-- ===== 06 ENHANCE TECHNIQUE ===== -->
+<section class="slide" id="s6" aria-label="專欄 V：Enhance Pickleball 技術篇">
+<div class="wrap">
+  <h2 class="h1"><i class="hno">V</i>深度先於力量</h2>
+  <p class="deck">這支片先替發球品質排出先後：深度、力量，最後才是弧度與旋轉。再用一條鞭子解釋力量從哪裡來，最後給出可以一個人練的靶區。</p>
+  <dl class="meta">
+    <div><dt>頻道</dt><dd>Enhance Pickleball</dd></div>
+    <div><dt>觀看</dt><dd>65.2 萬 · 片長 9:30</dd></div>
+    <div><dt>上架</dt><dd>2022 年 9 月 6 日</dd></div>
+    <div class="wide"><dt>適合</dt><dd>想系統化提升發球穩定度與威力、以 9 成進球率為目標的玩家</dd></div>
+  </dl>
+  <div class="mod">
+    <div>
+      <div class="sec first">核心重點</div>
+      <ol class="pts">
+        <li><b>品質順序：深度＞力量＞弧度與旋轉</b><p>深度是力量加上過網高度的結果。寧可慢一點、高一點把球送深，也不要打又快又短的球。主講者觀察到，多數職業選手把強力上旋發球（Hard Topspin Serve）當作預設發球。</p></li>
+        <li><b>鞭甩式動力鏈與 3/10 握力</b><p>側身站，腿是鞭柄、球拍是鞭梢。重心由後腳移到前腳，同時讓髖和肩從面向側邊轉到面向球網；手臂的力量主要來自肩膀往前送，不靠手肘。手與手腕的張力約 3/10，揮拍時手腕自然落後，可用「手電筒」意象：握把底端像手電筒一樣指向前方。</p></li>
+        <li><b>擊球點與放球</b><p>在身體前方、側邊擊球。凌空發球時掌心朝下，等球拍快到了才放球，球在空中的時間越短越不容易出錯；落地發球則讓球落在拍面中心的正上方。發球常打到拍框、狀態低潮時，先做一次慢動作空揮，讓拍面中心碰到手上的球，再發一顆完整的球。</p></li>
+        <li><b>目標化練習</b><p>先發 5～10 顆慢速球，找到放鬆的感覺。在發球區後 1/3 的起點放一個深度標記，並分出對手正手、反手兩區。常見的標準是 10 球進 9 球；還做不到，就先練穩定，不要急著加力。</p></li>
+      </ol>
+    </div>
+    <div>
+      <figure class="court">
+        <figcaption class="sec first">一個人也能練的深度靶區</figcaption>
+        <svg viewBox="0 0 440 262" role="img" aria-labelledby="dDt dDd"><title id="dDt">發球深度靶區示意圖</title><desc id="dDd">俯視對方半場：球網在上方，廚房在網前 7 呎。對角發球區深 15 呎，最後 5 呎是靶區，用一條標記線標出起點，並分成 A、B 兩區，代表對手的正手和反手。</desc>
+          <rect x="100" y="20" width="200" height="70" fill="url(#hatch)"/>
+          <rect x="100" y="190" width="100" height="50" fill="#E9E3D3"/>
+          <rect x="100" y="20" width="200" height="220" fill="none" stroke="#161513" stroke-width="1.5"/>
+          <path d="M100 90H300M200 90V240M150 190V240" stroke="#161513" stroke-width="1"/>
+          <path d="M88 20H312" stroke="#161513" stroke-width="3.5"/>
+          <path d="M96 190H204" stroke="#A3311D" stroke-width="3" stroke-dasharray="7 5"/>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" stroke="#F4F0E7" stroke-width="4" stroke-linejoin="round" paint-order="stroke" dominant-baseline="middle">
+            <text x="200" y="55" text-anchor="middle" fill="#161513">廚房 7 呎</text>
+            <text x="80" y="20" text-anchor="end" fill="#161513">網</text>
+            <text x="125" y="216" text-anchor="middle" fill="#161513">A</text>
+            <text x="175" y="216" text-anchor="middle" fill="#161513">B</text>
+            <text x="150" y="140" text-anchor="middle" fill="#161513">發球區 15 呎</text>
+            <text x="312" y="182" fill="#A3311D">深度標記</text>
+            <text x="312" y="202" fill="#A3311D">後 1/3 起點</text>
+            <text x="200" y="254" text-anchor="middle" fill="#161513">底線</text>
+          </g>
+        </svg>
+        <ul class="legend">
+          <li><svg viewBox="0 0 34 10" aria-hidden="true"><path d="M2 5H32" stroke="#A3311D" stroke-width="3" stroke-dasharray="7 5"/></svg><span>深度標記放在發球區後 1/3 的起點，也就是離底線 5 呎。</span></li>
+          <li><svg viewBox="0 0 34 10" aria-hidden="true"><rect x="2" y="1" width="30" height="8" fill="#E9E3D3"/></svg><span>A、B 兩區分別練發向對手的正手與反手。</span></li>
+        </ul>
+        <p class="src">示意圖不依比例。15 呎發球區、7 呎廚房依 USA Pickleball 球場尺寸。</p>
+      </figure>
+      <a class="watch" href="https://www.youtube.com/watch?v=tnyUYMjmtzM" target="_blank" rel="noopener"><span>觀看原片<small>The Last Pickleball Serve Tutorial You Will Ever Need</small></span><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="endrow"><p class="invite">你的 10 球能進幾球？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">帶著這個數字來雙北小班課 →</a></p><a class="nextp" href="#7" data-go="7"><span><small>下一篇專欄</small><strong><i>VI</i>發球是第三拍的開頭</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
+</section>
+
+<!-- ===== 07 ENHANCE TACTICS ===== -->
+<section class="slide" id="s7" aria-label="專欄 VI：Enhance Pickleball 戰術篇">
+<div class="wrap">
+  <h2 class="h1"><i class="hno">VI</i>發球是第三拍的開頭</h2>
+  <p class="deck">雙彈跳規則讓發球方一開局就吃虧。這支片的答案：發球的任務是讓對手回一顆難受的球，好讓你的第三拍站得住，再一步步上到廚房線。</p>
+  <dl class="meta">
+    <div><dt>頻道</dt><dd>Enhance Pickleball</dd></div>
+    <div><dt>觀看</dt><dd>63.1 萬 · 片長 19:29</dd></div>
+    <div><dt>上架</dt><dd>2023 年 12 月 28 日</dd></div>
+    <div class="wide"><dt>適合</dt><dd>已經能穩定發進，想靠「發球＋第三拍」提高發球局得分的玩家</dd></div>
+  </dl>
+  <div class="mod">
+    <div>
+      <div class="sec first">核心重點</div>
+      <ol class="pts">
+        <li><b>戰術核心：為第三拍鋪路</b><p>發球和回球都必須先落地彈跳，發球方每一分都得從後場開始。發深球有兩個好處：對手要多跑好幾步才能上到廚房線，而且球彈起後他看球的時間更短，更容易打偏拍心、回出品質差的球。</p></li>
+        <li><b>發球三大武器</b><p>① 深度：瞄準發球區後 1/3。② 旋轉：以深上旋為主力，大約每三、四球穿插一顆側旋的螺旋球（Screwball）當變速；主講者要求自己 10 球全進，而不是常聽到的 9 成。③ 變化：偶爾把球發高幾呎打亂對手節奏，看到對手站太外側或太靠中線，就往空檔發。</p></li>
+        <li><b>發球後的站位鐵則</b><p>發完留在底線後方，看清回球再動。往前接短球很容易，被深球逼著後退卻很難；目標是每一顆第三拍都能往前移動著打。站位也可以刻意留出自己偏好的正手那一側。</p></li>
+        <li><b>第三拍與紅黃綠燈</b><p>回球一離開對手球拍，就決定打放小球（Drop）或抽球（Drive）。抽中路能讓對方兩人搶球混亂，也不會打出邊線。擊出第三拍後依球質移動：紅燈（給了高球）留在後場；黃燈（中等球）推進到過渡區；綠燈（壓在對手腳邊，或低平的強抽）直接上到廚房線。</p></li>
+      </ol>
+    </div>
+    <div>
+      <figure class="court">
+        <figcaption class="sec first">第三拍之後：紅黃綠燈</figcaption>
+        <svg viewBox="0 0 440 262" role="img" aria-labelledby="dEt dEd"><title id="dEt">紅黃綠燈進網示意圖</title><desc id="dEd">俯視發球方的半場：球網在上方。發球者從底線出發。紅燈時留在底線附近的後場，黃燈時前進到中段的過渡區，綠燈時直接上到廚房線。</desc>
+          <rect x="100" y="200" width="200" height="40" fill="#A3311D" opacity=".18"/>
+          <rect x="100" y="104" width="200" height="96" fill="#B7862C" opacity=".18"/>
+          <rect x="100" y="20" width="200" height="70" fill="url(#hatch)"/>
+          <rect x="100" y="20" width="200" height="220" fill="none" stroke="#161513" stroke-width="1.5"/>
+          <path d="M200 90V240" stroke="#161513" stroke-width="1"/>
+          <path d="M100 90H300" stroke="#4F6B3A" stroke-width="4"/>
+          <path d="M88 20H312" stroke="#161513" stroke-width="3.5"/>
+          <path d="M150 236V100" fill="none" stroke="#161513" stroke-width="1.8" marker-end="url(#aK)"/>
+          <circle cx="150" cy="246" r="8" fill="#161513"/>
+          <circle cx="322" cy="94" r="7" fill="#4F6B3A"/>
+          <circle cx="322" cy="152" r="7" fill="#B7862C"/>
+          <circle cx="322" cy="220" r="7" fill="#A3311D"/>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" stroke="#F4F0E7" stroke-width="4" stroke-linejoin="round" paint-order="stroke" dominant-baseline="middle">
+            <text x="80" y="20" text-anchor="end" fill="#161513">網</text>
+            <text x="250" y="55" text-anchor="middle" fill="#161513">廚房</text>
+            <text x="336" y="94" fill="#161513">綠燈：上廚房線</text>
+            <text x="336" y="152" fill="#161513">黃燈：過渡區</text>
+            <text x="336" y="220" fill="#161513">紅燈：留後場</text>
+            <text x="166" y="252" fill="#161513">你</text>
+          </g>
+        </svg>
+        <p class="src">示意圖不依比例；燈號對應影片中依第三拍球質決定前進距離的說法。</p>
+      </figure>
+      <div class="sec">跳到影片段落</div>
+      <div class="chips">
+        <a class="chip" href="https://www.youtube.com/watch?v=7J3kepkyQrM&amp;t=27s" target="_blank" rel="noopener"><em>0:27</em>發球策略</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7J3kepkyQrM&amp;t=332s" target="_blank" rel="noopener"><em>5:32</em>發球前後站位</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7J3kepkyQrM&amp;t=511s" target="_blank" rel="noopener"><em>8:31</em>第三拍策略</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7J3kepkyQrM&amp;t=874s" target="_blank" rel="noopener"><em>14:34</em>第三拍之後</a>
+      </div>
+      <a class="watch" href="https://www.youtube.com/watch?v=7J3kepkyQrM" target="_blank" rel="noopener"><span>觀看原片<small>How to Score More Points in Pickleball (WHILE SERVING)</small></span><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="endrow"><p class="invite">發完球不知道該站哪？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">雙北小班課，從新手到 DUPR 進階都能排 →</a></p><a class="nextp" href="#8" data-go="8"><span><small>下一頁</small><strong><i>VII</i>五位教練的共同密碼</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
+</section>
+
+<!-- ===== 08 SHARED CODE ===== -->
+<section class="slide" id="s8" aria-label="五位教練的共同密碼">
+<div class="wrap">
+  <h2 class="h1"><i class="hno">VII</i>共同密碼：五位教練都說，先把球發進</h2>
+  <p class="deck">把五支影片的重點並排對照，只有一件事全票通過：穩定進球。其次是深度、全身發力、上旋和延伸收拍，各有四支影片明確提到。</p>
+  <div class="scroll">
+  <table class="mx">
+    <caption class="vh">五支影片對八個發球重點的立場，● 代表影片中明確提到</caption>
+    <thead><tr><th scope="col">共同重點</th><th scope="col">Kyle</th><th scope="col">Jaume</th><th scope="col">Jordan</th><th scope="col">EP 技術</th><th scope="col">EP 戰術</th><th scope="col">票數</th></tr></thead>
+    <tbody>
+      <tr class="top5"><th scope="row">穩定進球是第一優先<small>Kyle 排第一；Jaume 最怕掛網；Jordan 的五招都為了更穩；Enhance 要求 9 到 10 成。</small></th><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td class="n">5/5</td></tr>
+      <tr><th scope="row">把球送深<small>兩支 Enhance 都把靶區設在後 1/3；Jaume 用收高拍把球送深。</small></th><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="no" aria-label="未提到">·</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td class="n">4/5</td></tr>
+      <tr><th scope="row">力量來自下肢與轉體<small>重心由後腳移到前腳、轉髖轉肩，不靠手臂硬打。</small></th><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="no" aria-label="未提到">·</span></td><td class="n">4/5</td></tr>
+      <tr><th scope="row">加上旋<small>兩支 Enhance 以深上旋為主力；Jaume 在一側專注旋轉；Jordan 視為進階發球。</small></th><td><span class="no" aria-label="未提到">·</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td class="n">4/5</td></tr>
+      <tr><th scope="row">延伸穿過球，收拍決定方向<small>拍頭指向目標、擊穿三顆球、手去哪球就去哪、先朝目標延伸再收拍。</small></th><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="no" aria-label="未提到">·</span></td><td class="n">4/5</td></tr>
+      <tr><th scope="row">握拍放鬆<small>「手非常放鬆」、「稍微放鬆握力」、「張力約 3/10」。</small></th><td><span class="no" aria-label="未提到">·</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="no" aria-label="未提到">·</span></td><td class="n">3/5</td></tr>
+      <tr><th scope="row">放球越簡單越穩<small>手臂伸直放球；拿在腰前邊揮邊放；掌心朝下，拍子到了再放。</small></th><td><span class="y" aria-label="有提到">●</span></td><td><span class="no" aria-label="未提到">·</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="y" aria-label="有提到">●</span></td><td><span class="no" aria-label="未提到">·</span></td><td class="n">3/5</td></tr>
+      <tr><th scope="row">發球為第三拍鋪路<small>好的第一拍，讓你在第三拍佔到便宜。</small></th><td><span class="y" aria-label="有提到">●</span></td><td><span class="no" aria-label="未提到">·</span></td><td><span class="no" aria-label="未提到">·</span></td><td><span class="no" aria-label="未提到">·</span></td><td><span class="y" aria-label="有提到">●</span></td><td class="n">2/5</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">● ＝影片中明確提到；· ＝該片沒有談到，不代表反對。EP ＝ Enhance Pickleball。依各片逐字稿整理。</p>
+  <div class="feature">
+    <h3>三個不一樣的答案</h3>
+    <ol>
+      <li><span><b>新手先學哪一種？</b>Kyle 說不少新手覺得落地發球比較容易，可以先學；Enhance 則建議每個人先試凌空發球，真的做不到再改用落地發球。</span></li>
+      <li><span><b>要求幾成進球？</b>Enhance 的技術篇引用「10 球進 9 球」的常見說法；同一個頻道的戰術篇，主講者說自己只接受 10 球全進。</span></li>
+      <li><span><b>可以跳嗎？</b>Jaume 搶分時會往前「跳進球裡」；Kyle 和規則都要求擊球瞬間至少一腳著地。本刊解讀：重心往前送可以，擊球那一刻仍要有一腳在地上。</span></li>
+    </ol>
+  </div>
+  <div class="pull">差別在細節，不在方向：先發進，再發深，最後才加力。</div>
+  <div class="pullby">本刊觀點</div>
+  <div class="endrow solo"><a class="nextp" href="#9" data-go="9"><span><small>下一頁</small><strong><i>VIII</i>發球現場檢查清單</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
+</section>
+
+<!-- ===== 09 CHECKLIST ===== -->
+<section class="slide" id="s9" aria-label="發球現場檢查清單">
+<div class="wrap">
+  <h2 class="h1"><i class="hno">VIII</i>發球現場檢查清單</h2>
+  <p class="deck">把手機帶到球場。三個頁籤、十個檢查點，發球前逐項確認。勾選結果只存在這台裝置的瀏覽器裡。</p>
+  <div class="prow">
+    <b id="ckNum">0<small>/ 10</small></b>
+    <div><div class="pbar" role="progressbar" aria-label="檢查清單完成進度" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="ckBar"><i></i></div></div>
+    <button class="btn" type="button" id="ckReset">全部重設</button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="檢查清單分類">
+    <button role="tab" id="tab1" aria-controls="pan1" aria-selected="true" tabindex="0">站位與握拍<small data-count="1">0 / 3</small></button>
+    <button role="tab" id="tab2" aria-controls="pan2" aria-selected="false" tabindex="-1">拋球與揮拍<small data-count="2">0 / 4</small></button>
+    <button role="tab" id="tab3" aria-controls="pan3" aria-selected="false" tabindex="-1">落點與接續<small data-count="3">0 / 3</small></button>
+  </div>
+  <div class="panel" role="tabpanel" id="pan1" aria-labelledby="tab1">
+    <label class="ck"><input type="checkbox" data-ck="c1" data-g="1"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>雙腳站在底線後方，擊球瞬間至少一腳著地</b><small>想全力發球又怕踩線或出界，就往後退 1～2 步再發。<em>出處：Kyle、Jaume；USA Pickleball 規則</em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c2" data-g="1"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>側身或半閉鎖式站姿</b><small>前腳約 45 度、後腳平行底線，留出轉髖空間。<em>出處：Kyle、Jordan</em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c3" data-g="1"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>大陸式握拍，握力約 3/10</b><small>手腕不要僵硬；預備時拍頭自然朝下，放在髖部旁。<em>出處：Kyle、Enhance、Jaume</em></small></span></label>
+  </div>
+  <div class="panel" role="tabpanel" id="pan2" aria-labelledby="tab2" hidden>
+    <label class="ck"><input type="checkbox" data-ck="c4" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>精簡引拍，不做大後擺</b><small>拍子從擊球側髖部旁出發，維持在腰部以下，由低到高順暢啟動。<em>出處：Jordan</em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c5" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>在身體前方側邊放球，或只小幅輕拋</b><small>落地發球手臂伸直放球；凌空發球掌心朝下，拍子快到了再放。<em>出處：Kyle、Enhance</em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c6" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>啟動全身鞭甩動力鏈</b><small>後腳蹬轉 → 重心前移 → 髖肩旋轉 → 手腕自然落後、甩過擊球點。<em>出處：Jordan、Enhance、Kyle</em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c7" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>擊球後延伸，「擊穿三顆球」再收拍</b><small>收到對側肩膀上方；身體不往後縮，擊球側肩膀順勢往前送。<em>出處：Jordan、Jaume</em></small></span></label>
+  </div>
+  <div class="panel" role="tabpanel" id="pan3" aria-labelledby="tab3" hidden>
+    <label class="ck"><input type="checkbox" data-ck="c8" data-g="3"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>瞄準對角發球區的後 1/3</b><small>深度優先；寧可多一點過網高度，也要把球送深。<em>出處：Enhance 兩支影片、Kyle</em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c9" data-g="3"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>用收拍高度調整深淺</b><small>收高打深球、收低靠身體打短斜角，沒把握就收在中間。<em>出處：Jaume</em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c10" data-g="3"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>發完留在底線後，看回球再前進</b><small>第三拍之後依球質判斷：紅燈留守、黃燈進過渡區、綠燈上廚房線。<em>出處：Enhance 戰術篇</em></small></span></label>
+  </div>
+  <div class="done" id="ckDone" role="status">十項全部完成。下一步：<a href="#10" data-go="10">照著 45 分鐘菜單練一次 →</a></div>
+  <div class="endrow solo"><a class="nextp" href="#10" data-go="10"><span><small>下一頁</small><strong><i>IX</i>45 分鐘實戰訓練菜單</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
+</section>
+
+<!-- ===== 10 TRAINING ===== -->
+<section class="slide" id="s10" aria-label="45 分鐘實戰訓練菜單">
+<div class="wrap">
+  <h2 class="h1"><i class="hno">IX</i>45 分鐘實戰訓練菜單</h2>
+  <p class="deck">五個階段，從放鬆一路練到串聯第三拍。每一階段都有過關標準；沒過，就留在原階段，不要急著加力。</p>
+  <div class="split" id="split" aria-hidden="true">
+    <div style="flex:5"><span>熱身 </span>5′</div>
+    <div style="flex:10"><span>定位 </span>10′</div>
+    <div style="flex:12"><span>深度 </span>12′</div>
+    <div style="flex:10"><span>落點 </span>10′</div>
+    <div style="flex:8"><span>第三拍 </span>8′</div>
+  </div>
+  <div class="timer">
+    <div class="clock" id="clk" role="timer" aria-label="已練習時間">00:00</div>
+    <div class="tnow"><small>球場計時器</small><b id="tStage">按「開始」從第 1 階段計時</b></div>
+    <div class="row"><button class="btn pill" type="button" id="tGo">開始</button><button class="btn" type="button" id="tSkip">下一階段</button><button class="btn" type="button" id="tReset">重設</button></div>
+  </div>
+  <p class="vh" aria-live="polite" id="tLive"></p>
+  <ol class="tl" id="tl">
+    <li data-st="0"><div class="tt"><b>00–05</b><span>5 分鐘</span></div><div><h3><i>1</i>熱身放鬆</h3><p>握力降到 3/10，先發 5～10 顆慢速球。每一顆之前先做一次慢動作空揮，讓拍面中心碰到手上的球。</p><div class="pass"><b>過關</b>連續 5 球進區，揮拍沒有卡頓。</div><p class="src">出處：Enhance 技術篇（慢速球、慢動作空揮）。過關數字為本刊建議。</p></div></li>
+    <li data-st="1"><div class="tt"><b>05–15</b><span>10 分鐘</span></div><div><h3><i>2</i>動作定位</h3><p>照三點檢查發球：腳（前腳 45 度、後腳平行底線）、手（放球位置固定）、揮拍（由低到高，收到對側肩上方）。可以請隊友用手機慢動作錄影。</p><div class="pass"><b>過關</b>10 球進 8 球，而且每球的收拍位置一致。</div><p class="src">出處：Kyle、Jordan。過關數字為本刊建議。</p></div></li>
+    <li data-st="2"><div class="tt"><b>15–27</b><span>12 分鐘</span></div><div><h3><i>3</i>深度靶區</h3><p>在對角發球區後 1/3 的起點放一條毛巾或角錐，用中等力量發球，先求過網有餘裕、落點夠深。</p><div class="pass"><b>過關</b>10 球進 9 球，再逐步加力。</div><p class="src">出處：Enhance 技術篇（後 1/3 標記、10 球進 9 球）。</p></div></li>
+    <li data-st="3"><div class="tt"><b>27–37</b><span>10 分鐘</span></div><div><h3><i>4</i>落點變化</h3><p>把後 1/3 分成兩區（對手正手、反手），輪流指定目標。用收拍高度控制深淺，每 3～4 球穿插一顆螺旋球（Screwball）當變速。</p><div class="pass"><b>過關</b>指定區域 10 球命中 6 球以上。</div><p class="src">出處：Jaume、Enhance 兩支影片。過關數字為本刊建議。</p></div></li>
+    <li data-st="4"><div class="tt"><b>37–45</b><span>8 分鐘</span></div><div><h3><i>5</i>發球＋第三拍</h3><p>請搭檔回球。發完留在底線後，看回球深淺調整腳步；打出第三拍後喊出紅燈、黃燈或綠燈，再照燈號移動。沒有搭檔時改做影子步法：發球、等待、依想像的回球前進。</p><div class="pass"><b>過關</b>連續 10 個發球分都沒有「發完就往前衝」。</div><p class="src">出處：Enhance 戰術篇。過關標準為本刊建議。</p></div></li>
+  </ol>
+  <p class="disc" style="margin-top:14px">計時器只在這個頁面開著時運作；手機螢幕關閉後，回來會依實際經過時間跳到對應階段。</p>
+  <div class="endrow"><p class="invite">想要有人在旁邊幫你看過關標準？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">預約雙北小班課 →</a></p><a class="nextp" href="#11" data-go="11"><span><small>下一頁</small><strong><i>X</i>Coach's Corner</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
+</section>
+
+<!-- ===== 11 CORNER ===== -->
+<section class="slide dark" id="s11" aria-label="Coach's Corner">
+<div class="wrap">
+  <h2 class="h1"><i class="hno" style="color:var(--redl)">X</i>Coach's Corner：讓教練看你的發球</h2>
+  <p class="deck">影片能給你方向，卻看不到你自己的動作。Coach Ninja 的雙北小班課有慢動作錄影分析，能逐格檢查站位、放球和收拍。</p>
+  <div class="cgrid2">
+    <div>
+      <div class="sec first">本期建議帶進課堂的三個題目</div>
+      <div class="drill"><b>1　三點檢查的慢動作對照</b><p>錄下你的發球，看腳、放球和收拍是否每一球都一樣。</p></div>
+      <div class="drill"><b>2　你的 10 球進幾球</b><p>用後 1/3 深度標記測出目前的進球率，找到加力之前的上限。</p></div>
+      <div class="drill"><b>3　發球後的第一步</b><p>發完站在哪裡、第三拍之後什麼時候上網，用紅黃綠燈檢查。</p></div>
+      <div class="codewrap">
+        <h3>學員福利 · Six Zero 官網 9 折</h3>
+        <div class="codebig">NINJA</div>
+        <p>課堂上可免費試打 Six Zero demo 球拍（Double Black Diamond、Ruby、Coral Pro），並提供拍重與鉛片配重建議。推薦連結不會自動帶入折扣碼，結帳時請輸入 NINJA。</p>
+        <div class="row"><button class="btn" type="button" data-copy="NINJA">複製折扣碼</button><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">前往 Six Zero 官網 ↗</a></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec first">課程價格 · 每堂 60 分鐘</div>
+      <div class="price">
+        <div><small>一對一</small><strong>1,400</strong><em>NT$ / 小時</em></div>
+        <div><small>2 人小班</small><strong>800</strong><em>NT$ / 每人</em></div>
+        <div><small>3 人小班</small><strong>600</strong><em>NT$ / 每人</em></div>
+        <div><small>4 人小班</small><strong>500</strong><em>NT$ / 每人</em></div>
+      </div>
+      <p class="disc">4 人全班合計 NT$2,000。場地費另計。</p>
+      <ul class="plain" style="margin-top:18px">
+        <li><span>認證</span><span>RPO Level 1 國際匹克球教練</span></li>
+        <li><span>品牌</span><span>Six Zero 官方品牌大使；NinjaPB Performance Academy 創辦人</span></li>
+        <li><span>場地</span><span>雙北室內、戶外專業球場，也可安排附近運動中心</span></li>
+        <li><span>程度</span><span>新手、有基礎、進階（DUPR）與團隊賽訓練</span></li>
+        <li><span>時段</span><span>平日白天、平日晚上或週末，依學員偏好</span></li>
+      </ul>
+      <a class="btn pill big" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">預約小班課 →</a>
+      <p class="alt">還沒湊齊人？<a href="https://ig.me/m/ninjapbtw" target="_blank" rel="noopener">IG 私訊 @ninjapbtw，幫你配對開班 ↗</a></p>
+      <p class="alt">免費線上戰術手冊：<a href="https://pickleball-ninja.vercel.app/" target="_blank" rel="noopener">pickleball-ninja.vercel.app ↗</a></p>
+    </div>
+  </div>
+  <p class="disc" style="margin-top:34px">揭露：Coach Ninja 為 Six Zero 官方品牌大使，本頁的折扣碼與推薦連結屬推廣用途。五支影片的頻道與本刊無合作關係；影片重點由本刊依逐字稿整理，引用時以原片為準。</p>
+  <div class="sec" style="margin-top:30px">資料來源</div>
+  <div class="srcs">
+    <a href="https://www.youtube.com/watch?v=BmdnJNCEwxI" target="_blank" rel="noopener">YouTube · ThatPickleballGuy：How to Serve A Pickleball | Beginner's Guide ↗</a>
+    <a href="https://www.youtube.com/watch?v=7TNfGh9x80o" target="_blank" rel="noopener">YouTube · Ed Ju：EXPLOSIVE Pickleball Serve (SLOW MO) ft. Jaume Vich ↗</a>
+    <a href="https://www.youtube.com/watch?v=fThStvI53oA" target="_blank" rel="noopener">YouTube · PrimeTime Pickleball：5 Tips for PERFECT Pickleball Serve Technique ↗</a>
+    <a href="https://www.youtube.com/watch?v=tnyUYMjmtzM" target="_blank" rel="noopener">YouTube · Enhance Pickleball：The Last Pickleball Serve Tutorial You Will Ever Need ↗</a>
+    <a href="https://www.youtube.com/watch?v=7J3kepkyQrM" target="_blank" rel="noopener">YouTube · Enhance Pickleball：How to Score More Points in Pickleball (WHILE SERVING) ↗</a>
+    <a href="https://pickleballcanada.org/wp-content/uploads/2026/03/2026-Official-Rulebook-EN.pdf" target="_blank" rel="noopener">2026 USA Pickleball Official Rulebook（PDF）↗</a>
+    <a href="https://usapickleball.org/what-is-pickleball/layout-of-the-court/" target="_blank" rel="noopener">USA Pickleball：Layout of the Court ↗</a>
+    <a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">NinjaPB 課程與預約 ↗</a>
+    <a href="https://ninjapb-workout.netlify.app/" target="_blank" rel="noopener">NinjaPB Performance Academy ↗</a>
+  </div>
+</div>
+</section>
+
+</main>
+
+<footer class="folio">
+  <button id="prev" aria-label="上一頁"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+  <span id="fol" aria-live="polite" aria-atomic="true"></span>
+  <button id="next" aria-label="下一頁"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+</footer>
+
+<div class="toc" id="toc" role="dialog" aria-modal="true" aria-labelledby="tocH">
+  <button class="btn x" id="tocX" type="button">關閉目錄</button>
+  <div class="in">
+    <h2 class="toch" id="tocH">目錄</h2>
+    <a href="#1" data-go="1"><i></i><span>封面</span><em>p.01</em></a>
+    <a href="#2" data-go="2"><i>I</i><span>百萬流量排行</span><em>p.02</em></a>
+    <a href="#3" data-go="3"><i>II</i><span>先求合法，再求穩定 · Kyle Koszuta</span><em>p.03</em></a>
+    <a href="#4" data-go="4"><i>III</i><span>手去哪，球就去哪 · Jaume Vich</span><em>p.04</em></a>
+    <a href="#5" data-go="5"><i>IV</i><span>由低到高，擊穿三顆球 · PrimeTime</span><em>p.05</em></a>
+    <a href="#6" data-go="6"><i>V</i><span>深度先於力量 · Enhance</span><em>p.06</em></a>
+    <a href="#7" data-go="7"><i>VI</i><span>發球是第三拍的開頭 · Enhance</span><em>p.07</em></a>
+    <a href="#8" data-go="8"><i>VII</i><span>五位教練的共同密碼</span><em>p.08</em></a>
+    <a href="#9" data-go="9"><i>VIII</i><span>發球現場檢查清單</span><em>p.09</em></a>
+    <a href="#10" data-go="10"><i>IX</i><span>45 分鐘實戰訓練菜單</span><em>p.10</em></a>
+    <a href="#11" data-go="11"><i>X</i><span>Coach's Corner</span><em>p.11</em></a>
+  </div>
+</div>
+
+<script>
+{
+var $ = function(id){ return document.getElementById(id); };
+var pad2 = function(n){ return (n < 10 ? '0' : '') + n; };
+var N = 11, cur = 0;
+var NAMES = ['封面', '百萬流量排行', 'Kyle Koszuta', 'Ed Ju × Jaume Vich', 'PrimeTime Pickleball', 'Enhance：技術篇', 'Enhance：戰術篇', '共同密碼', '現場檢查清單', '45 分鐘菜單', "Coach's Corner"];
+
+/* ---------- ranking ---------- */
+var VIDS = [
+  {t: "How to Serve A Pickleball | Beginner's Guide", ch: 'ThatPickleballGuy · Kyle Koszuta', v: 1058925, s: 578, d: '2023.05', p: 3},
+  {t: 'EXPLOSIVE Pickleball Serve (SLOW MO) ft. Jaume Vich', ch: 'Ed Ju', v: 926188, s: 575, d: '2024.01', p: 4},
+  {t: '5 Tips for PERFECT Pickleball Serve Technique', ch: 'PrimeTime Pickleball', v: 814989, s: 466, d: '2020.02', p: 5},
+  {t: 'The Last Pickleball Serve Tutorial You Will Ever Need', ch: 'Enhance Pickleball', v: 651809, s: 570, d: '2022.09', p: 6},
+  {t: 'How to Score More Points in Pickleball (WHILE SERVING)', ch: 'Enhance Pickleball', v: 631219, s: 1169, d: '2023.12', p: 7}
+];
+var mmss = function(s){ return Math.floor(s / 60) + ':' + pad2(s % 60); };
+var wan = function(v){ return (v / 10000).toFixed(1); };
+var esc = function(x){ return String(x).replace(/[&<>"']/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
+var sortKey = 'v';
+function drawBars(){
+  var byViews = VIDS.slice().sort(function(a, b){ return b.v - a.v; });
+  var list = VIDS.slice().sort(function(a, b){ return b[sortKey] - a[sortKey]; });
+  var max = list[0][sortKey];
+  $('bars').innerHTML = list.map(function(x, i){
+    var vr = byViews.indexOf(x) + 1;
+    var tag = sortKey === 'v' ? '' : '<span class="tag">觀看 #' + vr + '</span>';
+    var main = sortKey === 'v' ? wan(x.v) + '<small>萬次 · ' + mmss(x.s) + '</small>' : mmss(x.s) + '<small>' + wan(x.v) + ' 萬次</small>';
+    var w = (x[sortKey] / max * 100).toFixed(1);
+    return '<li><a class="bar" href="#' + x.p + '" data-go="' + x.p + '">' +
+      '<span class="bn">' + pad2(i + 1) + '</span>' +
+      '<span class="bt"><b>' + esc(x.t) + '</b><small>' + esc(x.ch) + ' · 上架 ' + x.d + tag + '</small></span>' +
+      '<span class="bv">' + main + '</span>' +
+      '<span class="track" aria-hidden="true"><i style="width:' + w + '%"></i></span></a></li>';
+  }).join('');
+  var bs = document.querySelectorAll('[data-sort]');
+  for (var k = 0; k < bs.length; k++) bs[k].setAttribute('aria-pressed', bs[k].getAttribute('data-sort') === sortKey ? 'true' : 'false');
+}
+
+/* ---------- checklist ---------- */
+var CK_KEY = 'pr_serve_ck';
+var boxes = document.querySelectorAll('[data-ck]');
+function loadCk(){
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem(CK_KEY) || '[]') || []; } catch (e) { saved = []; }
+  for (var i = 0; i < boxes.length; i++) boxes[i].checked = saved.indexOf(boxes[i].getAttribute('data-ck')) > -1;
+}
+function saveCk(){
+  var on = [];
+  for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) on.push(boxes[i].getAttribute('data-ck'));
+  try { localStorage.setItem(CK_KEY, JSON.stringify(on)); } catch (e) {}
+  return on.length;
+}
+function drawCk(){
+  var n = saveCk(), per = {1: [0, 0], 2: [0, 0], 3: [0, 0]};
+  for (var i = 0; i < boxes.length; i++){ var g = boxes[i].getAttribute('data-g'); per[g][1]++; if (boxes[i].checked) per[g][0]++; }
+  $('ckNum').innerHTML = n + '<small>/ ' + boxes.length + '</small>';
+  $('ckBar').setAttribute('aria-valuenow', n);
+  $('ckBar').querySelector('i').style.width = (n / boxes.length * 100) + '%';
+  var cs = document.querySelectorAll('[data-count]');
+  for (var j = 0; j < cs.length; j++){ var p = per[cs[j].getAttribute('data-count')]; cs[j].textContent = p[0] + ' / ' + p[1]; }
+  $('ckDone').classList.toggle('on', n === boxes.length);
+}
+var tabs = document.querySelectorAll('[role=tab]');
+function selTab(t, focus){
+  for (var i = 0; i < tabs.length; i++){
+    var on = tabs[i] === t;
+    tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    tabs[i].tabIndex = on ? 0 : -1;
+    $(tabs[i].getAttribute('aria-controls')).hidden = !on;
+  }
+  if (focus) t.focus();
+}
+
+/* ---------- timer ---------- */
+var STAGES = [['熱身放鬆', 5], ['動作定位', 10], ['深度靶區', 12], ['落點變化', 10], ['發球＋第三拍', 8]];
+var TOTAL = 45 * 60, acc = 0, t0 = 0, tick = null, lastSt = -1;
+function elapsed(){ return Math.min(TOTAL, acc + (t0 ? (Date.now() - t0) / 1000 : 0)); }
+function stageAt(sec){ var s = 0; for (var i = 0; i < STAGES.length; i++){ s += STAGES[i][1] * 60; if (sec < s) return i; } return STAGES.length - 1; }
+function stageStart(i){ var s = 0; for (var k = 0; k < i; k++) s += STAGES[k][1] * 60; return s; }
+function drawTimer(){
+  var e = elapsed(), st = stageAt(e), started = t0 || acc > 0;
+  $('clk').textContent = pad2(Math.floor(e / 60)) + ':' + pad2(Math.floor(e % 60));
+  var lis = document.querySelectorAll('#tl li'), sp = document.querySelectorAll('#split div');
+  for (var i = 0; i < lis.length; i++){ lis[i].classList.toggle('on', !!started && i === st); sp[i].classList.toggle('on', !!started && i === st); }
+  if (e >= TOTAL){
+    $('tStage').textContent = '45 分鐘完成，收操伸展';
+    stop();
+  } else if (started){
+    var left = stageStart(st) + STAGES[st][1] * 60 - e;
+    $('tStage').textContent = '第 ' + (st + 1) + ' 階段 · ' + STAGES[st][0] + ' · 本階段剩 ' + Math.floor(left / 60) + ':' + pad2(Math.floor(left % 60));
+  } else {
+    $('tStage').textContent = '按「開始」從第 1 階段計時';
+  }
+  if (started && st !== lastSt){ lastSt = st; $('tLive').textContent = '進入第 ' + (st + 1) + ' 階段：' + STAGES[st][0]; }
+}
+function stop(){ if (t0){ acc = elapsed(); t0 = 0; } if (tick){ clearInterval(tick); tick = null; } $('tGo').textContent = acc > 0 && acc < TOTAL ? '繼續' : '開始'; }
+function start(){ if (elapsed() >= TOTAL) acc = 0; t0 = Date.now(); if (!tick) tick = setInterval(drawTimer, 500); $('tGo').textContent = '暫停'; drawTimer(); }
+
+/* ---------- navigation ---------- */
+var vtReady = false;
+function go(n, how, focusHead){
+  n = Math.max(1, Math.min(N, parseInt(n, 10) || 1));
+  var from = cur;
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!vtReady || from === n || calm || !document.startViewTransition){ vtReady = true; goNow(n, how, focusHead); return; }
+  var oldH = document.querySelector('.slide.on h1, .slide.on h2');
+  if (oldH) oldH.style.viewTransitionName = 'pgh';
+  document.documentElement.setAttribute('data-dir', n > from ? 'fwd' : 'back');
+  var t = document.startViewTransition(function(){
+    if (oldH) oldH.style.viewTransitionName = '';
+    goNow(n, how, focusHead);
+    var newH = document.querySelector('.slide.on h1, .slide.on h2');
+    if (newH) newH.style.viewTransitionName = 'pgh';
+  });
+  try { t.ready.catch(function(){}); t.updateCallbackDone.catch(function(){}); } catch (e) {}
+  t.finished.then(function(){ var h = document.querySelector('.slide.on h1, .slide.on h2'); if (h) h.style.viewTransitionName = ''; document.documentElement.removeAttribute('data-dir'); }, function(){});
+}
+function goNow(n, how, focusHead){
+  cur = n;
+  var all = document.querySelectorAll('.slide');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
+  var el = $('s' + n);
+  if (el){ el.classList.add('on'); el.scrollTop = 0; }
+  $('fol').textContent = pad2(n) + ' / ' + pad2(N) + ' · ' + NAMES[n - 1];
+  $('bar').style.width = (n / N * 100) + '%';
+  $('prev').disabled = n === 1;
+  $('next').disabled = n === N;
+  closeToc(false);
+  try {
+    if (how === 'replace') history.replaceState(null, '', '#' + n);
+    else if (how !== 'pop' && location.hash !== '#' + n) history.pushState(null, '', '#' + n);
+  } catch (e) {}
+  if (focusHead && el){
+    var hd = el.querySelector('h1, h2');
+    if (hd){ hd.setAttribute('tabindex', '-1'); try { hd.focus({preventScroll: true}); } catch (e) { hd.focus(); } }
+  }
+}
+function setInert(on){
+  [document.querySelector('.top'), $('slides'), document.querySelector('.folio')].forEach(function(x){
+    if (!x) return;
+    if (on) x.setAttribute('inert', ''); else x.removeAttribute('inert');
+  });
+}
+function openToc(){
+  var t = $('toc'), links = t.querySelectorAll('a[data-go]');
+  for (var i = 0; i < links.length; i++){
+    if (parseInt(links[i].getAttribute('data-go'), 10) === cur) links[i].setAttribute('aria-current', 'page');
+    else links[i].removeAttribute('aria-current');
+  }
+  t.classList.add('on');
+  $('tocBtn').setAttribute('aria-expanded', 'true');
+  setInert(true);
+  var c = t.querySelector('[aria-current]') || t.querySelector('a, button');
+  if (c) c.focus();
+}
+function closeToc(restore){
+  var t = $('toc');
+  if (!t.classList.contains('on')) return;
+  t.classList.remove('on');
+  $('tocBtn').setAttribute('aria-expanded', 'false');
+  setInert(false);
+  if (restore) $('tocBtn').focus();
+}
+function copy(txt, btn){
+  var label = btn.textContent;
+  var done = function(){ btn.textContent = '已複製'; setTimeout(function(){ btn.textContent = label; }, 1600); };
+  var fallback = function(){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); done();
+  };
+  try { if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done, fallback); return; } } catch (e) {}
+  fallback();
+}
+
+document.addEventListener('click', function(e){
+  var t = e.target, el;
+  if (!t.closest) return;
+  if ((el = t.closest('[data-go]'))){ e.preventDefault(); go(el.getAttribute('data-go'), 'push', true); return; }
+  if ((el = t.closest('[data-copy]'))){ copy(el.getAttribute('data-copy'), el); return; }
+  if ((el = t.closest('[data-sort]'))){ sortKey = el.getAttribute('data-sort'); drawBars(); return; }
+  if ((el = t.closest('[role=tab]'))){ selTab(el, false); return; }
+  if (t.closest('#tocBtn')){ openToc(); return; }
+  if (t.closest('#tocX')){ closeToc(true); return; }
+  if (t.closest('#prev')){ go(cur - 1, 'push'); return; }
+  if (t.closest('#next')){ go(cur + 1, 'push'); return; }
+  if (t.closest('#ckReset')){ for (var i = 0; i < boxes.length; i++) boxes[i].checked = false; drawCk(); return; }
+  if (t.closest('#tGo')){ if (t0) stop(); else start(); drawTimer(); return; }
+  if (t.closest('#tSkip')){ var st = stageAt(elapsed()); if (st < STAGES.length - 1){ acc = stageStart(st + 1); if (t0) t0 = Date.now(); else { acc = Math.max(acc, 0.001); $('tGo').textContent = '繼續'; } } drawTimer(); return; }
+  if (t.closest('#tReset')){ stop(); acc = 0; lastSt = -1; $('tGo').textContent = '開始'; drawTimer(); return; }
+});
+document.addEventListener('change', function(e){ if (e.target.hasAttribute && e.target.hasAttribute('data-ck')) drawCk(); });
+document.addEventListener('keydown', function(e){
+  var toc = $('toc');
+  if (toc.classList.contains('on')){
+    if (e.key === 'Escape'){ e.preventDefault(); closeToc(true); }
+    else if (e.key === 'Tab'){
+      var f = toc.querySelectorAll('a[href], button');
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus(); }
+    }
+    return;
+  }
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  var a = document.activeElement;
+  if (a && a.getAttribute && a.getAttribute('role') === 'tab' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End')){
+    e.preventDefault();
+    var arr = Array.prototype.slice.call(tabs), i = arr.indexOf(a);
+    var j = e.key === 'Home' ? 0 : e.key === 'End' ? arr.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + arr.length) % arr.length;
+    selTab(arr[j], true);
+    return;
+  }
+  if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+  if (e.key === 'ArrowRight') go(cur + 1, 'push');
+  else if (e.key === 'ArrowLeft') go(cur - 1, 'push');
+});
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) drawTimer(); });
+function fromHash(){
+  var n = parseInt((location.hash || '').slice(1), 10);
+  if (n && n !== cur) go(n, 'pop', true);
+}
+window.addEventListener('popstate', fromHash);
+window.addEventListener('hashchange', fromHash);
+
+(function(){ var t = document.querySelector('.mx'); if (!t) return; var hs = t.tHead.rows[0].cells; var rs = t.tBodies[0].rows; for (var r = 0; r < rs.length; r++) for (var c = 1; c < rs[r].cells.length; c++) rs[r].cells[c].setAttribute('data-l', hs[c].textContent); })();
+drawBars();
+loadCk();
+drawCk();
+drawTimer();
+go(parseInt((location.hash || '').slice(1), 10) || 1, 'replace');
+}
+</script>
+</body>
+</html>
