@@ -1,0 +1,7 @@
+{
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/serve60-g2esu", "destination": "/serve60", "permanent": true },
+    { "source": "/serve60-g2esu/:path*", "destination": "/serve60", "permanent": true }
+  ]
+}
