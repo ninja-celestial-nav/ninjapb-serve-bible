@@ -2,14 +2,16 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>(function(){var l=null;try{var q=(location.search.match(/[?&]lang=(en|zh)/)||[])[1];if(q)l=q;}catch(e){}if(!l){try{var s=localStorage.getItem('npb_lang');if(s==='en'||s==='zh')l=s;}catch(e){}}if(!l){var ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'zh'];l='en';for(var i=0;i<ls.length;i++){if(/^zh/i.test(ls[i])){l='zh';break;}}}window.__lang=l;var d=document.documentElement;if(l==='en'){d.className='en';d.lang='en';}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NinjaPB · 發球特刊</title>
-<meta name="claude:search" content="一本可翻頁的匹克球線上雜誌特刊，主題是發球：整理 YouTube 上觀看數最高的五支發球長片教學。讀者可以看觀看數長條圖、五篇名師專欄與球場示意圖、勾選十項發球檢查清單，並看到 60 分鐘訓練菜單的階段預覽；完整菜單需到 Threads 留言「菜單」索取。版面是象牙色紙張、墨色與酒紅色的運動雜誌風格，類似網球雜誌或跑步雜誌的專題。">
+<meta name="claude:search" content="一本可翻頁的匹克球線上雜誌特刊，主題是發球：整理 YouTube 上觀看數最高的五支發球長片教學。讀者可以看觀看數長條圖、五篇名師專欄與球場示意圖、勾選十項發球檢查清單，並看到 60 分鐘訓練菜單的階段預覽；完整菜單需到 Threads 留言「菜單」索取。頁面依系統語言自動切換繁體中文與英文。版面是象牙色紙張、墨色與酒紅色的運動雜誌風格，類似網球雜誌或跑步雜誌的專題。">
 <meta name="description" content="YouTube 百萬流量教練的共同密碼：五支發球長片、合計 408 萬次觀看，整理成五篇名師專欄與十項發球檢查清單。Coach Ninja 出品。">
 <meta name="theme-color" content="#F4F0E7">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NinjaPB">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://ninjapb-serve-bible.vercel.app/">
 <meta property="og:title" content="匹克球發球完全聖經｜NinjaPB 發球特刊">
 <meta property="og:description" content="YouTube 百萬流量教練的共同密碼：五支發球長片、合計 408 萬次觀看，整理成五篇名師專欄與十項發球檢查清單。Coach Ninja 出品。">
@@ -48,6 +50,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 [tabindex="-1"]:focus{outline:none}
 ul,ol{list-style:none}
 .ico{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html:not(.en) [data-l="en"],html.en [data-l="zh"]{display:none!important}
+html.en .h1,html.en .h1 .sub,html.en .pull,html.en .gate h3,html.en .feature h3,html.en .nextp strong,html.en .toc a{font-family:var(--disp)}
+html.en .h1{line-height:1.08;letter-spacing:-.015em;word-break:normal}
+html.en .h1 .sub{font-style:italic;font-weight:500}
+html.en .pull{font-style:italic;font-weight:500}
+html.en .toc a[aria-current="page"] em::after{content:" · current"}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -363,7 +371,7 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
  .mx tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--ink);padding:12px 0}
  .mx tbody th{grid-column:1/-1;border:0;padding:0 0 8px;min-width:0}
  .mx td{border:0;padding:2px 0}
- .mx td::before{content:attr(data-l);display:block;font-family:var(--mono);font-size:13px;color:var(--mute);margin-bottom:6px;white-space:nowrap}
+ .mx td::before{content:attr(data-c);display:block;font-family:var(--mono);font-size:13px;color:var(--mute);margin-bottom:6px;white-space:nowrap}
 }
 @media (max-width:420px){
  .stats b{font-size:26px}
@@ -383,11 +391,12 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
 </svg>
 
 <header class="top">
-  <a class="brand" href="#1" data-go="1" aria-label="NinjaPB 發球特刊封面"><svg class="mk" viewBox="0 0 88 88" aria-hidden="true"><use href="#npb"/></svg><span>Ninja<i>PB</i></span></a>
-  <span class="issue">發球特刊 · 2026 年 12 月號 · 雙北匹克球教練 Coach Ninja</span>
+  <a class="brand" href="#1" data-go="1" aria-label="NinjaPB 發球特刊封面" data-al-zh="NinjaPB 發球特刊封面" data-al-en="NinjaPB Serve Special, cover"><svg class="mk" viewBox="0 0 88 88" aria-hidden="true"><use href="#npb"/></svg><span>Ninja<i>PB</i></span></a>
+  <span class="issue"><span data-l="zh">發球特刊 · 2026 年 12 月號 · 雙北匹克球教練 Coach Ninja</span><span data-l="en">Serve Special · December 2026 · Coach Ninja, Greater Taipei pickleball</span></span>
   <nav>
-    <button class="btn" id="tocBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="toc" aria-label="目錄"><span class="long">目錄</span><span class="short"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13"/></svg></span></button>
-    <a class="btn pill" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener"><span class="long">預約教練課</span><span class="short">預約課程</span></a>
+    <button class="btn" id="lang" type="button" lang="en" aria-label="Switch to English">EN</button>
+    <button class="btn" id="tocBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="toc" aria-label="目錄" data-al-zh="目錄" data-al-en="Contents"><span class="long"><span data-l="zh">目錄</span><span data-l="en">Contents</span></span><span class="short"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13"/></svg></span></button>
+    <a class="btn pill" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener"><span class="long"><span data-l="zh">預約教練課</span><span data-l="en">Book a lesson</span></span><span class="short"><span data-l="zh">預約課程</span><span data-l="en">Book</span></span></a>
   </nav>
 </header>
 <div class="prog"><b id="bar"></b></div>
@@ -395,8 +404,8 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
 <main id="slides">
 
 <!-- ===== 01 COVER ===== -->
-<section class="slide on" id="s1" aria-label="封面">
-<div class="wrap">
+<section class="slide on" id="s1" aria-label="封面" data-zh="封面" data-en="Cover">
+<div class="wrap" data-l="zh">
   <div class="mast">
     <p class="issueline">發球特刊 · 2026 年 12 月號</p>
     <div class="logo" role="img" aria-label="NinjaPB"><svg class="mk" viewBox="0 0 88 88" aria-hidden="true"><use href="#npb"/></svg><span aria-hidden="true">Ninja<i>PB</i></span></div>
@@ -453,34 +462,95 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
   </div>
   <div class="endrow solo"><a class="nextp" href="#2" data-go="2"><span><small>開始閱讀</small><strong><i>I</i>百萬流量排行</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
 </div>
+<div class="wrap" data-l="en">
+  <div class="mast">
+    <p class="issueline">Serve Special · December 2026</p>
+    <div class="logo" role="img" aria-label="NinjaPB"><svg class="mk" viewBox="0 0 88 88" aria-hidden="true"><use href="#npb"/></svg><span aria-hidden="true">Ninja<i>PB</i></span></div>
+    <p class="tagline">Performance Academy</p>
+  </div>
+  <div class="cgrid">
+    <div>
+      <h1 class="h1">The Complete Pickleball Serve Bible<span class="sub">The shared code of YouTube’s million-view coaches</span></h1>
+      <p class="deck">Five long-form videos, 4.08 million combined views, almost 56 minutes of coaching. We read every transcript, checked it against the 2026 USA Pickleball rulebook, and turned it into five features, a 10-point checklist and a 60-minute practice plan.</p>
+      <p class="lede dropcap">The serve is the one shot in pickleball you control completely. There is no incoming pace to borrow, so you have to make the power, depth and spin yourself, and the two-bounce rule puts the serving team at a disadvantage from the first ball. This issue takes the five most-watched serve tutorials on YouTube, from Kyle Koszuta’s rules primer and pro Jaume Vich’s heavy serve to Enhance Pickleball’s third-shot tactics, and finds what all five coaches keep coming back to.</p>
+      <ol class="lines">
+        <li><a class="cl" href="#2" data-go="2"><i>I</i><span>The million-view ranking<small>Views and length of the five videos</small></span><em>p.02</em></a></li>
+        <li><a class="cl" href="#3" data-go="3"><i>II</i><span>Legal first, then consistent<small>ThatPickleballGuy · Kyle Koszuta</small></span><em>p.03</em></a></li>
+        <li><a class="cl" href="#4" data-go="4"><i>III</i><span>The ball goes where the hand goes<small>Ed Ju × Jaume Vich</small></span><em>p.04</em></a></li>
+        <li><a class="cl" href="#5" data-go="5"><i>IV</i><span>Low to high, through three balls<small>PrimeTime Pickleball · Jordan Briones</small></span><em>p.05</em></a></li>
+        <li><a class="cl" href="#6" data-go="6"><i>V</i><span>Depth before power<small>Enhance Pickleball · technique</small></span><em>p.06</em></a></li>
+        <li><a class="cl" href="#7" data-go="7"><i>VI</i><span>The serve starts the third shot<small>Enhance Pickleball · tactics</small></span><em>p.07</em></a></li>
+        <li><a class="cl" href="#8" data-go="8"><i>VII</i><span>The shared code of five coaches</span><em>p.08</em></a></li>
+        <li><a class="cl" href="#9" data-go="9"><i>VIII</i><span>Serve checklist for the court<small>Tick it off on your phone</small></span><em>p.09</em></a></li>
+        <li><a class="cl" href="#10" data-go="10"><i>IX</i><span>The 60-minute practice plan<small>Comment “menu” for the full plan</small></span><em>p.10</em></a></li>
+        <li><a class="cl" href="#11" data-go="11"><i>X</i><span>Coach’s Corner</span><em>p.11</em></a></li>
+      </ol>
+    </div>
+    <div>
+      <div class="card" style="margin-top:6px">
+        <h3>This issue in numbers</h3>
+        <div class="stats">
+          <div><b>5</b><span>long-form videos</span></div>
+          <div><b>4.08<small>M</small></b><span>total views</span></div>
+          <div><b>55:58</b><span>total runtime</span></div>
+        </div>
+        <p class="disc" style="margin-top:12px">View counts captured from YouTube on December 8, 2026.</p>
+      </div>
+      <div class="card">
+        <h3>Glossary</h3>
+        <dl class="gl">
+          <dt>DUPR</dt><dd>Dynamic Universal Pickleball Rating, a widely used player rating.</dd>
+          <dt>USAP</dt><dd>USA Pickleball, the national governing body and our rules reference.</dd>
+          <dt>Kitchen (Non-Volley Zone)</dt><dd>The 7-ft zone on each side of the net. A serve that lands in the kitchen or on the kitchen line is a fault.</dd>
+          <dt>RPO</dt><dd>Racket Professional Organization, a coaching certification body for racket sports.</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>Six Zero store discount code</h3>
+        <div class="codebig">NINJA</div>
+        <p>10% off at checkout. The referral link does not apply the code for you, so enter it yourself.</p>
+        <div class="row">
+          <button class="btn" data-copy="NINJA">Copy code</button>
+          <a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">Visit store ↗</a>
+        </div>
+        <p class="disc" style="margin-top:12px">Disclosure: Coach Ninja is an official Six Zero brand ambassador. The code and links are promotional.</p>
+      </div>
+    </div>
+  </div>
+  <div class="endrow solo"><a class="nextp" href="#2" data-go="2"><span><small>Start reading</small><strong><i>I</i>The million-view ranking</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
 </section>
 
 <!-- ===== 02 NUMBERS ===== -->
-<section class="slide" id="s2" aria-label="百萬流量排行">
+<section class="slide" id="s2" aria-label="百萬流量排行" data-zh="百萬流量排行" data-en="The million-view ranking">
 <div class="wrap">
-  <h2 class="h1"><i class="hno">I</i>百萬流量排行：五支片，408 萬次觀看</h2>
-  <p class="deck">以發球為主題、排除 Shorts 的長片教學中，觀看數最高的五支。最早上架的是 2020 年 PrimeTime 的五個技巧，將近七年後仍有 81.5 萬次觀看。</p>
+  <h2 class="h1" data-l="zh"><i class="hno">I</i>百萬流量排行：五支片，408 萬次觀看</h2>
+  <h2 class="h1" data-l="en"><i class="hno">I</i>The million-view ranking: five videos, 4.08M views</h2>
+  <p class="deck" data-l="zh">以發球為主題、排除 Shorts 的長片教學中，觀看數最高的五支。最早上架的是 2020 年 PrimeTime 的五個技巧，將近七年後仍有 81.5 萬次觀看。</p>
+  <p class="deck" data-l="en">The five most-watched long-form serve tutorials, Shorts excluded. The oldest is PrimeTime’s five tips from 2020, still at 815K views almost seven years later.</p>
   <div class="kpis">
-    <div><b>408.3<small>萬</small></b><span>總觀看次數</span></div>
-    <div><b>55:58</b><span>總片長</span></div>
-    <div><b>81.7<small>萬</small></b><span>平均每支觀看</span></div>
+    <div><b><span data-l="zh">408.3<small>萬</small></span><span data-l="en">4.08<small>M</small></span></b><span><span data-l="zh">總觀看次數</span><span data-l="en">total views</span></span></div>
+    <div><b>55:58</b><span><span data-l="zh">總片長</span><span data-l="en">total runtime</span></span></div>
+    <div><b><span data-l="zh">81.7<small>萬</small></span><span data-l="en">817<small>K</small></span></b><span><span data-l="zh">平均每支觀看</span><span data-l="en">average views per video</span></span></div>
   </div>
-  <div class="sorter" role="group" aria-label="長條圖排序">
-    <span>排序</span>
-    <button type="button" data-sort="v" aria-pressed="true">依觀看數</button>
-    <button type="button" data-sort="s" aria-pressed="false">依片長</button>
+  <div class="sorter" role="group" aria-label="長條圖排序" data-al-zh="長條圖排序" data-al-en="Sort the chart">
+    <span><span data-l="zh">排序</span><span data-l="en">Sort</span></span>
+    <button type="button" data-sort="v" aria-pressed="true"><span data-l="zh">依觀看數</span><span data-l="en">By views</span></button>
+    <button type="button" data-sort="s" aria-pressed="false"><span data-l="zh">依片長</span><span data-l="en">By length</span></button>
   </div>
   <ol class="bars" id="bars" aria-live="polite"></ol>
-  <p class="src">長條長度依目前排序的指標計算，最大值為滿格。點任一列可直接翻到該篇專欄。<br>資料來源：各影片 YouTube 頁面的公開觀看數與片長，擷取於 2026 年 12 月 8 日（台北時間）；「萬」四捨五入到小數一位。排行為本刊整理。</p>
-  <div class="pull">Enhance Pickleball 是唯一有兩支入榜的頻道：一支教動作，一支教戰術。</div>
-  <div class="pullby">本刊整理</div>
-  <div class="endrow solo"><a class="nextp" href="#3" data-go="3"><span><small>下一篇專欄</small><strong><i>II</i>先求合法，再求穩定</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+  <p class="src" data-l="zh">長條長度依目前排序的指標計算，最大值為滿格。點任一列可直接翻到該篇專欄。<br>資料來源：各影片 YouTube 頁面的公開觀看數與片長，擷取於 2026 年 12 月 8 日（台北時間）；「萬」四捨五入到小數一位。排行為本刊整理。</p>
+  <p class="src" data-l="en">Bar length follows the current sort; the top value fills the bar. Tap any row to jump to that feature.<br>Source: public view counts and lengths on each YouTube page, captured December 8, 2026 (Taipei time). Ranking compiled by NinjaPB.</p>
+  <div class="pull" data-l="zh">Enhance Pickleball 是唯一有兩支入榜的頻道：一支教動作，一支教戰術。</div>
+  <div class="pull" data-l="en">Enhance Pickleball is the only channel with two videos on the list: one on technique, one on tactics.</div>
+  <div class="pullby"><span data-l="zh">本刊整理</span><span data-l="en">Compiled by NinjaPB</span></div>
+  <div class="endrow solo"><a class="nextp" href="#3" data-go="3"><span><small><span data-l="zh">下一篇專欄</span><span data-l="en">Next feature</span></small><strong><i>II</i><span data-l="zh">先求合法，再求穩定</span><span data-l="en">Legal first, then consistent</span></strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
 </div>
 </section>
 
 <!-- ===== 03 KYLE ===== -->
-<section class="slide" id="s3" aria-label="專欄 II：Kyle Koszuta">
-<div class="wrap">
+<section class="slide" id="s3" aria-label="專欄 II：Kyle Koszuta" data-zh="專欄 II：Kyle Koszuta" data-en="Feature II: Kyle Koszuta">
+<div class="wrap" data-l="zh">
   <h2 class="h1"><i class="hno">II</i>先求合法，再求穩定</h2>
   <p class="deck">曾在職業層級打過一年半的 Kyle Koszuta，先把規則講清楚，再把發球拆成腳、手、揮拍三點檢查。這是五支片裡最適合新手的一支。</p>
   <dl class="meta">
@@ -537,11 +607,69 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
   </div>
   <div class="endrow"><p class="invite">不確定自己的發球動作是否合法？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">雙北小班課，現場慢動作錄影分析 →</a></p><a class="nextp" href="#4" data-go="4"><span><small>下一篇專欄</small><strong><i>III</i>手去哪，球就去哪</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
 </div>
+<div class="wrap" data-l="en">
+  <h2 class="h1"><i class="hno">II</i>Legal first, then consistent</h2>
+  <p class="deck">Kyle Koszuta, who spent a year and a half playing at the pro level, starts with the rules and then breaks the serve into a three-point check: feet, hands, swing. Of the five videos, this is the friendliest for beginners.</p>
+  <dl class="meta">
+    <div><dt>Channel</dt><dd>ThatPickleballGuy (Kyle Koszuta)</dd></div>
+    <div><dt>Views</dt><dd>1.06M · 9:38 long</dd></div>
+    <div><dt>Posted</dt><dd>May 8, 2023</dd></div>
+    <div class="wide"><dt>Best for</dt><dd>Beginners up to 3.5 building a complete serve</dd></div>
+  </dl>
+  <div class="mod">
+    <div>
+      <div class="sec first">Key points</div>
+      <ol class="pts">
+        <li><b>The legal serve</b><p>At contact, at least one foot has to be on the ground behind the baseline, so no jumping. A volley serve is hit underhand: swing upward, contact below the waist, paddle head below the wrist. A drop serve frees you from those swing limits, but you may only let the ball fall, never throw it down. The ball goes diagonally; landing on the kitchen line is a fault, landing on any other line is in.</p></li>
+        <li><b>Four priorities</b><p>① Consistency → ② Depth → ③ Placement and ④ Power. Kyle says the last two can swap places.</p></li>
+        <li><b>The three-point check: feet, hands, swing</b><p>He suggests a continental grip, held like a handshake. For a right-hander, the left foot sits at about 45 degrees and the right foot parallels the baseline, leaving room to turn the hips. On a drop serve, extend the arm straight so the ball drops from the same spot every time; then squat slightly, turn and swing up, finishing with the paddle tip toward the target. On a toss serve, hold the ball closer to the body and toss it only a little.</p></li>
+        <li><b>Power and a pre-serve routine</b><p>Power comes from shifting your weight from the back foot to the front and turning the core; the arm alone won’t get there. His closing “secret” is a pre-serve routine. He makes one up on the spot, two bounces and a deep breath, to stop losing serves to distraction or to going too big.</p></li>
+      </ol>
+    </div>
+    <div>
+      <figure class="court">
+        <figcaption class="sec first">Where a legal serve lands</figcaption>
+        <svg class="tall" viewBox="0 10 400 420" role="img" aria-label="Diagram of a legal serve. Top-down view: the server stands behind the baseline on the right, and the ball travels diagonally over the net and the opponent’s kitchen into the opposite service box. Landing on the kitchen line is a fault; landing on the baseline, sideline or centerline is in.">
+          <rect x="120" y="30" width="80" height="120" fill="#E9E3D3"/>
+          <rect x="120" y="150" width="160" height="56" fill="url(#hatch)"/>
+          <rect x="120" y="30" width="160" height="352" fill="none" stroke="#161513" stroke-width="1.5"/>
+          <path d="M200 30V150M200 262V382M120 262H280" stroke="#161513" stroke-width="1"/>
+          <path d="M108 206H292" stroke="#161513" stroke-width="3.5"/>
+          <path d="M120 150H280" stroke="#A3311D" stroke-width="3" stroke-dasharray="7 5"/>
+          <path d="M252 394 168 62" fill="none" stroke="#A3311D" stroke-width="2.6" marker-end="url(#aR)"/>
+          <circle cx="256" cy="402" r="8" fill="#161513"/>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" stroke="#F4F0E7" stroke-width="4" stroke-linejoin="round" paint-order="stroke" dominant-baseline="middle">
+            <text x="100" y="206" text-anchor="end" fill="#161513">Net</text>
+            <text x="200" y="180" text-anchor="middle" fill="#161513">Kitchen</text>
+            <text x="140" y="104" text-anchor="middle" fill="#161513">Service</text>
+            <text x="140" y="122" text-anchor="middle" fill="#161513">box</text>
+            <text x="288" y="140" fill="#A3311D">Kitchen line</text>
+            <text x="288" y="160" fill="#A3311D">on it = fault</text>
+            <text x="288" y="40" fill="#161513">Other lines</text>
+            <text x="288" y="60" fill="#161513">on it = in</text>
+            <text x="244" y="414" text-anchor="end" fill="#161513">You: a foot behind baseline</text>
+          </g>
+        </svg>
+        <p class="src">Schematic, not to scale. Rules: 2026 USA Pickleball Official Rulebook; court size from <a href="https://usapickleball.org/what-is-pickleball/layout-of-the-court/" target="_blank" rel="noopener">USA Pickleball court layout ↗</a></p>
+      </figure>
+      <div class="fact"><b>Rules check</b><p>Under the 2026 USA Pickleball rules, a volley serve must meet all three conditions: a clear upward arc, the highest point of the paddle head no higher than the highest part of the wrist joint, and contact no higher than the waist. A drop serve must be released from a natural height without being propelled, and no serve may have spin added by hand or paddle before contact. The video’s “below the wrist and waist” is a shorthand.</p></div>
+      <div class="sec">Jump to a section</div>
+      <div class="chips">
+        <a class="chip" href="https://www.youtube.com/watch?v=BmdnJNCEwxI&amp;t=22s" target="_blank" rel="noopener"><em>0:22</em>Serve rules</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=BmdnJNCEwxI&amp;t=179s" target="_blank" rel="noopener"><em>2:59</em>Drop serve</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=BmdnJNCEwxI&amp;t=376s" target="_blank" rel="noopener"><em>6:16</em>Power</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=BmdnJNCEwxI&amp;t=466s" target="_blank" rel="noopener"><em>7:46</em>Routine</a>
+      </div>
+      <a class="watch" href="https://www.youtube.com/watch?v=BmdnJNCEwxI" target="_blank" rel="noopener"><span>Watch the video<small>How to Serve A Pickleball | Beginner's Guide</small></span><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="endrow"><p class="invite">Not sure your serve is legal? <a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">Small-group lessons in Greater Taipei, with slow-motion video review →</a></p><a class="nextp" href="#4" data-go="4"><span><small>Next feature</small><strong><i>III</i>The ball goes where the hand goes</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
 </section>
 
 <!-- ===== 04 JAUME ===== -->
-<section class="slide" id="s4" aria-label="專欄 III：Ed Ju × Jaume Vich">
-<div class="wrap">
+<section class="slide" id="s4" aria-label="專欄 III：Ed Ju × Jaume Vich" data-zh="專欄 III：Ed Ju × Jaume Vich" data-en="Feature III: Ed Ju and Jaume Vich">
+<div class="wrap" data-l="zh">
   <h2 class="h1"><i class="hno">III</i>手去哪，球就去哪</h2>
   <p class="deck">Ed Ju 請職業選手 Jaume Vich 拆解他的重砲發球。答案不是手臂更用力：身體動作固定不變，只用收拍的位置控制深淺。</p>
   <dl class="meta">
@@ -598,11 +726,68 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
   </div>
   <div class="endrow"><p class="invite">想加力又怕失誤？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">讓教練用慢動作錄影找出縮身與收拍的問題 →</a></p><a class="nextp" href="#5" data-go="5"><span><small>下一篇專欄</small><strong><i>IV</i>由低到高，擊穿三顆球</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
 </div>
+<div class="wrap" data-l="en">
+  <h2 class="h1"><i class="hno">III</i>The ball goes where the hand goes</h2>
+  <p class="deck">Ed Ju asks pro Jaume Vich to break down his heavy serve. The answer isn’t a harder arm: keep the body motion the same and control depth with where you finish.</p>
+  <dl class="meta">
+    <div><dt>Channel</dt><dd>Ed Ju</dd></div>
+    <div><dt>Views</dt><dd>926K · 9:35 long</dd></div>
+    <div><dt>Posted</dt><dd>January 17, 2024</dd></div>
+    <div class="wide"><dt>Coach</dt><dd>Pro player Jaume Vich (6.6 DUPR per the video title); for advanced players chasing pace and pressure</dd></div>
+  </dl>
+  <div class="mod">
+    <div>
+      <div class="sec first">Key points</div>
+      <ol class="pts">
+        <li><b>Setup and explosion</b><p>He starts balanced and slightly forward, never leaning back. The paddle hand is very loose with the head pointing down; a small hip turn, then the arm accelerates upward. When he wants to win the point outright, on his preferred side he drops low and then “jumps into the ball,” sending his body’s momentum through it.</p></li>
+        <li><b>The ball goes where the hand goes</b><p>Keep the rotation the same and change only the finish. Finish low and close to the body for a short angle; finish higher for a deep serve; on days you trust neither, finish in the middle and hit a slightly faster ball down the middle.</p></li>
+        <li><b>Serve to the opponent</b><p>Against someone solid on both sides, keep serving the middle and let them choose. Against a weak backhand, finish high and serve deep so they have no time to run around it. Against a player who always runs around the backhand to hit a forehand, serve the short angle: they still have to chase it, and they leave the whole court open.</p></li>
+        <li><b>Fix the pull-back, step back</b><p>Ed pulled his body back at contact, giving the ball power and then taking it away. Jaume has him go forward, finishing with the hitting shoulder ahead of the other one. To hit hard without missing long, start a step behind the baseline: the extra space gives the ball room to come down. What he hates most is netting a serve, so he aims a little higher over the net.</p></li>
+      </ol>
+    </div>
+    <div>
+      <figure class="court">
+        <figcaption class="sec first">Finish height sets the depth</figcaption>
+        <svg class="tall" viewBox="0 10 400 420" role="img" aria-label="Diagram of finish height and landing spot. Three paths from the same serving position: a low finish lands near the sideline just past the kitchen line for a short angle, a middle finish lands mid-box, and a high finish lands near the baseline.">
+          <rect x="120" y="150" width="160" height="56" fill="url(#hatch)"/>
+          <rect x="120" y="30" width="160" height="352" fill="none" stroke="#161513" stroke-width="1.5"/>
+          <path d="M200 30V150M200 262V382M120 150H280M120 262H280" stroke="#161513" stroke-width="1"/>
+          <path d="M108 206H292" stroke="#161513" stroke-width="3.5"/>
+          <path d="M252 394 152 48" fill="none" stroke="#A3311D" stroke-width="2.6" marker-end="url(#aR)"/>
+          <path d="M252 394 168 98" fill="none" stroke="#161513" stroke-width="1.8" marker-end="url(#aK)"/>
+          <path d="M252 394 130 138" fill="none" stroke="#161513" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#aK)"/>
+          <circle cx="256" cy="402" r="8" fill="#161513"/>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" stroke="#F4F0E7" stroke-width="4" stroke-linejoin="round" paint-order="stroke" dominant-baseline="middle">
+            <text x="112" y="46" text-anchor="end" fill="#A3311D">High: deep</text>
+            <text x="112" y="96" text-anchor="end" fill="#161513">Mid: safe</text>
+            <text x="112" y="140" text-anchor="end" fill="#161513">Low: angle</text>
+            <text x="200" y="180" text-anchor="middle" fill="#161513">Kitchen</text>
+            <text x="300" y="206" fill="#161513">Net</text>
+            <text x="272" y="414" fill="#161513">Same body turn</text>
+          </g>
+        </svg>
+        <p class="src">Schematic, not to scale, drawn from Jaume Vich’s explanation in the video.</p>
+      </figure>
+      <div class="fact"><b>Editor’s note</b><p>Jaume’s “jump into the ball” has to fit the rules: USA Pickleball requires at least one foot to be touching the serving area behind the baseline at contact. Sending your weight forward is fine; hitting while airborne is a fault.</p></div>
+      <div class="sec">Jump to a section</div>
+      <div class="chips">
+        <a class="chip" href="https://www.youtube.com/watch?v=7TNfGh9x80o&amp;t=23s" target="_blank" rel="noopener"><em>0:23</em>Serving position</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7TNfGh9x80o&amp;t=195s" target="_blank" rel="noopener"><em>3:15</em>Ball follows the hand</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7TNfGh9x80o&amp;t=319s" target="_blank" rel="noopener"><em>5:19</em>Hips and momentum</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7TNfGh9x80o&amp;t=385s" target="_blank" rel="noopener"><em>6:25</em>Fixing Ed’s serve</a>
+      </div>
+      <a class="watch" href="https://www.youtube.com/watch?v=7TNfGh9x80o" target="_blank" rel="noopener"><span>Watch the video<small>EXPLOSIVE Pickleball Serve (SLOW MO) ft. Jaume Vich</small></span><span aria-hidden="true">↗</span></a>
+      <div class="coderow"><span>Gear note: the video description lists Jaume’s paddle as the Six Zero Black Diamond Power. Six Zero store code</span><b>NINJA</b><button class="btn" data-copy="NINJA">Copy code</button><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">Six Zero store ↗</a></div>
+      <p class="disc" style="margin-top:8px">Disclosure: Coach Ninja is an official Six Zero brand ambassador.</p>
+    </div>
+  </div>
+  <div class="endrow"><p class="invite">Want more power without more misses? <a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">Let a coach find your pull-back and finish on slow-motion video →</a></p><a class="nextp" href="#5" data-go="5"><span><small>Next feature</small><strong><i>IV</i>Low to high, through three balls</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
 </section>
 
 <!-- ===== 05 PRIMETIME ===== -->
-<section class="slide" id="s5" aria-label="專欄 IV：PrimeTime Pickleball">
-<div class="wrap">
+<section class="slide" id="s5" aria-label="專欄 IV：PrimeTime Pickleball" data-zh="專欄 IV：PrimeTime Pickleball" data-en="Feature IV: PrimeTime Pickleball">
+<div class="wrap" data-l="zh">
   <h2 class="h1"><i class="hno">IV</i>由低到高，擊穿三顆球</h2>
   <p class="deck">PrimeTime Pickleball 的 Jordan Briones 用五個小修正，處理初中階最常見的毛病：只用手腕、站姿太開、握太緊、後擺太大、拋球太高。</p>
   <dl class="meta">
@@ -655,11 +840,64 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
   </div>
   <div class="endrow"><p class="invite">動作總是卡卡的？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">帶著你的發球來上課，慢動作錄影逐格對照 →</a></p><a class="nextp" href="#6" data-go="6"><span><small>下一篇專欄</small><strong><i>V</i>深度先於力量</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
 </div>
+<div class="wrap" data-l="en">
+  <h2 class="h1"><i class="hno">IV</i>Low to high, through three balls</h2>
+  <p class="deck">Jordan Briones of PrimeTime Pickleball fixes the most common beginner and intermediate faults with five small changes: all wrist, an open stance, a tight grip, a big backswing and a high toss.</p>
+  <dl class="meta">
+    <div><dt>Channel</dt><dd>PrimeTime Pickleball</dd></div>
+    <div><dt>Views</dt><dd>815K · 7:46 long</dd></div>
+    <div><dt>Posted</dt><dd>February 14, 2020</dd></div>
+    <div class="wide"><dt>Coach</dt><dd>Jordan Briones; for beginners and intermediates whose serve feels stiff or choppy</dd></div>
+  </dl>
+  <div class="mod">
+    <div>
+      <div class="sec first">Five tips</div>
+      <ol class="pts">
+        <li><b>Use the whole kinetic chain</b><p>Don’t serve with just the arm or wrist. Legs to core to arm, every muscle working together, gives you a serve that is both consistent and powerful, and sets you up to learn a topspin serve later.</p></li>
+        <li><b>A closed or semi-closed stance</b><p>Facing the net square makes it hard to rotate. Turn the non-paddle shoulder toward the net so your body can turn through the ball.</p></li>
+        <li><b>A smooth swing, low to high</b><p>Loosen your grip and avoid a jerky swing. Imagine hitting through three balls lined up in a row, starting low and finishing over the opposite shoulder.</p></li>
+        <li><b>A short backswing</b><p>You don’t need to take the paddle far behind you. Set it beside your hitting-side hip and swing low to high; that gives you enough power.</p></li>
+        <li><b>Drop it, don’t toss it</b><p>Hitting the ball straight out of your hand is awkward, and a high toss is hard to time. The most consistent way is to hold the ball in front of you around waist height and let go as you start the forward swing.</p></li>
+      </ol>
+    </div>
+    <div>
+      <figure class="court">
+        <figcaption class="sec first">Swing path, side view</figcaption>
+        <svg viewBox="0 0 400 250" role="img" aria-label="Side view of the swing path: the paddle starts low beside the hip, travels up an arc through three balls in a row and finishes over the opposite shoulder. A dashed line marks the big backswing you don’t need.">
+          <path d="M20 232H380" stroke="#161513" stroke-width="1.5"/>
+          <path d="M70 196 C40 186 26 150 36 112" fill="none" stroke="#161513" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <path d="M70 196 C150 200 236 168 296 72" fill="none" stroke="#A3311D" stroke-width="2.8" marker-end="url(#aR)"/>
+          <circle cx="150" cy="190" r="9" fill="#F4F0E7" stroke="#161513" stroke-width="1.6"/>
+          <circle cx="190" cy="180" r="9" fill="#F4F0E7" stroke="#161513" stroke-width="1.6"/>
+          <circle cx="228" cy="164" r="9" fill="#F4F0E7" stroke="#161513" stroke-width="1.6"/>
+          <rect x="60" y="188" width="20" height="16" rx="3" fill="#161513"/>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" stroke="#F4F0E7" stroke-width="4" stroke-linejoin="round" paint-order="stroke" dominant-baseline="middle">
+            <text x="72" y="218" text-anchor="middle" fill="#161513">Start at hip</text>
+            <text x="190" y="146" text-anchor="middle" fill="#161513">Through 3 balls</text>
+            <text x="300" y="50" text-anchor="middle" fill="#A3311D">Finish over shoulder</text>
+            <text x="44" y="96" fill="#161513">No big backswing</text>
+          </g>
+        </svg>
+        <p class="src">Schematic, not to scale, drawn from tips three and four in the video.</p>
+      </figure>
+      <div class="sec">Jump to a section</div>
+      <div class="chips">
+        <a class="chip" href="https://www.youtube.com/watch?v=fThStvI53oA&amp;t=27s" target="_blank" rel="noopener"><em>0:27</em>Kinetic chain</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=fThStvI53oA&amp;t=108s" target="_blank" rel="noopener"><em>1:48</em>Stance</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=fThStvI53oA&amp;t=181s" target="_blank" rel="noopener"><em>3:01</em>Smooth swing</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=fThStvI53oA&amp;t=289s" target="_blank" rel="noopener"><em>4:49</em>Short backswing</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=fThStvI53oA&amp;t=352s" target="_blank" rel="noopener"><em>5:52</em>The drop</a>
+      </div>
+      <a class="watch" href="https://www.youtube.com/watch?v=fThStvI53oA" target="_blank" rel="noopener"><span>Watch the video<small>5 Tips for PERFECT Pickleball Serve Technique</small></span><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="endrow"><p class="invite">Serve still feels choppy? <a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">Bring it to a lesson and compare it frame by frame on slow-motion video →</a></p><a class="nextp" href="#6" data-go="6"><span><small>Next feature</small><strong><i>V</i>Depth before power</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
 </section>
 
 <!-- ===== 06 ENHANCE TECHNIQUE ===== -->
-<section class="slide" id="s6" aria-label="專欄 V：Enhance Pickleball 技術篇">
-<div class="wrap">
+<section class="slide" id="s6" aria-label="專欄 V：Enhance Pickleball 技術篇" data-zh="專欄 V：Enhance Pickleball 技術篇" data-en="Feature V: Enhance Pickleball, technique">
+<div class="wrap" data-l="zh">
   <h2 class="h1"><i class="hno">V</i>深度先於力量</h2>
   <p class="deck">這支片先替發球品質排出先後：深度、力量，最後才是弧度與旋轉。再用一條鞭子解釋力量從哪裡來，最後給出可以一個人練的靶區。</p>
   <dl class="meta">
@@ -710,11 +948,62 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
   </div>
   <div class="endrow"><p class="invite">你的 10 球能進幾球？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">帶著這個數字來雙北小班課 →</a></p><a class="nextp" href="#7" data-go="7"><span><small>下一篇專欄</small><strong><i>VI</i>發球是第三拍的開頭</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
 </div>
+<div class="wrap" data-l="en">
+  <h2 class="h1"><i class="hno">V</i>Depth before power</h2>
+  <p class="deck">This video ranks what makes a good serve: depth, then power, then height and spin. It explains power with a whip, then gives you a target you can practice alone.</p>
+  <dl class="meta">
+    <div><dt>Channel</dt><dd>Enhance Pickleball</dd></div>
+    <div><dt>Views</dt><dd>652K · 9:30 long</dd></div>
+    <div><dt>Posted</dt><dd>September 6, 2022</dd></div>
+    <div class="wide"><dt>Best for</dt><dd>Players building a reliable, powerful serve with a 9-in-10 target</dd></div>
+  </dl>
+  <div class="mod">
+    <div>
+      <div class="sec first">Key points</div>
+      <ol class="pts">
+        <li><b>Depth &gt; power &gt; height and spin</b><p>Depth comes from power plus height over the net. Better to go a little slower and higher and land it deep than to hit fast and short. The host notes that most pros use a hard topspin serve as their default.</p></li>
+        <li><b>The whip and 3/10 grip pressure</b><p>Stand sideways: your legs are the handle and the paddle is the tip. Shift from the back foot to the front while the hips and shoulders turn from the side fence to the net; arm power comes mainly from driving the shoulder forward, not the elbow. Hold the paddle at about 3 out of 10 pressure and let the wrist lag; think of pointing the butt of the handle forward like a flashlight.</p></li>
+        <li><b>Contact point and release</b><p>Make contact out in front and to the side. On a volley serve, keep the palm down and let go only as the paddle arrives; the less time the ball spends in the air, the less can go wrong. On a drop serve, drop the ball directly above where the paddle center will be. If you keep framing it or have the yips, make one slow practice swing that touches the paddle center to the ball in your hand, then serve for real.</p></li>
+        <li><b>Practice with targets</b><p>Start with 5 to 10 slow serves to find the loose feel. Put a depth marker at the start of the back third of the box and split it into forehand and backhand zones. The common standard is 9 out of 10; until you get there, build consistency before adding power.</p></li>
+      </ol>
+    </div>
+    <div>
+      <figure class="court">
+        <figcaption class="sec first">A depth target you can practice alone</figcaption>
+        <svg viewBox="0 0 440 262" role="img" aria-label="Top-down view of the opponent’s half: the net is at the top and the kitchen is the 7 ft in front of it. The diagonal service box is 15 ft deep; the last 5 ft are the target, with a marker line at its start, split into zones A and B for the opponent’s forehand and backhand.">
+          <rect x="100" y="20" width="200" height="70" fill="url(#hatch)"/>
+          <rect x="100" y="190" width="100" height="50" fill="#E9E3D3"/>
+          <rect x="100" y="20" width="200" height="220" fill="none" stroke="#161513" stroke-width="1.5"/>
+          <path d="M100 90H300M200 90V240M150 190V240" stroke="#161513" stroke-width="1"/>
+          <path d="M88 20H312" stroke="#161513" stroke-width="3.5"/>
+          <path d="M96 190H204" stroke="#A3311D" stroke-width="3" stroke-dasharray="7 5"/>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" stroke="#F4F0E7" stroke-width="4" stroke-linejoin="round" paint-order="stroke" dominant-baseline="middle">
+            <text x="200" y="55" text-anchor="middle" fill="#161513">Kitchen 7 ft</text>
+            <text x="80" y="20" text-anchor="end" fill="#161513">Net</text>
+            <text x="125" y="216" text-anchor="middle" fill="#161513">A</text>
+            <text x="175" y="216" text-anchor="middle" fill="#161513">B</text>
+            <text x="150" y="140" text-anchor="middle" fill="#161513">15 ft box</text>
+            <text x="312" y="182" fill="#A3311D">Depth marker</text>
+            <text x="312" y="202" fill="#A3311D">at back third</text>
+            <text x="200" y="254" text-anchor="middle" fill="#161513">Baseline</text>
+          </g>
+        </svg>
+        <ul class="legend">
+          <li><svg viewBox="0 0 34 10" aria-hidden="true"><path d="M2 5H32" stroke="#A3311D" stroke-width="3" stroke-dasharray="7 5"/></svg><span>The depth marker sits at the start of the back third of the box, 5 ft from the baseline.</span></li>
+          <li><svg viewBox="0 0 34 10" aria-hidden="true"><rect x="2" y="1" width="30" height="8" fill="#E9E3D3"/></svg><span>Zones A and B: practice serving to the opponent’s forehand and backhand.</span></li>
+        </ul>
+        <p class="src">Schematic, not to scale. 15 ft service box and 7 ft kitchen per USA Pickleball court dimensions.</p>
+      </figure>
+      <a class="watch" href="https://www.youtube.com/watch?v=tnyUYMjmtzM" target="_blank" rel="noopener"><span>Watch the video<small>The Last Pickleball Serve Tutorial You Will Ever Need</small></span><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="endrow"><p class="invite">How many of your 10 go in? <a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">Bring that number to a small-group lesson in Greater Taipei →</a></p><a class="nextp" href="#7" data-go="7"><span><small>Next feature</small><strong><i>VI</i>The serve starts the third shot</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
 </section>
 
 <!-- ===== 07 ENHANCE TACTICS ===== -->
-<section class="slide" id="s7" aria-label="專欄 VI：Enhance Pickleball 戰術篇">
-<div class="wrap">
+<section class="slide" id="s7" aria-label="專欄 VI：Enhance Pickleball 戰術篇" data-zh="專欄 VI：Enhance Pickleball 戰術篇" data-en="Feature VI: Enhance Pickleball, tactics">
+<div class="wrap" data-l="zh">
   <h2 class="h1"><i class="hno">VI</i>發球是第三拍的開頭</h2>
   <p class="deck">雙彈跳規則讓發球方一開局就吃虧。這支片的答案：發球的任務是讓對手回一顆難受的球，好讓你的第三拍站得住，再一步步上到廚房線。</p>
   <dl class="meta">
@@ -772,11 +1061,69 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
   </div>
   <div class="endrow"><p class="invite">發完球不知道該站哪？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">雙北小班課，從新手到 DUPR 進階都能排 →</a></p><a class="nextp" href="#8" data-go="8"><span><small>下一頁</small><strong><i>VII</i>五位教練的共同密碼</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
 </div>
+<div class="wrap" data-l="en">
+  <h2 class="h1"><i class="hno">VI</i>The serve starts the third shot</h2>
+  <p class="deck">The two-bounce rule puts the serving team behind from the start. This video’s answer: the serve’s job is to force a weak return, so your third shot holds up and you can work your way to the kitchen line.</p>
+  <dl class="meta">
+    <div><dt>Channel</dt><dd>Enhance Pickleball</dd></div>
+    <div><dt>Views</dt><dd>631K · 19:29 long</dd></div>
+    <div><dt>Posted</dt><dd>December 28, 2023</dd></div>
+    <div class="wide"><dt>Best for</dt><dd>Players who already serve in reliably and want to win more points on serve</dd></div>
+  </dl>
+  <div class="mod">
+    <div>
+      <div class="sec first">Key points</div>
+      <ol class="pts">
+        <li><b>The goal: set up the third shot</b><p>The serve and the return both have to bounce, so the serving team starts every point at the back. A deep serve helps twice: the returner needs more steps to reach the kitchen, and has less time to read the ball after the bounce, so mishits and weak returns go up.</p></li>
+        <li><b>Three weapons</b><p>① Depth: aim for the back third of the box. ② Spin: make deep topspin the default and mix in a sidespin screwball about one serve in three or four as a change-up; the host aims for 10 out of 10, not the usual 9. ③ Variety: now and then serve a few feet higher to throw off the returner’s timing, and serve into the gap when they stand too wide or too close to the middle.</p></li>
+        <li><b>Stay back after the serve</b><p>After serving, wait behind the baseline and read the return. Moving in for a short ball is easy; backing up for a deep one is hard. The goal is to move forward through every third shot. You can also stand so that your preferred forehand side is left open.</p></li>
+        <li><b>Third shot and traffic lights</b><p>Decide drop or drive the moment the return leaves the opponent’s paddle. A forehand drive down the middle can confuse both opponents and can’t miss wide. After the third shot, move by its quality: red (you gave them a high ball) stay back; yellow (a medium ball) creep into the transition zone; green (at their feet, or a hard low drive) go straight to the kitchen line.</p></li>
+      </ol>
+    </div>
+    <div>
+      <figure class="court">
+        <figcaption class="sec first">After the third shot: traffic lights</figcaption>
+        <svg viewBox="0 0 480 262" role="img" aria-label="Top-down view of the serving team’s half with the net at the top. The server starts at the baseline: on red, stay in the backcourt near the baseline; on yellow, move into the transition zone in the middle; on green, go straight to the kitchen line.">
+          <rect x="100" y="200" width="200" height="40" fill="#A3311D" opacity=".18"/>
+          <rect x="100" y="104" width="200" height="96" fill="#B7862C" opacity=".18"/>
+          <rect x="100" y="20" width="200" height="70" fill="url(#hatch)"/>
+          <rect x="100" y="20" width="200" height="220" fill="none" stroke="#161513" stroke-width="1.5"/>
+          <path d="M200 90V240" stroke="#161513" stroke-width="1"/>
+          <path d="M100 90H300" stroke="#4F6B3A" stroke-width="4"/>
+          <path d="M88 20H312" stroke="#161513" stroke-width="3.5"/>
+          <path d="M150 236V100" fill="none" stroke="#161513" stroke-width="1.8" marker-end="url(#aK)"/>
+          <circle cx="150" cy="246" r="8" fill="#161513"/>
+          <circle cx="322" cy="94" r="7" fill="#4F6B3A"/>
+          <circle cx="322" cy="152" r="7" fill="#B7862C"/>
+          <circle cx="322" cy="220" r="7" fill="#A3311D"/>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" stroke="#F4F0E7" stroke-width="4" stroke-linejoin="round" paint-order="stroke" dominant-baseline="middle">
+            <text x="80" y="20" text-anchor="end" fill="#161513">Net</text>
+            <text x="250" y="55" text-anchor="middle" fill="#161513">Kitchen</text>
+            <text x="336" y="94" fill="#161513">Green: to kitchen</text>
+            <text x="336" y="152" fill="#161513">Yellow: midcourt</text>
+            <text x="336" y="220" fill="#161513">Red: stay back</text>
+            <text x="166" y="252" fill="#161513">You</text>
+          </g>
+        </svg>
+        <p class="src">Schematic, not to scale; the lights follow the video’s rule of moving in according to the quality of your third shot.</p>
+      </figure>
+      <div class="sec">Jump to a section</div>
+      <div class="chips">
+        <a class="chip" href="https://www.youtube.com/watch?v=7J3kepkyQrM&amp;t=27s" target="_blank" rel="noopener"><em>0:27</em>Serve strategy</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7J3kepkyQrM&amp;t=332s" target="_blank" rel="noopener"><em>5:32</em>Positioning</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7J3kepkyQrM&amp;t=511s" target="_blank" rel="noopener"><em>8:31</em>Third-shot strategy</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=7J3kepkyQrM&amp;t=874s" target="_blank" rel="noopener"><em>14:34</em>After the third shot</a>
+      </div>
+      <a class="watch" href="https://www.youtube.com/watch?v=7J3kepkyQrM" target="_blank" rel="noopener"><span>Watch the video<small>How to Score More Points in Pickleball (WHILE SERVING)</small></span><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="endrow"><p class="invite">Not sure where to stand after you serve? <a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">Small-group lessons in Greater Taipei, from beginner to DUPR level →</a></p><a class="nextp" href="#8" data-go="8"><span><small>Next page</small><strong><i>VII</i>The shared code of five coaches</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
 </section>
 
 <!-- ===== 08 SHARED CODE ===== -->
-<section class="slide" id="s8" aria-label="五位教練的共同密碼">
-<div class="wrap">
+<section class="slide" id="s8" aria-label="五位教練的共同密碼" data-zh="五位教練的共同密碼" data-en="The shared code">
+<div class="wrap" data-l="zh">
   <h2 class="h1"><i class="hno">VII</i>共同密碼：五位教練都說，先把球發進</h2>
   <p class="deck">把五支影片的重點並排對照，只有一件事全票通過：穩定進球。其次是深度、全身發力、上旋和延伸收拍，各有四支影片明確提到。</p>
   <div class="scroll">
@@ -808,47 +1155,81 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
   <div class="pullby">本刊觀點</div>
   <div class="endrow solo"><a class="nextp" href="#9" data-go="9"><span><small>下一頁</small><strong><i>VIII</i>發球現場檢查清單</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
 </div>
+<div class="wrap" data-l="en">
+  <h2 class="h1"><i class="hno">VII</i>The shared code: all five say get the serve in</h2>
+  <p class="deck">Line the five videos up side by side and only one idea gets every vote: consistency. Depth, full-body power, topspin and extending through the ball each come up in four.</p>
+  <div class="scroll">
+  <table class="mx">
+    <caption class="vh">Where each of the five videos stands on eight serve ideas; ● means the video states it clearly</caption>
+    <thead><tr><th scope="col">Shared idea</th><th scope="col">Kyle</th><th scope="col">Jaume</th><th scope="col">Jordan</th><th scope="col">EP tech</th><th scope="col">EP tactics</th><th scope="col">Votes</th></tr></thead>
+    <tbody>
+      <tr class="top5"><th scope="row">Consistency comes first<small>Kyle ranks it first; Jaume hates netting a serve; Jordan’s five tips all aim at consistency; Enhance asks for 9 or 10 out of 10.</small></th><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td class="n">5/5</td></tr>
+      <tr><th scope="row">Serve deep<small>Both Enhance videos target the back third; Jaume finishes high to go deep.</small></th><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="no" aria-label="Not discussed">·</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td class="n">4/5</td></tr>
+      <tr><th scope="row">Power from legs and rotation<small>Weight from the back foot to the front, hips and shoulders turning, not an arm swing.</small></th><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="no" aria-label="Not discussed">·</span></td><td class="n">4/5</td></tr>
+      <tr><th scope="row">Topspin<small>Both Enhance videos make deep topspin the default; Jaume focuses on spin on one side; Jordan treats it as the next step.</small></th><td><span class="no" aria-label="Not discussed">·</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td class="n">4/5</td></tr>
+      <tr><th scope="row">Extend through the ball, finish to aim<small>Paddle tip to the target, through three balls, the ball goes where the hand goes, extend toward the target.</small></th><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="no" aria-label="Not discussed">·</span></td><td class="n">4/5</td></tr>
+      <tr><th scope="row">A loose grip<small>“A very loose hand,” “loosen your grip,” “about 3 out of 10.”</small></th><td><span class="no" aria-label="Not discussed">·</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="no" aria-label="Not discussed">·</span></td><td class="n">3/5</td></tr>
+      <tr><th scope="row">Keep the release simple<small>A straight-arm drop; release at waist height as you swing; palm down, let go as the paddle arrives.</small></th><td><span class="y" aria-label="Yes">●</span></td><td><span class="no" aria-label="Not discussed">·</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="y" aria-label="Yes">●</span></td><td><span class="no" aria-label="Not discussed">·</span></td><td class="n">3/5</td></tr>
+      <tr><th scope="row">Serve to set up the third shot<small>A good first shot gives you the edge on the third.</small></th><td><span class="y" aria-label="Yes">●</span></td><td><span class="no" aria-label="Not discussed">·</span></td><td><span class="no" aria-label="Not discussed">·</span></td><td><span class="no" aria-label="Not discussed">·</span></td><td><span class="y" aria-label="Yes">●</span></td><td class="n">2/5</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">● = stated clearly in the video; · = not discussed, which is not the same as disagreeing. EP = Enhance Pickleball. Compiled from each video’s transcript.</p>
+  <div class="feature">
+    <h3>Three different answers</h3>
+    <ol>
+      <li><span><b>Which serve should beginners learn first?</b>Kyle says many beginners find the drop serve easier and can start there; Enhance suggests everyone try the volley serve first and switch to the drop serve only if it really doesn’t work.</span></li>
+      <li><span><b>How many should go in?</b>Enhance’s technique video cites the common 9-out-of-10 standard; on the same channel’s tactics video, the host says he accepts only 10 out of 10.</span></li>
+      <li><span><b>Can you jump?</b>Jaume “jumps into the ball” when going for a winner; Kyle and the rulebook both require at least one foot on the ground at contact. Our reading: send your weight forward, but keep a foot down at the moment of contact.</span></li>
+    </ol>
+  </div>
+  <div class="pull">The difference is in the details, not the direction: get it in, then get it deep, then add power.</div>
+  <div class="pullby">Our view</div>
+  <div class="endrow solo"><a class="nextp" href="#9" data-go="9"><span><small>Next page</small><strong><i>VIII</i>Serve checklist for the court</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
 </section>
 
 <!-- ===== 09 CHECKLIST ===== -->
-<section class="slide" id="s9" aria-label="發球現場檢查清單">
+<section class="slide" id="s9" aria-label="發球現場檢查清單" data-zh="發球現場檢查清單" data-en="Serve checklist">
 <div class="wrap">
-  <h2 class="h1"><i class="hno">VIII</i>發球現場檢查清單</h2>
-  <p class="deck">把手機帶到球場。三個頁籤、十個檢查點，發球前逐項確認。勾選結果只存在這台裝置的瀏覽器裡。</p>
+  <h2 class="h1" data-l="zh"><i class="hno">VIII</i>發球現場檢查清單</h2>
+  <h2 class="h1" data-l="en"><i class="hno">VIII</i>Serve checklist for the court</h2>
+  <p class="deck" data-l="zh">把手機帶到球場。三個頁籤、十個檢查點，發球前逐項確認。勾選結果只存在這台裝置的瀏覽器裡。</p>
+  <p class="deck" data-l="en">Bring your phone to the court. Three tabs, ten checkpoints to run through before you serve. Your ticks are saved only in this browser on this device.</p>
   <div class="prow">
     <b id="ckNum">0<small>/ 10</small></b>
-    <div><div class="pbar" role="progressbar" aria-label="檢查清單完成進度" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="ckBar"><i></i></div></div>
-    <button class="btn" type="button" id="ckReset">全部重設</button>
+    <div><div class="pbar" role="progressbar" aria-label="檢查清單完成進度" data-al-zh="檢查清單完成進度" data-al-en="Checklist progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="ckBar"><i></i></div></div>
+    <button class="btn" type="button" id="ckReset"><span data-l="zh">全部重設</span><span data-l="en">Reset all</span></button>
   </div>
-  <div class="tabs" role="tablist" aria-label="檢查清單分類">
-    <button role="tab" id="tab1" aria-controls="pan1" aria-selected="true" tabindex="0">站位與握拍<small data-count="1">0 / 3</small></button>
-    <button role="tab" id="tab2" aria-controls="pan2" aria-selected="false" tabindex="-1">拋球與揮拍<small data-count="2">0 / 4</small></button>
-    <button role="tab" id="tab3" aria-controls="pan3" aria-selected="false" tabindex="-1">落點與接續<small data-count="3">0 / 3</small></button>
+  <div class="tabs" role="tablist" aria-label="檢查清單分類" data-al-zh="檢查清單分類" data-al-en="Checklist sections">
+    <button role="tab" id="tab1" aria-controls="pan1" aria-selected="true" tabindex="0"><span data-l="zh">站位與握拍</span><span data-l="en">Stance &amp; grip</span><small data-count="1">0 / 3</small></button>
+    <button role="tab" id="tab2" aria-controls="pan2" aria-selected="false" tabindex="-1"><span data-l="zh">拋球與揮拍</span><span data-l="en">Release &amp; swing</span><small data-count="2">0 / 4</small></button>
+    <button role="tab" id="tab3" aria-controls="pan3" aria-selected="false" tabindex="-1"><span data-l="zh">落點與接續</span><span data-l="en">Target &amp; follow-up</span><small data-count="3">0 / 3</small></button>
   </div>
   <div class="panel" role="tabpanel" id="pan1" aria-labelledby="tab1">
-    <label class="ck"><input type="checkbox" data-ck="c1" data-g="1"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>雙腳站在底線後方，擊球瞬間至少一腳著地</b><small>想全力發球又怕踩線或出界，就往後退 1～2 步再發。<em>出處：Kyle、Jaume；USA Pickleball 規則</em></small></span></label>
-    <label class="ck"><input type="checkbox" data-ck="c2" data-g="1"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>側身或半閉鎖式站姿</b><small>前腳約 45 度、後腳平行底線，留出轉髖空間。<em>出處：Kyle、Jordan</em></small></span></label>
-    <label class="ck"><input type="checkbox" data-ck="c3" data-g="1"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>大陸式握拍，握力約 3/10</b><small>手腕不要僵硬；預備時拍頭自然朝下，放在髖部旁。<em>出處：Kyle、Enhance、Jaume</em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c1" data-g="1"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b><span data-l="zh">雙腳站在底線後方，擊球瞬間至少一腳著地</span><span data-l="en">Both feet behind the baseline, one on the ground at contact</span></b><small><span data-l="zh">想全力發球又怕踩線或出界，就往後退 1～2 步再發。</span><span data-l="en">If you’re swinging big and worried about foot faults or going long, step back 1 to 2 steps.</span><em><span data-l="zh">出處：Kyle、Jaume；USA Pickleball 規則</span><span data-l="en">Sources: Kyle, Jaume; USA Pickleball rules</span></em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c2" data-g="1"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b><span data-l="zh">側身或半閉鎖式站姿</span><span data-l="en">Sideways or semi-closed stance</span></b><small><span data-l="zh">前腳約 45 度、後腳平行底線，留出轉髖空間。</span><span data-l="en">Front foot at about 45 degrees, back foot parallel to the baseline, leaving room to turn the hips.</span><em><span data-l="zh">出處：Kyle、Jordan</span><span data-l="en">Sources: Kyle, Jordan</span></em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c3" data-g="1"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b><span data-l="zh">大陸式握拍，握力約 3/10</span><span data-l="en">Continental grip, about 3/10 pressure</span></b><small><span data-l="zh">本刊建議：東方式握拍（Eastern Grip）。手腕不要僵硬；預備時拍頭自然朝下，放在髖部旁。</span><span data-l="en">Our recommendation: the eastern grip. Keep the wrist relaxed; at the ready, let the paddle head point down beside the hip.</span><em><span data-l="zh">出處：大陸式握拍 Kyle；握力 3/10 Enhance；手部放鬆 Jaume</span><span data-l="en">Sources: continental grip, Kyle; 3/10 pressure, Enhance; loose hand, Jaume</span></em></small></span></label>
   </div>
   <div class="panel" role="tabpanel" id="pan2" aria-labelledby="tab2" hidden>
-    <label class="ck"><input type="checkbox" data-ck="c4" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>精簡引拍，不做大後擺</b><small>拍子從擊球側髖部旁出發，維持在腰部以下，由低到高順暢啟動。<em>出處：Jordan</em></small></span></label>
-    <label class="ck"><input type="checkbox" data-ck="c5" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>在身體前方側邊放球，或只小幅輕拋</b><small>落地發球手臂伸直放球；凌空發球掌心朝下，拍子快到了再放。<em>出處：Kyle、Enhance</em></small></span></label>
-    <label class="ck"><input type="checkbox" data-ck="c6" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>啟動全身鞭甩動力鏈</b><small>後腳蹬轉 → 重心前移 → 髖肩旋轉 → 手腕自然落後、甩過擊球點。<em>出處：Jordan、Enhance、Kyle</em></small></span></label>
-    <label class="ck"><input type="checkbox" data-ck="c7" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>擊球後延伸，「擊穿三顆球」再收拍</b><small>收到對側肩膀上方；身體不往後縮，擊球側肩膀順勢往前送。<em>出處：Jordan、Jaume</em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c4" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b><span data-l="zh">精簡引拍，不做大後擺</span><span data-l="en">Short take-back, no big backswing</span></b><small><span data-l="zh">拍子從擊球側髖部旁出發，維持在腰部以下，由低到高順暢啟動。</span><span data-l="en">Start from beside the hitting-side hip, stay below the waist and swing smoothly low to high.</span><em><span data-l="zh">出處：Jordan</span><span data-l="en">Source: Jordan</span></em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c5" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b><span data-l="zh">在身體前方側邊放球，或只小幅輕拋</span><span data-l="en">Release in front and to the side, or toss just a little</span></b><small><span data-l="zh">落地發球手臂伸直放球；凌空發球掌心朝下，拍子快到了再放。</span><span data-l="en">Drop serve: straight arm. Volley serve: palm down, let go as the paddle arrives.</span><em><span data-l="zh">出處：Kyle、Enhance</span><span data-l="en">Sources: Kyle, Enhance</span></em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c6" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b><span data-l="zh">啟動全身鞭甩動力鏈</span><span data-l="en">Use the whole-body whip</span></b><small><span data-l="zh">後腳蹬轉 → 重心前移 → 髖肩旋轉 → 手腕自然落後、甩過擊球點。</span><span data-l="en">Push off the back foot → shift weight forward → turn hips and shoulders → let the wrist lag and whip through.</span><em><span data-l="zh">出處：Jordan、Enhance、Kyle</span><span data-l="en">Sources: Jordan, Enhance, Kyle</span></em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c7" data-g="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b><span data-l="zh">擊球後延伸，「擊穿三顆球」再收拍</span><span data-l="en">Extend “through three balls,” then finish</span></b><small><span data-l="zh">收到對側肩膀上方；身體不往後縮，擊球側肩膀順勢往前送。</span><span data-l="en">Finish over the opposite shoulder; don’t pull back, let the hitting shoulder come forward.</span><em><span data-l="zh">出處：Jordan、Jaume</span><span data-l="en">Sources: Jordan, Jaume</span></em></small></span></label>
   </div>
   <div class="panel" role="tabpanel" id="pan3" aria-labelledby="tab3" hidden>
-    <label class="ck"><input type="checkbox" data-ck="c8" data-g="3"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>瞄準對角發球區的後 1/3</b><small>深度優先；寧可多一點過網高度，也要把球送深。<em>出處：Enhance 兩支影片、Kyle</em></small></span></label>
-    <label class="ck"><input type="checkbox" data-ck="c9" data-g="3"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>用收拍高度調整深淺</b><small>收高打深球、收低靠身體打短斜角，沒把握就收在中間。<em>出處：Jaume</em></small></span></label>
-    <label class="ck"><input type="checkbox" data-ck="c10" data-g="3"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b>發完留在底線後，看回球再前進</b><small>第三拍之後依球質判斷：紅燈留守、黃燈進過渡區、綠燈上廚房線。<em>出處：Enhance 戰術篇</em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c8" data-g="3"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b><span data-l="zh">瞄準對角發球區的後 1/3</span><span data-l="en">Aim for the back third of the diagonal box</span></b><small><span data-l="zh">深度優先；寧可多一點過網高度，也要把球送深。</span><span data-l="en">Depth first; give it more net clearance if that’s what gets it deep.</span><em><span data-l="zh">出處：Enhance 兩支影片、Kyle</span><span data-l="en">Sources: both Enhance videos, Kyle</span></em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c9" data-g="3"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b><span data-l="zh">用收拍高度調整深淺</span><span data-l="en">Control depth with your finish height</span></b><small><span data-l="zh">收高打深球、收低靠身體打短斜角，沒把握就收在中間。</span><span data-l="en">Finish high to go deep, low and close to the body for a short angle, in the middle when unsure.</span><em><span data-l="zh">出處：Jaume</span><span data-l="en">Source: Jaume</span></em></small></span></label>
+    <label class="ck"><input type="checkbox" data-ck="c10" data-g="3"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5 8 14.5 16 5.5"/></svg></span><span><b><span data-l="zh">發完留在底線後，看回球再前進</span><span data-l="en">Stay behind the baseline and read the return</span></b><small><span data-l="zh">第三拍之後依球質判斷：紅燈留守、黃燈進過渡區、綠燈上廚房線。</span><span data-l="en">After the third shot: red, stay back; yellow, into the transition zone; green, to the kitchen line.</span><em><span data-l="zh">出處：Enhance 戰術篇</span><span data-l="en">Source: Enhance tactics video</span></em></small></span></label>
   </div>
-  <div class="done" id="ckDone" role="status">十項全部完成。下一步：<a href="#10" data-go="10">索取 60 分鐘訓練菜單 →</a></div>
-  <div class="endrow solo"><a class="nextp" href="#10" data-go="10"><span><small>下一頁</small><strong><i>IX</i>60 分鐘實戰訓練菜單</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+  <div class="done" id="ckDone" role="status"><span data-l="zh">十項全部完成。下一步：<a href="#10" data-go="10">索取 60 分鐘訓練菜單 →</a></span><span data-l="en">All ten done. Next: <a href="#10" data-go="10">get the 60-minute practice plan →</a></span></div>
+  <div class="endrow solo"><a class="nextp" href="#10" data-go="10"><span><small><span data-l="zh">下一頁</span><span data-l="en">Next page</span></small><strong><i>IX</i><span data-l="zh">60 分鐘實戰訓練菜單</span><span data-l="en">The 60-minute practice plan</span></strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
 </div>
 </section>
 
 <!-- ===== 10 TRAINING (TEASER) ===== -->
-<section class="slide" id="s10" aria-label="60 分鐘實戰訓練菜單">
-<div class="wrap">
+<section class="slide" id="s10" aria-label="60 分鐘實戰訓練菜單" data-zh="60 分鐘實戰訓練菜單" data-en="The 60-minute practice plan">
+<div class="wrap" data-l="zh">
   <h2 class="h1"><i class="hno">IX</i>60 分鐘實戰訓練菜單</h2>
   <p class="deck">六個階段，從放鬆一路練到發球＋第三拍。每一段都有做法與過關標準，另附手機用的球場計時器。完整版不公開：到 Threads 留言「菜單」，就能拿到專屬連結。</p>
   <div class="split" aria-hidden="true">
@@ -887,11 +1268,50 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
   </div>
   <div class="endrow"><p class="invite">想要有人在旁邊幫你看過關標準？<a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">預約雙北小班課 →</a></p><a class="nextp" href="#11" data-go="11"><span><small>下一頁</small><strong><i>X</i>Coach's Corner</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
 </div>
+<div class="wrap" data-l="en">
+  <h2 class="h1"><i class="hno">IX</i>The 60-minute practice plan</h2>
+  <p class="deck">Six stages, from loosening up to serve-plus-third-shot. Every stage has drills and a pass standard, plus a court timer for your phone. The full plan isn’t public: comment “menu” on Threads and you’ll get your own link.</p>
+  <div class="split" aria-hidden="true">
+    <div style="flex:8"><span>Warm-up </span>8′</div>
+    <div style="flex:12"><span>Setup </span>12′</div>
+    <div style="flex:12"><span>Depth </span>12′</div>
+    <div style="flex:10"><span>Targets </span>10′</div>
+    <div style="flex:8"><span>Pressure </span>8′</div>
+    <div style="flex:10"><span>3rd shot </span>10′</div>
+  </div>
+  <div class="mod gatew">
+    <div>
+      <div class="sec first">Plan preview</div>
+      <ol class="lock">
+        <li><span class="lt">00–08</span><span><b>Warm-up</b><small>Find a loose, 3/10 grip</small></span><svg class="ico" viewBox="0 0 20 20" aria-label="Full details on request"><rect x="4.5" y="9" width="11" height="8" rx="1"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg></li>
+        <li><span class="lt">08–20</span><span><b>Mechanics</b><small>Lock in feet, hands and swing</small></span><svg class="ico" viewBox="0 0 20 20" aria-label="Full details on request"><rect x="4.5" y="9" width="11" height="8" rx="1"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg></li>
+        <li><span class="lt">20–32</span><span><b>Depth target</b><small>Land it in the back third of the box</small></span><svg class="ico" viewBox="0 0 20 20" aria-label="Full details on request"><rect x="4.5" y="9" width="11" height="8" rx="1"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg></li>
+        <li><span class="lt">32–42</span><span><b>Placement</b><small>Two zones and a change-up</small></span><svg class="ico" viewBox="0 0 20 20" aria-label="Full details on request"><rect x="4.5" y="9" width="11" height="8" rx="1"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg></li>
+        <li><span class="lt">42–50</span><span><b>Routine and pressure test</b><small>The 10-in-a-row challenge</small></span><svg class="ico" viewBox="0 0 20 20" aria-label="Full details on request"><rect x="4.5" y="9" width="11" height="8" rx="1"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg></li>
+        <li><span class="lt">50–60</span><span><b>Serve + third shot</b><small>Traffic lights for moving in</small></span><svg class="ico" viewBox="0 0 20 20" aria-label="Full details on request"><rect x="4.5" y="9" width="11" height="8" rx="1"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg></li>
+      </ol>
+      <p class="src">The full plan has the drills, pass standards and video sources for every stage.</p>
+    </div>
+    <div>
+      <div class="gate">
+        <h3>Comment “menu” for the full plan</h3>
+        <ol class="steps">
+          <li><span>1</span><span>Open @ninjapbtw’s serve special post on Threads.</span></li>
+          <li><span>2</span><span>Comment “menu” under the post.</span></li>
+          <li><span>3</span><span>Coach Ninja will message you a private link: the full drills, pass standards and a timer you can use right on court.</span></li>
+        </ol>
+        <a class="btn pill big" href="https://www.threads.com/@ninjapbtw" target="_blank" rel="noopener">Go to Threads @ninjapbtw ↗</a>
+        <div class="row" style="margin-top:12px"><button class="btn" type="button" data-copy="menu">Copy “menu”</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="endrow"><p class="invite">Want someone to check your pass standards in person? <a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">Book a small-group lesson in Greater Taipei →</a></p><a class="nextp" href="#11" data-go="11"><span><small>Next page</small><strong><i>X</i>Coach’s Corner</strong></span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></a></div>
+</div>
 </section>
 
 <!-- ===== 11 CORNER ===== -->
-<section class="slide dark" id="s11" aria-label="Coach's Corner">
-<div class="wrap">
+<section class="slide dark" id="s11" aria-label="Coach's Corner" data-zh="Coach's Corner" data-en="Coach's Corner">
+<div class="wrap" data-l="zh">
   <h2 class="h1"><i class="hno" style="color:var(--redl)">X</i>Coach's Corner：讓教練看你的發球</h2>
   <p class="deck">影片能給你方向，卻看不到你自己的動作。Coach Ninja 的雙北小班課有慢動作錄影分析，能逐格檢查站位、放球和收拍。</p>
   <div class="cgrid2">
@@ -942,31 +1362,82 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
     <a href="https://ninjapb-workout.netlify.app/" target="_blank" rel="noopener">NinjaPB Performance Academy ↗</a>
   </div>
 </div>
+<div class="wrap" data-l="en">
+  <h2 class="h1"><i class="hno" style="color:var(--redl)">X</i>Coach’s Corner: let a coach watch your serve</h2>
+  <p class="deck">Videos point the way, but they can’t see your swing. Coach Ninja’s small-group lessons in Greater Taipei use slow-motion video to check your stance, release and finish frame by frame.</p>
+  <div class="cgrid2">
+    <div>
+      <div class="sec first">Three things to bring to a lesson (our suggestions)</div>
+      <div class="drill"><b>1&ensp;Your three-point check in slow motion</b><p>Film your serve and see whether your feet, release and finish repeat on every ball.</p></div>
+      <div class="drill"><b>2&ensp;How many of 10 go in</b><p>Use the back-third marker to measure your rate and find your ceiling before you add power.</p></div>
+      <div class="drill"><b>3&ensp;Your first step after the serve</b><p>Where you stand after serving and when you move in after the third shot, checked with the traffic lights.</p></div>
+      <div class="codewrap">
+        <h3>Student perk · 10% off at Six Zero</h3>
+        <div class="codebig">NINJA</div>
+        <p>Try Six Zero demo paddles (Double Black Diamond, Ruby, Coral Pro) free during lessons, with advice on paddle weight and lead tape. The referral link doesn’t apply the code; enter NINJA at checkout.</p>
+        <div class="row"><button class="btn" type="button" data-copy="NINJA">Copy code</button><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">Go to the Six Zero store ↗</a></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec first">Lesson prices · 60 minutes each</div>
+      <div class="price">
+        <div><small>One-on-one</small><strong>1,400</strong><em>NT$ / hour</em></div>
+        <div><small>2 players</small><strong>800</strong><em>NT$ each</em></div>
+        <div><small>3 players</small><strong>600</strong><em>NT$ each</em></div>
+        <div><small>4 players</small><strong>500</strong><em>NT$ each</em></div>
+      </div>
+      <p class="disc">A full group of four is NT$2,000 in total. Court fees are extra.</p>
+      <ul class="plain" style="margin-top:18px">
+        <li><span>Cert</span><span>RPO Level 1 international pickleball coach</span></li>
+        <li><span>Brand</span><span>Official Six Zero brand ambassador; founder of NinjaPB Performance Academy</span></li>
+        <li><span>Courts</span><span>Indoor and outdoor courts in Taipei and New Taipei, or a nearby sports center</span></li>
+        <li><span>Levels</span><span>Beginner, intermediate, advanced (DUPR) and team training</span></li>
+        <li><span>Times</span><span>Weekday daytime, weekday evening or weekend, your choice</span></li>
+      </ul>
+      <a class="btn pill big" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">Book a lesson →</a>
+      <p class="alt">No group yet? <a href="https://ig.me/m/ninjapbtw" target="_blank" rel="noopener">DM @ninjapbtw on Instagram to be matched into a class ↗</a></p>
+      <p class="alt">Free online tactics handbook: <a href="https://pickleball-ninja.vercel.app/" target="_blank" rel="noopener">pickleball-ninja.vercel.app ↗</a></p>
+    </div>
+  </div>
+  <p class="disc" style="margin-top:34px">Disclosure: Coach Ninja is an official Six Zero brand ambassador; the discount code and referral links on this page are promotional. The five channels have no partnership with NinjaPB. The summaries are ours, based on each video’s transcript; check the original video before quoting.</p>
+  <div class="sec" style="margin-top:30px">Sources</div>
+  <div class="srcs">
+    <a href="https://www.youtube.com/watch?v=BmdnJNCEwxI" target="_blank" rel="noopener">YouTube · ThatPickleballGuy: How to Serve A Pickleball | Beginner's Guide ↗</a>
+    <a href="https://www.youtube.com/watch?v=7TNfGh9x80o" target="_blank" rel="noopener">YouTube · Ed Ju: EXPLOSIVE Pickleball Serve (SLOW MO) ft. Jaume Vich ↗</a>
+    <a href="https://www.youtube.com/watch?v=fThStvI53oA" target="_blank" rel="noopener">YouTube · PrimeTime Pickleball: 5 Tips for PERFECT Pickleball Serve Technique ↗</a>
+    <a href="https://www.youtube.com/watch?v=tnyUYMjmtzM" target="_blank" rel="noopener">YouTube · Enhance Pickleball: The Last Pickleball Serve Tutorial You Will Ever Need ↗</a>
+    <a href="https://www.youtube.com/watch?v=7J3kepkyQrM" target="_blank" rel="noopener">YouTube · Enhance Pickleball: How to Score More Points in Pickleball (WHILE SERVING) ↗</a>
+    <a href="https://pickleballcanada.org/wp-content/uploads/2026/03/2026-Official-Rulebook-EN.pdf" target="_blank" rel="noopener">2026 USA Pickleball Official Rulebook (PDF) ↗</a>
+    <a href="https://usapickleball.org/what-is-pickleball/layout-of-the-court/" target="_blank" rel="noopener">USA Pickleball: Layout of the Court ↗</a>
+    <a href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">NinjaPB lessons and booking ↗</a>
+    <a href="https://ninjapb-workout.netlify.app/" target="_blank" rel="noopener">NinjaPB Performance Academy ↗</a>
+  </div>
+</div>
 </section>
 
 </main>
 
 <footer class="folio">
-  <button id="prev" aria-label="上一頁"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+  <button id="prev" aria-label="上一頁" data-al-zh="上一頁" data-al-en="Previous page"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
   <span id="fol" aria-live="polite" aria-atomic="true"></span>
-  <button id="next" aria-label="下一頁"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+  <button id="next" aria-label="下一頁" data-al-zh="下一頁" data-al-en="Next page"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
 </footer>
 
 <div class="toc" id="toc" role="dialog" aria-modal="true" aria-labelledby="tocH">
-  <button class="btn x" id="tocX" type="button">關閉目錄</button>
+  <button class="btn x" id="tocX" type="button"><span data-l="zh">關閉目錄</span><span data-l="en">Close contents</span></button>
   <div class="in">
-    <h2 class="toch" id="tocH">目錄</h2>
-    <a href="#1" data-go="1"><i></i><span>封面</span><em>p.01</em></a>
-    <a href="#2" data-go="2"><i>I</i><span>百萬流量排行</span><em>p.02</em></a>
-    <a href="#3" data-go="3"><i>II</i><span>先求合法，再求穩定 · Kyle Koszuta</span><em>p.03</em></a>
-    <a href="#4" data-go="4"><i>III</i><span>手去哪，球就去哪 · Jaume Vich</span><em>p.04</em></a>
-    <a href="#5" data-go="5"><i>IV</i><span>由低到高，擊穿三顆球 · PrimeTime</span><em>p.05</em></a>
-    <a href="#6" data-go="6"><i>V</i><span>深度先於力量 · Enhance</span><em>p.06</em></a>
-    <a href="#7" data-go="7"><i>VI</i><span>發球是第三拍的開頭 · Enhance</span><em>p.07</em></a>
-    <a href="#8" data-go="8"><i>VII</i><span>五位教練的共同密碼</span><em>p.08</em></a>
-    <a href="#9" data-go="9"><i>VIII</i><span>發球現場檢查清單</span><em>p.09</em></a>
-    <a href="#10" data-go="10"><i>IX</i><span>60 分鐘實戰訓練菜單</span><em>p.10</em></a>
-    <a href="#11" data-go="11"><i>X</i><span>Coach's Corner</span><em>p.11</em></a>
+    <h2 class="toch" id="tocH"><span data-l="zh">目錄</span><span data-l="en">Contents</span></h2>
+    <a href="#1" data-go="1"><i></i><span><span data-l="zh">封面</span><span data-l="en">Cover</span></span><em>p.01</em></a>
+    <a href="#2" data-go="2"><i>I</i><span><span data-l="zh">百萬流量排行</span><span data-l="en">The million-view ranking</span></span><em>p.02</em></a>
+    <a href="#3" data-go="3"><i>II</i><span><span data-l="zh">先求合法，再求穩定 · Kyle Koszuta</span><span data-l="en">Legal first, then consistent · Kyle Koszuta</span></span><em>p.03</em></a>
+    <a href="#4" data-go="4"><i>III</i><span><span data-l="zh">手去哪，球就去哪 · Jaume Vich</span><span data-l="en">The ball goes where the hand goes · Jaume Vich</span></span><em>p.04</em></a>
+    <a href="#5" data-go="5"><i>IV</i><span><span data-l="zh">由低到高，擊穿三顆球 · PrimeTime</span><span data-l="en">Low to high, through three balls · PrimeTime</span></span><em>p.05</em></a>
+    <a href="#6" data-go="6"><i>V</i><span><span data-l="zh">深度先於力量 · Enhance</span><span data-l="en">Depth before power · Enhance</span></span><em>p.06</em></a>
+    <a href="#7" data-go="7"><i>VI</i><span><span data-l="zh">發球是第三拍的開頭 · Enhance</span><span data-l="en">The serve starts the third shot · Enhance</span></span><em>p.07</em></a>
+    <a href="#8" data-go="8"><i>VII</i><span><span data-l="zh">五位教練的共同密碼</span><span data-l="en">The shared code of five coaches</span></span><em>p.08</em></a>
+    <a href="#9" data-go="9"><i>VIII</i><span><span data-l="zh">發球現場檢查清單</span><span data-l="en">Serve checklist for the court</span></span><em>p.09</em></a>
+    <a href="#10" data-go="10"><i>IX</i><span><span data-l="zh">60 分鐘實戰訓練菜單</span><span data-l="en">The 60-minute practice plan</span></span><em>p.10</em></a>
+    <a href="#11" data-go="11"><i>X</i><span><span data-l="zh">Coach's Corner</span><span data-l="en">Coach’s Corner</span></span><em>p.11</em></a>
   </div>
 </div>
 
@@ -975,7 +1446,18 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
 var $ = function(id){ return document.getElementById(id); };
 var pad2 = function(n){ return (n < 10 ? '0' : '') + n; };
 var N = 11, cur = 0;
-var NAMES = ['封面', '百萬流量排行', 'Kyle Koszuta', 'Ed Ju × Jaume Vich', 'PrimeTime Pickleball', 'Enhance：技術篇', 'Enhance：戰術篇', '共同密碼', '現場檢查清單', '60 分鐘菜單', "Coach's Corner"];
+var lang = window.__lang === 'en' ? 'en' : 'zh';
+var NAMES = {
+  zh: ['封面', '百萬流量排行', 'Kyle Koszuta', 'Ed Ju × Jaume Vich', 'PrimeTime Pickleball', 'Enhance：技術篇', 'Enhance：戰術篇', '共同密碼', '現場檢查清單', '60 分鐘菜單', "Coach's Corner"],
+  en: ['Cover', 'The ranking', 'Kyle Koszuta', 'Ed Ju × Jaume Vich', 'PrimeTime Pickleball', 'Enhance: technique', 'Enhance: tactics', 'The shared code', 'Serve checklist', '60-minute plan', 'Coach’s Corner']
+};
+var TITLES = {zh: 'NinjaPB · 發球特刊', en: 'NinjaPB · Serve Special'};
+function visHead(el){
+  if (!el) return null;
+  var hs = el.querySelectorAll('h1, h2');
+  for (var i = 0; i < hs.length; i++){ if (hs[i].getClientRects().length) return hs[i]; }
+  return null;
+}
 
 /* ---------- ranking ---------- */
 var VIDS = [
@@ -987,6 +1469,7 @@ var VIDS = [
 ];
 var mmss = function(s){ return Math.floor(s / 60) + ':' + pad2(s % 60); };
 var wan = function(v){ return (v / 10000).toFixed(1); };
+var kmb = function(v){ return v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : Math.round(v / 1e3) + 'K'; };
 var esc = function(x){ return String(x).replace(/[&<>"']/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
 var sortKey = 'v';
 function drawBars(){
@@ -995,12 +1478,14 @@ function drawBars(){
   var max = list[0][sortKey];
   $('bars').innerHTML = list.map(function(x, i){
     var vr = byViews.indexOf(x) + 1;
-    var tag = sortKey === 'v' ? '' : '<span class="tag">觀看 #' + vr + '</span>';
-    var main = sortKey === 'v' ? wan(x.v) + '<small>萬次 · ' + mmss(x.s) + '</small>' : mmss(x.s) + '<small>' + wan(x.v) + ' 萬次</small>';
+    var en = lang === 'en';
+    var tag = sortKey === 'v' ? '' : '<span class="tag">' + (en ? 'Views #' : '觀看 #') + vr + '</span>';
+    var views = en ? kmb(x.v) : wan(x.v);
+    var main = sortKey === 'v' ? views + '<small>' + (en ? 'views' : '萬次') + ' · ' + mmss(x.s) + '</small>' : mmss(x.s) + '<small>' + views + (en ? ' views' : ' 萬次') + '</small>';
     var w = (x[sortKey] / max * 100).toFixed(1);
     return '<li><a class="bar" href="#' + x.p + '" data-go="' + x.p + '">' +
       '<span class="bn">' + pad2(i + 1) + '</span>' +
-      '<span class="bt"><b>' + esc(x.t) + '</b><small>' + esc(x.ch) + ' · 上架 ' + x.d + tag + '</small></span>' +
+      '<span class="bt"><b>' + esc(x.t) + '</b><small>' + esc(x.ch) + (lang === 'en' ? ' · posted ' : ' · 上架 ') + x.d + tag + '</small></span>' +
       '<span class="bv">' + main + '</span>' +
       '<span class="track" aria-hidden="true"><i style="width:' + w + '%"></i></span></a></li>';
   }).join('');
@@ -1050,17 +1535,17 @@ function go(n, how, focusHead){
   var from = cur;
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!vtReady || from === n || calm || !document.startViewTransition){ vtReady = true; goNow(n, how, focusHead); return; }
-  var oldH = document.querySelector('.slide.on h1, .slide.on h2');
+  var oldH = visHead(document.querySelector('.slide.on'));
   if (oldH) oldH.style.viewTransitionName = 'pgh';
   document.documentElement.setAttribute('data-dir', n > from ? 'fwd' : 'back');
   var t = document.startViewTransition(function(){
     if (oldH) oldH.style.viewTransitionName = '';
     goNow(n, how, focusHead);
-    var newH = document.querySelector('.slide.on h1, .slide.on h2');
+    var newH = visHead(document.querySelector('.slide.on'));
     if (newH) newH.style.viewTransitionName = 'pgh';
   });
   try { t.ready.catch(function(){}); t.updateCallbackDone.catch(function(){}); } catch (e) {}
-  t.finished.then(function(){ var h = document.querySelector('.slide.on h1, .slide.on h2'); if (h) h.style.viewTransitionName = ''; document.documentElement.removeAttribute('data-dir'); }, function(){});
+  t.finished.then(function(){ var h = visHead(document.querySelector('.slide.on')); if (h) h.style.viewTransitionName = ''; document.documentElement.removeAttribute('data-dir'); }, function(){});
 }
 function goNow(n, how, focusHead){
   cur = n;
@@ -1068,7 +1553,7 @@ function goNow(n, how, focusHead){
   for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
   var el = $('s' + n);
   if (el){ el.classList.add('on'); el.scrollTop = 0; }
-  $('fol').textContent = pad2(n) + ' / ' + pad2(N) + ' · ' + NAMES[n - 1];
+  $('fol').textContent = pad2(n) + ' / ' + pad2(N) + ' · ' + NAMES[lang][n - 1];
   $('bar').style.width = (n / N * 100) + '%';
   $('prev').disabled = n === 1;
   $('next').disabled = n === N;
@@ -1078,7 +1563,7 @@ function goNow(n, how, focusHead){
     else if (how !== 'pop' && location.hash !== '#' + n) history.pushState(null, '', '#' + n);
   } catch (e) {}
   if (focusHead && el){
-    var hd = el.querySelector('h1, h2');
+    var hd = visHead(el);
     if (hd){ hd.setAttribute('tabindex', '-1'); try { hd.focus({preventScroll: true}); } catch (e) { hd.focus(); } }
   }
 }
@@ -1129,6 +1614,7 @@ document.addEventListener('click', function(e){
   if ((el = t.closest('[data-copy]'))){ copy(el.getAttribute('data-copy'), el); return; }
   if ((el = t.closest('[data-sort]'))){ sortKey = el.getAttribute('data-sort'); drawBars(); return; }
   if ((el = t.closest('[role=tab]'))){ selTab(el, false); return; }
+  if (t.closest('#lang')){ setLang(lang === 'zh' ? 'en' : 'zh', true); return; }
   if (t.closest('#tocBtn')){ openToc(); return; }
   if (t.closest('#tocX')){ closeToc(true); return; }
   if (t.closest('#prev')){ go(cur - 1, 'push'); return; }
@@ -1168,8 +1654,26 @@ function fromHash(){
 window.addEventListener('popstate', fromHash);
 window.addEventListener('hashchange', fromHash);
 
-(function(){ var t = document.querySelector('.mx'); if (!t) return; var hs = t.tHead.rows[0].cells; var rs = t.tBodies[0].rows; for (var r = 0; r < rs.length; r++) for (var c = 1; c < rs[r].cells.length; c++) rs[r].cells[c].setAttribute('data-l', hs[c].textContent); })();
-drawBars();
+(function(){ var ts = document.querySelectorAll('.mx'); for (var k = 0; k < ts.length; k++){ var t = ts[k]; var hs = t.tHead.rows[0].cells; var rs = t.tBodies[0].rows; for (var r = 0; r < rs.length; r++) for (var c = 1; c < rs[r].cells.length; c++) rs[r].cells[c].setAttribute('data-c', hs[c].textContent); } })();
+function setLang(l, save){
+  lang = l === 'en' ? 'en' : 'zh';
+  var d = document.documentElement;
+  d.className = lang === 'en' ? 'en' : '';
+  d.lang = lang === 'en' ? 'en' : 'zh-Hant';
+  document.title = TITLES[lang];
+  if (save){ try { localStorage.setItem('npb_lang', lang); } catch (e) {} }
+  var b = $('lang');
+  b.textContent = lang === 'en' ? '中' : 'EN';
+  b.setAttribute('lang', lang === 'en' ? 'zh-Hant' : 'en');
+  b.setAttribute('aria-label', lang === 'en' ? '切換為中文' : 'Switch to English');
+  var al = document.querySelectorAll('[data-al-' + lang + ']');
+  for (var i = 0; i < al.length; i++) al[i].setAttribute('aria-label', al[i].getAttribute('data-al-' + lang));
+  var ss = document.querySelectorAll('.slide[data-en]');
+  for (var j = 0; j < ss.length; j++) ss[j].setAttribute('aria-label', ss[j].getAttribute('data-' + lang));
+  drawBars();
+  if (cur) $('fol').textContent = pad2(cur) + ' / ' + pad2(N) + ' · ' + NAMES[lang][cur - 1];
+}
+setLang(lang, false);
 loadCk();
 drawCk();
 go(parseInt((location.hash || '').slice(1), 10) || 1, 'replace');

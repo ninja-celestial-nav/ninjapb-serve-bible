@@ -2,15 +2,17 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>(function(){var l=null;try{var q=(location.search.match(/[?&]lang=(en|zh)/)||[])[1];if(q)l=q;}catch(e){}if(!l){try{var s=localStorage.getItem('npb_lang');if(s==='en'||s==='zh')l=s;}catch(e){}}if(!l){var ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'zh'];l='en';for(var i=0;i<ls.length;i++){if(/^zh/i.test(ls[i])){l='zh';break;}}}window.__lang=l;var d=document.documentElement;if(l==='en'){d.className='en';d.lang='en';}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>NinjaPB · 60 分鐘發球菜單</title>
-<meta name="claude:search" content="匹克球發球的 60 分鐘訓練菜單，分成六個階段，每段有做法、過關標準與影片出處。頁面上方有手機用的球場計時器，會標示目前階段並在換段時提醒。版面是象牙色紙張、墨色與酒紅色的運動雜誌風格。">
+<meta name="claude:search" content="匹克球發球的 60 分鐘訓練菜單，分成六個階段，每段有做法、過關標準與影片出處。頁面依系統語言自動切換繁體中文與英文。頁面上方有手機用的球場計時器，會標示目前階段並在換段時提醒。版面是象牙色紙張、墨色與酒紅色的運動雜誌風格。">
 <meta name="description" content="六個階段、每段都有過關標準，附手機用的球場計時器。整理自 YouTube 觀看數前五名的發球教學。">
 <meta name="theme-color" content="#F4F0E7">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NinjaPB">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://ninjapb-serve-bible.vercel.app/serve60">
 <meta property="og:title" content="60 分鐘發球訓練菜單｜NinjaPB 讀者專屬">
 <meta property="og:description" content="六個階段、每段都有過關標準，附手機用的球場計時器。整理自 YouTube 觀看數前五名的發球教學。">
@@ -35,14 +37,19 @@
    PICTURE: 大字計時器與六段時間條，目前階段用酒紅標出
    COLOUR and TYPE: 象牙紙、墨色、酒紅；NinjaPB 萊姆綠只用在標誌；Noto Serif TC、Playfair Display、IBM Plex Mono
    LAYOUT: 單欄閱讀，計時器在手機上黏在頂端 */
+@font-face{font-family:'QuoteFix';src:local('Georgia'),local('Times New Roman'),local('Liberation Serif'),local('DejaVu Serif');unicode-range:U+2018-201D}
 :root{color-scheme:light;--paper:#F4F0E7;--ink:#161513;--red:#A3311D;--redl:#E58B76;--mute:#5f5a50;--soft:#E9E3D3;--lime:#A3E635;
---serif:'Noto Serif TC','Songti TC','PMingLiU',Georgia,serif;--disp:'Playfair Display',Georgia,'Times New Roman','Noto Serif TC',serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+--serif:'QuoteFix','Noto Serif TC','Songti TC','PMingLiU',Georgia,serif;--disp:'Playfair Display',Georgia,'Times New Roman','Noto Serif TC',serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-underline-offset:3px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px}
 ol,ul{list-style:none}
+html:not(.en) [data-l="en"],html.en [data-l="zh"]{display:none!important}
+.split i{font-style:normal}
+html.en h1,html.en .tl h2,html.en .card h3{font-family:var(--disp)}
+html.en h1{line-height:1.08;letter-spacing:-.015em}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -126,72 +133,128 @@ h1 i{font-family:var(--disp);color:var(--red);font-style:italic;margin-right:.1e
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="npb" viewBox="0 0 88 88"><path d="M88 44A44 44 0 0 0 14.89 11.01L34 22L58 52.67L58 22L70 22L70 68L75.37 74.85A44 44 0 0 0 88 44ZM11.3 14.56A44 44 0 0 0 71.83 78.08L58 68L30 35.8L30 68L18 68L18 22L11.42 14.43Z"/></symbol></svg>
 
 <header class="top">
-  <a class="brand" href="../" aria-label="NinjaPB 發球特刊"><svg viewBox="0 0 88 88" aria-hidden="true"><use href="#npb"/></svg><span>Ninja<i>PB</i></span></a>
+  <a class="brand" href="../" aria-label="NinjaPB 發球特刊" data-al-zh="NinjaPB 發球特刊" data-al-en="NinjaPB Serve Special"><svg viewBox="0 0 88 88" aria-hidden="true"><use href="#npb"/></svg><span>Ninja<i>PB</i></span></a>
   <span class="sp"></span>
-  <a class="btn pill" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener"><span class="long">預約教練課</span><span class="short">預約課程</span></a>
+  <button class="btn" id="lang" type="button" lang="en" aria-label="Switch to English">EN</button>
+  <a class="btn pill" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener"><span class="long"><span data-l="zh">預約教練課</span><span data-l="en">Book a lesson</span></span><span class="short"><span data-l="zh">預約課程</span><span data-l="en">Book</span></span></a>
 </header>
 
 <main class="wrap">
-  <p class="issue">發球特刊 · 讀者專屬附錄</p>
-  <h1><i>IX</i>60 分鐘實戰訓練菜單</h1>
-  <p class="deck">六個階段，從放鬆一路練到發球＋第三拍。每一階段都有過關標準：沒過，就留在原階段，不要急著加力。</p>
-  <p class="note">朋友也想要這份菜單？請他到 Threads 的發球特刊貼文留言「菜單」。</p>
+  <p class="issue"><span data-l="zh">發球特刊 · 讀者專屬附錄</span><span data-l="en">Serve Special · reader extra</span></p>
+  <h1 data-l="zh"><i>IX</i>60 分鐘實戰訓練菜單</h1>
+  <h1 data-l="en"><i>IX</i>The 60-minute practice plan</h1>
+  <p class="deck" data-l="zh">六個階段，從放鬆一路練到發球＋第三拍。每一階段都有過關標準：沒過，就留在原階段，不要急著加力。</p>
+  <p class="deck" data-l="en">Six stages, from loosening up to serve-plus-third-shot. Every stage has a pass standard: if you don’t pass, stay on that stage and don’t rush to add power.</p>
+  <p class="note" data-l="zh">朋友也想要這份菜單？請他到 Threads 的發球特刊貼文留言「菜單」。</p>
+  <p class="note" data-l="en">Friends want this plan too? Ask them to comment “menu” on the serve special post on Threads.</p>
 
-  <section class="clockbar" aria-label="球場計時器">
+  <section class="clockbar" aria-label="球場計時器" data-al-zh="球場計時器" data-al-en="Court timer">
     <div class="cb">
-      <div class="clock" id="clk" role="timer" aria-label="已練習時間">00:00</div>
-      <div class="now"><small>球場計時器 · 共 60 分鐘</small><b id="stage">按「開始」從第 1 階段計時</b></div>
-      <div class="ctr"><button class="btn pill" type="button" id="go">開始</button><button class="btn" type="button" id="skip">下一階段</button><button class="btn" type="button" id="reset">重設</button></div>
+      <div class="clock" id="clk" role="timer" aria-label="已練習時間" data-al-zh="已練習時間" data-al-en="Time practiced">00:00</div>
+      <div class="now"><small><span data-l="zh">球場計時器 · 共 60 分鐘</span><span data-l="en">Court timer · 60 minutes</span></small><b id="stage"></b></div>
+      <div class="ctr"><button class="btn pill" type="button" id="go"></button><button class="btn" type="button" id="skip"><span data-l="zh">下一階段</span><span data-l="en">Next stage</span></button><button class="btn" type="button" id="reset"><span data-l="zh">重設</span><span data-l="en">Reset</span></button></div>
     </div>
     <div class="split" id="split" aria-hidden="true">
-      <div style="flex:8"><span>熱身 </span>8′</div>
-      <div style="flex:12"><span>定位 </span>12′</div>
-      <div style="flex:12"><span>深度 </span>12′</div>
-      <div style="flex:10"><span>落點 </span>10′</div>
-      <div style="flex:8"><span>壓力 </span>8′</div>
-      <div style="flex:10"><span>第三拍 </span>10′</div>
+      <div style="flex:8"><span><i data-l="zh">熱身</i><i data-l="en">Warm-up</i></span>8′</div>
+      <div style="flex:12"><span><i data-l="zh">定位</i><i data-l="en">Setup</i></span>12′</div>
+      <div style="flex:12"><span><i data-l="zh">深度</i><i data-l="en">Depth</i></span>12′</div>
+      <div style="flex:10"><span><i data-l="zh">落點</i><i data-l="en">Targets</i></span>10′</div>
+      <div style="flex:8"><span><i data-l="zh">壓力</i><i data-l="en">Pressure</i></span>8′</div>
+      <div style="flex:10"><span><i data-l="zh">第三拍</i><i data-l="en">3rd shot</i></span>10′</div>
     </div>
   </section>
   <p class="vh" aria-live="polite" id="live"></p>
 
   <ol class="tl" id="tl">
-    <li><div class="tt"><b>00–08</b><span>8 分鐘</span></div><div><h2><i>1</i>熱身放鬆</h2><p>握力降到 3/10，先發 5～10 顆慢速球。每一顆之前先做一次慢動作空揮，讓拍面中心碰到手上的球，再發一顆完整的球。</p><div class="pass"><b>過關</b>連續 5 球進區，揮拍沒有卡頓。</div><p class="src">出處：Enhance Pickleball 技術篇（慢速球、慢動作空揮）。過關數字為本刊建議。</p></div></li>
-    <li><div class="tt"><b>08–20</b><span>12 分鐘</span></div><div><h2><i>2</i>動作定位</h2><p>照三點檢查發球：腳（前腳約 45 度、後腳平行底線）、手（放球位置每次一樣）、揮拍（從髖部旁由低到高，收到對側肩膀上方）。請隊友用手機慢動作錄影，每 10 球看一次回放。</p><div class="pass"><b>過關</b>10 球進 8 球，而且每球的收拍位置一致。</div><p class="src">出處：Kyle Koszuta、Jordan Briones（PrimeTime）。過關數字為本刊建議。</p></div></li>
-    <li><div class="tt"><b>20–32</b><span>12 分鐘</span></div><div><h2><i>3</i>深度靶區</h2><p>在對角發球區後 1/3 的起點（離底線 5 呎）放一條毛巾或角錐，用中等力量發球。寧可多一點過網高度，也要把球送深。</p><div class="pass"><b>過關</b>10 球進 9 球，再逐步加力。</div><p class="src">出處：Enhance Pickleball 技術篇（後 1/3 標記、10 球進 9 球）。</p></div></li>
-    <li><div class="tt"><b>32–42</b><span>10 分鐘</span></div><div><h2><i>4</i>落點變化</h2><p>把後 1/3 分成兩區（對手的正手、反手），輪流指定目標。轉體動作不變，只用收拍高度控制深淺：收高打深、收低靠身體打短斜角。每 3～4 球穿插一顆螺旋球（Screwball）當變速。</p><div class="pass"><b>過關</b>指定區域 10 球命中 6 球以上。</div><p class="src">出處：Jaume Vich（Ed Ju 頻道）、Enhance Pickleball 戰術篇。過關數字為本刊建議。</p></div></li>
-    <li><div class="tt"><b>42–50</b><span>8 分鐘</span></div><div><h2><i>5</i>例行動作與壓力測試</h2><p>先設計自己的發球前例行動作（Kyle 的版本是拍兩下球、深呼吸），之後每一球都照做。接著挑戰連續 10 球全進：只要失誤一球，就從 0 重新數。</p><div class="pass"><b>過關</b>連續 10 球全進。</div><p class="src">出處：Kyle Koszuta（例行動作）、Enhance Pickleball 戰術篇（10 球全進）。</p></div></li>
-    <li><div class="tt"><b>50–60</b><span>10 分鐘</span></div><div><h2><i>6</i>發球＋第三拍</h2><p>請搭檔回球。發完留在底線後，看回球深淺調整腳步；打出第三拍後喊出燈號再移動：紅燈（給了高球）留後場、黃燈（中等球）進過渡區、綠燈（壓在對手腳邊或低平強抽）直接上廚房線。沒有搭檔時改做影子步法：發球、等待、依想像的回球前進。</p><div class="pass"><b>過關</b>連續 10 個發球分都沒有「發完就往前衝」。</div><p class="src">出處：Enhance Pickleball 戰術篇。過關標準為本刊建議。</p></div></li>
+    <li><div class="tt"><b>00–08</b><span><span data-l="zh">8 分鐘</span><span data-l="en">8 min</span></span></div><div>
+      <h2 data-l="zh"><i>1</i>熱身放鬆</h2><h2 data-l="en"><i>1</i>Warm-up</h2>
+      <p data-l="zh">握力降到 3/10，先發 5～10 顆慢速球。每一顆之前先做一次慢動作空揮，讓拍面中心碰到手上的球，再發一顆完整的球。</p>
+      <p data-l="en">Lower your grip pressure to 3/10 and hit 5 to 10 slow serves. Before each one, make a slow practice swing that touches the paddle center to the ball in your hand, then serve a full ball.</p>
+      <div class="pass"><b><span data-l="zh">過關</span><span data-l="en">Pass</span></b><span data-l="zh">連續 5 球進區，揮拍沒有卡頓。</span><span data-l="en">5 in a row, with no hitch in the swing.</span></div>
+      <p class="src" data-l="zh">出處：Enhance Pickleball 技術篇（慢速球、慢動作空揮）。過關數字為本刊建議。</p>
+      <p class="src" data-l="en">Source: Enhance Pickleball technique video (slow serves, slow practice swing). Pass standard: our suggestion.</p>
+    </div></li>
+    <li><div class="tt"><b>08–20</b><span><span data-l="zh">12 分鐘</span><span data-l="en">12 min</span></span></div><div>
+      <h2 data-l="zh"><i>2</i>動作定位</h2><h2 data-l="en"><i>2</i>Mechanics</h2>
+      <p data-l="zh">照三點檢查發球：腳（前腳約 45 度、後腳平行底線）、手（放球位置每次一樣）、揮拍（從髖部旁由低到高，收到對側肩膀上方）。請隊友用手機慢動作錄影，每 10 球看一次回放。</p>
+      <p data-l="en">Serve through the three-point check: feet (front foot at about 45 degrees, back foot parallel to the baseline), hands (release from the same spot every time) and swing (from beside the hip, low to high, finishing over the opposite shoulder). Ask a partner to film in slow motion and review every 10 serves.</p>
+      <div class="pass"><b><span data-l="zh">過關</span><span data-l="en">Pass</span></b><span data-l="zh">10 球進 8 球，而且每球的收拍位置一致。</span><span data-l="en">8 of 10 in, with the same finish every time.</span></div>
+      <p class="src" data-l="zh">出處：Kyle Koszuta、Jordan Briones（PrimeTime）。過關數字為本刊建議。</p>
+      <p class="src" data-l="en">Sources: Kyle Koszuta, Jordan Briones (PrimeTime). Pass standard: our suggestion.</p>
+    </div></li>
+    <li><div class="tt"><b>20–32</b><span><span data-l="zh">12 分鐘</span><span data-l="en">12 min</span></span></div><div>
+      <h2 data-l="zh"><i>3</i>深度靶區</h2><h2 data-l="en"><i>3</i>Depth target</h2>
+      <p data-l="zh">在對角發球區後 1/3 的起點（離底線 5 呎）放一條毛巾或角錐，用中等力量發球。寧可多一點過網高度，也要把球送深。</p>
+      <p data-l="en">Lay a towel or cone at the start of the back third of the diagonal box (5 ft from the baseline) and serve at medium pace. Give it more net clearance if that’s what gets it deep.</p>
+      <div class="pass"><b><span data-l="zh">過關</span><span data-l="en">Pass</span></b><span data-l="zh">10 球進 9 球，再逐步加力。</span><span data-l="en">9 of 10 in, then add power gradually.</span></div>
+      <p class="src" data-l="zh">出處：Enhance Pickleball 技術篇（後 1/3 標記、10 球進 9 球）。</p>
+      <p class="src" data-l="en">Source: Enhance Pickleball technique video (back-third marker, 9 out of 10).</p>
+    </div></li>
+    <li><div class="tt"><b>32–42</b><span><span data-l="zh">10 分鐘</span><span data-l="en">10 min</span></span></div><div>
+      <h2 data-l="zh"><i>4</i>落點變化</h2><h2 data-l="en"><i>4</i>Placement</h2>
+      <p data-l="zh">把後 1/3 分成兩區（對手的正手、反手），輪流指定目標。轉體動作不變，只用收拍高度控制深淺：收高打深、收低靠身體打短斜角。每 3～4 球穿插一顆螺旋球（Screwball）當變速。</p>
+      <p data-l="en">Split the back third into two zones (the opponent’s forehand and backhand) and alternate targets. Keep the body turn the same and control depth with your finish: high for deep, low and close to the body for a short angle. Mix in a screwball every 3 to 4 serves as a change-up.</p>
+      <div class="pass"><b><span data-l="zh">過關</span><span data-l="en">Pass</span></b><span data-l="zh">指定區域 10 球命中 6 球以上。</span><span data-l="en">6 or more of 10 in the called zone.</span></div>
+      <p class="src" data-l="zh">出處：Jaume Vich（Ed Ju 頻道）、Enhance Pickleball 戰術篇。過關數字為本刊建議。</p>
+      <p class="src" data-l="en">Sources: Jaume Vich (Ed Ju channel), Enhance Pickleball tactics video. Pass standard: our suggestion.</p>
+    </div></li>
+    <li><div class="tt"><b>42–50</b><span><span data-l="zh">8 分鐘</span><span data-l="en">8 min</span></span></div><div>
+      <h2 data-l="zh"><i>5</i>例行動作與壓力測試</h2><h2 data-l="en"><i>5</i>Routine and pressure test</h2>
+      <p data-l="zh">先設計自己的發球前例行動作（Kyle 的版本是拍兩下球、深呼吸），之後每一球都照做。接著挑戰連續 10 球全進：只要失誤一球，就從 0 重新數。</p>
+      <p data-l="en">Design your own pre-serve routine (Kyle’s is two bounces and a deep breath) and use it on every serve. Then go for 10 in a row: miss once and the count goes back to zero.</p>
+      <div class="pass"><b><span data-l="zh">過關</span><span data-l="en">Pass</span></b><span data-l="zh">連續 10 球全進。</span><span data-l="en">10 in a row.</span></div>
+      <p class="src" data-l="zh">出處：Kyle Koszuta（例行動作）、Enhance Pickleball 戰術篇（10 球全進）。</p>
+      <p class="src" data-l="en">Sources: Kyle Koszuta (routine), Enhance Pickleball tactics video (10 out of 10).</p>
+    </div></li>
+    <li><div class="tt"><b>50–60</b><span><span data-l="zh">10 分鐘</span><span data-l="en">10 min</span></span></div><div>
+      <h2 data-l="zh"><i>6</i>發球＋第三拍</h2><h2 data-l="en"><i>6</i>Serve + third shot</h2>
+      <p data-l="zh">請搭檔回球。發完留在底線後，看回球深淺調整腳步；打出第三拍後喊出燈號再移動：紅燈（給了高球）留後場、黃燈（中等球）進過渡區、綠燈（壓在對手腳邊或低平強抽）直接上廚房線。沒有搭檔時改做影子步法：發球、等待、依想像的回球前進。</p>
+      <p data-l="en">Have a partner return. After serving, stay behind the baseline and adjust your feet to the depth of the return; after your third shot, call the light and move: red (you gave them a high ball) stay back; yellow (a medium ball) into the transition zone; green (at their feet, or a hard low drive) straight to the kitchen line. No partner? Shadow it: serve, wait, move in on an imagined return.</p>
+      <div class="pass"><b><span data-l="zh">過關</span><span data-l="en">Pass</span></b><span data-l="zh">連續 10 個發球分都沒有「發完就往前衝」。</span><span data-l="en">10 serve points in a row without rushing in right after the serve.</span></div>
+      <p class="src" data-l="zh">出處：Enhance Pickleball 戰術篇。過關標準為本刊建議。</p>
+      <p class="src" data-l="en">Source: Enhance Pickleball tactics video. Pass standard: our suggestion.</p>
+    </div></li>
   </ol>
-  <p class="src" style="margin-top:14px">計時器會記住進度：換頁、鎖螢幕或重新整理後，回來會依實際經過時間接續。手機支援的話，計時時螢幕會保持開啟。</p>
+  <p class="src" style="margin-top:14px" data-l="zh">計時器會記住進度：換頁、鎖螢幕或重新整理後，回來會依實際經過時間接續。手機支援的話，計時時螢幕會保持開啟。</p>
+  <p class="src" style="margin-top:14px" data-l="en">The timer remembers your progress: if you switch apps, lock the screen or reload, it picks up from the real elapsed time. On phones that support it, the screen stays on while the timer runs.</p>
 
   <div class="end">
     <div class="card dark">
-      <h3>想要有人在旁邊看你的過關標準？</h3>
-      <p>Coach Ninja 雙北小班課，現場慢動作錄影分析。一對一或 2～4 人小班，每堂 60 分鐘。</p>
-      <a class="btn pill" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">預約小班課 →</a>
+      <h3><span data-l="zh">想要有人在旁邊看你的過關標準？</span><span data-l="en">Want someone watching your pass standards?</span></h3>
+      <p data-l="zh">Coach Ninja 雙北小班課，現場慢動作錄影分析。一對一或 2～4 人小班，每堂 60 分鐘。</p>
+      <p data-l="en">Coach Ninja’s small-group lessons in Greater Taipei, with slow-motion video review. One-on-one or 2 to 4 players, 60 minutes each.</p>
+      <a class="btn pill" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener"><span data-l="zh">預約小班課 →</span><span data-l="en">Book a lesson →</span></a>
     </div>
     <div class="card">
-      <h3>回到發球特刊</h3>
-      <p>五位名師的專欄、共同密碼，和可勾選的十項發球檢查清單。</p>
-      <a class="btn" href="../#9">打開檢查清單 →</a>
+      <h3><span data-l="zh">回到發球特刊</span><span data-l="en">Back to the Serve Special</span></h3>
+      <p data-l="zh">五位名師的專欄、共同密碼，和可勾選的十項發球檢查清單。</p>
+      <p data-l="en">Features on five top coaches, their shared code, and a 10-point serve checklist you can tick off.</p>
+      <a class="btn" href="../#9"><span data-l="zh">打開檢查清單 →</span><span data-l="en">Open the checklist →</span></a>
     </div>
   </div>
-  <p class="foot">NinjaPB 發球特刊 · 2026 年 12 月號 · 菜單整理自五支 YouTube 發球教學影片，非影片作者提供；標示「本刊建議」者為 NinjaPB 編輯的建議。</p>
+  <p class="foot" data-l="zh">NinjaPB 發球特刊 · 2026 年 12 月號 · 菜單整理自五支 YouTube 發球教學影片，非影片作者提供；標示「本刊建議」者為 NinjaPB 編輯的建議。</p>
+  <p class="foot" data-l="en">NinjaPB Serve Special · December 2026 · This plan is compiled from five YouTube serve tutorials and is not provided by the video creators; anything marked “our suggestion” is NinjaPB’s own.</p>
 </main>
 
 <script>
 {
 var $ = function(id){ return document.getElementById(id); };
 var pad2 = function(n){ return (n < 10 ? '0' : '') + n; };
-var ST = [['熱身放鬆', 8], ['動作定位', 12], ['深度靶區', 12], ['落點變化', 10], ['例行動作與壓力測試', 8], ['發球＋第三拍', 10]];
+var lang = window.__lang === 'en' ? 'en' : 'zh';
+var ST = [['熱身放鬆', 'Warm-up', 8], ['動作定位', 'Mechanics', 12], ['深度靶區', 'Depth target', 12], ['落點變化', 'Placement', 10], ['例行動作與壓力測試', 'Routine and pressure test', 8], ['發球＋第三拍', 'Serve + third shot', 10]];
+var TX = {
+  zh: {title: 'NinjaPB · 60 分鐘發球菜單', idle: '按「開始」從第 1 階段計時', done: '60 分鐘完成，收操伸展', stage: function(n, name, left){ return '第 ' + n + ' 階段 · ' + name + ' · 本段剩 ' + left; }, enter: function(n, name){ return '進入第 ' + n + ' 階段：' + name; }, start: '開始', pause: '暫停', resume: '繼續'},
+  en: {title: 'NinjaPB · 60-minute serve plan', idle: 'Press Start to time stage 1', done: '60 minutes done. Cool down and stretch.', stage: function(n, name, left){ return 'Stage ' + n + ' · ' + name + ' · ' + left + ' left'; }, enter: function(n, name){ return 'Stage ' + n + ': ' + name; }, start: 'Start', pause: 'Pause', resume: 'Resume'}
+};
 var TOTAL = 60 * 60, KEY = 'npb_serve60_timer';
 var acc = 0, t0 = 0, tick = null, lastSt = -1, lock = null;
-var lis = document.querySelectorAll('#tl li'), segs = document.querySelectorAll('#split div');
+var lis = document.querySelectorAll('#tl li'), segs = document.querySelectorAll('#split > div');
 
+function nm(i){ return ST[i][lang === 'en' ? 1 : 0]; }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify({acc: acc, t0: t0})); } catch (e) {} }
 function load(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s.acc === 'number'){ acc = s.acc; t0 = s.t0 || 0; } } catch (e) {} }
 function el(){ return Math.min(TOTAL, acc + (t0 ? (Date.now() - t0) / 1000 : 0)); }
-function startOf(i){ var s = 0; for (var k = 0; k < i; k++) s += ST[k][1] * 60; return s; }
+function startOf(i){ var s = 0; for (var k = 0; k < i; k++) s += ST[k][2] * 60; return s; }
 function stageAt(sec){ for (var i = 0; i < ST.length; i++){ if (sec < startOf(i + 1)) return i; } return ST.length - 1; }
 function wake(on){
   try {
@@ -200,26 +263,41 @@ function wake(on){
   } catch (e) {}
 }
 function draw(){
-  var e = el(), st = stageAt(e), started = t0 || acc > 0;
+  var T = TX[lang], e = el(), st = stageAt(e), started = t0 || acc > 0;
   $('clk').textContent = pad2(Math.floor(e / 60)) + ':' + pad2(Math.floor(e % 60));
   for (var i = 0; i < lis.length; i++){
     lis[i].classList.toggle('on', !!started && i === st && e < TOTAL);
     segs[i].classList.toggle('on', !!started && i === st && e < TOTAL);
     segs[i].classList.toggle('done', !!started && (i < st || e >= TOTAL));
   }
-  if (e >= TOTAL){ $('stage').textContent = '60 分鐘完成，收操伸展'; if (t0) stop(); }
+  if (e >= TOTAL){ $('stage').textContent = T.done; if (t0) stop(); }
   else if (started){
     var left = startOf(st + 1) - e;
-    $('stage').textContent = '第 ' + (st + 1) + ' 階段 · ' + ST[st][0] + ' · 本段剩 ' + Math.floor(left / 60) + ':' + pad2(Math.floor(left % 60));
-  } else { $('stage').textContent = '按「開始」從第 1 階段計時'; }
+    $('stage').textContent = T.stage(st + 1, nm(st), Math.floor(left / 60) + ':' + pad2(Math.floor(left % 60)));
+  } else { $('stage').textContent = T.idle; }
   if (started && st !== lastSt){
-    if (lastSt !== -1){ $('live').textContent = '進入第 ' + (st + 1) + ' 階段：' + ST[st][0]; try { if (t0 && navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (x) {} }
+    if (lastSt !== -1){ $('live').textContent = T.enter(st + 1, nm(st)); try { if (t0 && navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (x) {} }
     lastSt = st;
   }
-  $('go').textContent = t0 ? '暫停' : (acc > 0 && e < TOTAL ? '繼續' : '開始');
+  $('go').textContent = t0 ? T.pause : (acc > 0 && e < TOTAL ? T.resume : T.start);
 }
 function start(){ if (el() >= TOTAL){ acc = 0; lastSt = -1; } t0 = Date.now(); if (!tick) tick = setInterval(draw, 500); wake(true); save(); draw(); }
 function stop(){ if (t0){ acc = el(); t0 = 0; } if (tick){ clearInterval(tick); tick = null; } wake(false); save(); }
+function setLang(l, keep){
+  lang = l === 'en' ? 'en' : 'zh';
+  var d = document.documentElement;
+  d.className = lang === 'en' ? 'en' : '';
+  d.lang = lang === 'en' ? 'en' : 'zh-Hant';
+  document.title = TX[lang].title;
+  if (keep){ try { localStorage.setItem('npb_lang', lang); } catch (e) {} }
+  var b = $('lang');
+  b.textContent = lang === 'en' ? '中' : 'EN';
+  b.setAttribute('lang', lang === 'en' ? 'zh-Hant' : 'en');
+  b.setAttribute('aria-label', lang === 'en' ? '切換為中文' : 'Switch to English');
+  var al = document.querySelectorAll('[data-al-' + lang + ']');
+  for (var i = 0; i < al.length; i++) al[i].setAttribute('aria-label', al[i].getAttribute('data-al-' + lang));
+  draw();
+}
 
 $('go').addEventListener('click', function(){ if (t0) stop(); else start(); draw(); });
 $('skip').addEventListener('click', function(){
@@ -227,12 +305,13 @@ $('skip').addEventListener('click', function(){
   if (st < ST.length - 1){ acc = startOf(st + 1); if (t0) t0 = Date.now(); save(); draw(); var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; lis[st + 1].scrollIntoView({block: 'start', behavior: calm ? 'auto' : 'smooth'}); }
 });
 $('reset').addEventListener('click', function(){ stop(); acc = 0; lastSt = -1; $('live').textContent = ''; save(); draw(); });
+$('lang').addEventListener('click', function(){ setLang(lang === 'zh' ? 'en' : 'zh', true); });
 document.addEventListener('visibilitychange', function(){ if (!document.hidden){ draw(); if (t0) wake(true); } });
 
 load();
 if (t0 && !tick){ tick = setInterval(draw, 500); wake(true); }
 lastSt = (t0 || acc > 0) ? stageAt(el()) : -1;
-draw();
+setLang(lang, false);
 }
 </script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>

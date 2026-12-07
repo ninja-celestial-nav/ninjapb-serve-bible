@@ -1,6 +1,8 @@
 # NinjaPB · 發球特刊
 
-《匹克球發球完全聖經：YouTube 百萬流量教練的共同密碼》—— Coach Ninja（NinjaPB）的線上雜誌特刊。全篇繁體中文，支援手機與桌面閱讀。
+《匹克球發球完全聖經：YouTube 百萬流量教練的共同密碼》—— Coach Ninja（NinjaPB）的線上雜誌特刊。繁體中文／英文雙語，依瀏覽器系統語言自動切換（`?lang=en` 或 `?lang=zh` 可強制指定，右上角按鈕可手動切換並記住選擇），支援手機與桌面閱讀。
+
+A bilingual (Traditional Chinese / English) magazine page on the pickleball serve; the language follows the browser and can be switched from the header.
 
 - 線上版：https://ninjapb-serve-bible.vercel.app
 - 靜態網站，無需建置；Vercel 直接部署根目錄。
