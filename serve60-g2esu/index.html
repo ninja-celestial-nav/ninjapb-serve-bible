@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>NinjaPB · 60 分鐘發球菜單</title>
+<meta name="claude:search" content="匹克球發球的 60 分鐘訓練菜單，分成六個階段，每段有做法、過關標準與影片出處。頁面上方有手機用的球場計時器，會標示目前階段並在換段時提醒。版面是象牙色紙張、墨色與酒紅色的運動雜誌風格。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+TC:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 教練交給學員的訓練單，清楚、可照做
+   IDEA: 夾在球場邊的紙本訓練卡，上方釘著一個計時器
+   PICTURE: 大字計時器與六段時間條，目前階段用酒紅標出
+   COLOUR and TYPE: 象牙紙、墨色、酒紅；NinjaPB 萊姆綠只用在標誌；Noto Serif TC、Playfair Display、IBM Plex Mono
+   LAYOUT: 單欄閱讀，計時器在手機上黏在頂端 */
+:root{color-scheme:light;--paper:#F4F0E7;--ink:#161513;--red:#A3311D;--redl:#E58B76;--mute:#5f5a50;--soft:#E9E3D3;--lime:#A3E635;
+--serif:'Noto Serif TC','Songti TC','PMingLiU',Georgia,serif;--disp:'Playfair Display',Georgia,'Times New Roman','Noto Serif TC',serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+ol,ul{list-style:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;height:52px;padding:0 24px;background:var(--paper);border-bottom:1px solid var(--ink)}
+.brand{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-family:var(--disp);font-weight:900;font-size:20px;letter-spacing:-.01em;white-space:nowrap;text-decoration:none}
+.brand svg{width:26px;height:26px;fill:var(--ink)}
+.brand i{font-style:italic;margin-left:.03em}
+.top .sp{flex:1}
+.short{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-family:var(--mono);font-size:13px;border:1px solid var(--ink);padding:6px 14px;border-radius:2px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.pill{background:var(--red);border-color:var(--red);color:#fff;border-radius:99px}
+.pill:hover{background:#7f2515;border-color:#7f2515;color:#fff}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+
+.issue{font-family:var(--mono);font-size:13px;color:var(--mute)}
+h1{font-weight:900;font-size:clamp(32px,5vw,52px);line-height:1.12;margin-top:8px;text-wrap:balance}
+h1 i{font-family:var(--disp);color:var(--red);font-style:italic;margin-right:.1em}
+.deck{font-size:18px;color:#3b372f;margin-top:14px;max-width:34em;text-wrap:pretty}
+.note{margin-top:14px;font-size:15px;padding:10px 14px;border-left:3px solid var(--red);background:var(--soft)}
+
+.clockbar{position:sticky;top:52px;z-index:10;margin:26px -28px 0;padding:14px 28px;background:var(--ink);color:var(--paper)}
+.cb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 20px;align-items:center;max-width:824px;margin:0 auto}
+.clock{font-family:var(--disp);font-weight:900;font-size:clamp(38px,6vw,56px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.now small{display:block;font-family:var(--mono);font-size:13px;color:#cfc9ba}
+.now b{font-size:18px;line-height:1.4}
+.ctr{display:flex;flex-wrap:wrap;gap:8px}
+.ctr .btn{border-color:var(--paper)}
+.ctr .btn:hover{background:var(--paper);color:var(--ink)}
+.ctr .pill{border-color:var(--red)}
+.split{display:flex;height:34px;max-width:824px;margin:12px auto 0;border:1px solid #6b665c}
+.split div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;color:#cfc9ba;border-left:1px solid #6b665c;white-space:nowrap;overflow:hidden}
+.split div:first-child{border-left:0}
+.split div span{margin-right:4px}
+.split div.on{background:var(--red);color:#fff}
+.split div.done{background:#3a3631}
+
+.tl{margin-top:30px;border-top:2px solid var(--ink)}
+.tl li{display:grid;grid-template-columns:132px minmax(0,1fr);gap:4px 24px;padding:22px 0;border-bottom:1px solid var(--ink);scroll-margin-top:240px}
+.tl li.on{background:linear-gradient(90deg,rgba(163,49,29,.09),transparent 75%)}
+.tl li.on .tt b{color:var(--red)}
+.tt b{display:block;font-family:var(--disp);font-weight:900;font-size:30px;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tt span{display:block;font-family:var(--mono);font-size:13px;color:var(--mute);margin-top:4px}
+.tl h2{font-size:21px;font-weight:900;line-height:1.35}
+.tl h2 i{font-family:var(--disp);color:var(--red);margin-right:.25em}
+.tl p{font-size:16px;line-height:1.75;margin-top:6px;text-wrap:pretty}
+.pass{margin-top:10px;padding:9px 13px;border-left:3px solid var(--red);background:var(--soft);font-size:15.5px}
+.pass b{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--red);margin-right:8px}
+.src{font-family:var(--mono);font-size:13px;line-height:1.75;color:var(--mute);margin-top:8px}
+.src a{color:var(--mute)}
+
+.end{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.card{border:1px solid var(--ink);padding:18px 20px}
+.card.dark{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.card h3{font-weight:900;font-size:19px;line-height:1.35}
+.card p{font-size:15px;line-height:1.7;margin:6px 0 12px}
+.card.dark p{color:#cfc9ba}
+.card.dark .btn{border-color:var(--paper)}
+.card.dark .pill{border-color:var(--red)}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--ink);font-family:var(--mono);font-size:13px;color:var(--mute);line-height:1.7}
+
+@media (max-width:700px){
+ .top{padding:0 14px}
+ .top .long{display:none}
+ .top .short{display:inline}
+ .wrap{padding:24px 18px 60px}
+ .clockbar{margin:22px -18px 0;padding:12px 18px}
+ .cb{grid-template-columns:auto minmax(0,1fr)}
+ .ctr{grid-column:1/-1}
+ .ctr .btn{flex:1 1 0;padding:6px 8px}
+ .split div span{display:none}
+ .tl li{grid-template-columns:minmax(0,1fr);gap:6px}
+ .tt{display:flex;gap:12px;align-items:baseline}
+ .tt b{font-size:24px}
+ .end{grid-template-columns:minmax(0,1fr)}
+ .deck{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="npb" viewBox="0 0 88 88"><path d="M88 44A44 44 0 0 0 14.89 11.01L34 22L58 52.67L58 22L70 22L70 68L75.37 74.85A44 44 0 0 0 88 44ZM11.3 14.56A44 44 0 0 0 71.83 78.08L58 68L30 35.8L30 68L18 68L18 22L11.42 14.43Z"/></symbol></svg>
+
+<header class="top">
+  <a class="brand" href="../" aria-label="NinjaPB 發球特刊"><svg viewBox="0 0 88 88" aria-hidden="true"><use href="#npb"/></svg><span>Ninja<i>PB</i></span></a>
+  <span class="sp"></span>
+  <a class="btn pill" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener"><span class="long">預約教練課</span><span class="short">預約課程</span></a>
+</header>
+
+<main class="wrap">
+  <p class="issue">發球特刊 · 讀者專屬附錄</p>
+  <h1><i>IX</i>60 分鐘實戰訓練菜單</h1>
+  <p class="deck">六個階段，從放鬆一路練到發球＋第三拍。每一階段都有過關標準：沒過，就留在原階段，不要急著加力。</p>
+  <p class="note">朋友也想要這份菜單？請他到 Threads 的發球特刊貼文留言「菜單」。</p>
+
+  <section class="clockbar" aria-label="球場計時器">
+    <div class="cb">
+      <div class="clock" id="clk" role="timer" aria-label="已練習時間">00:00</div>
+      <div class="now"><small>球場計時器 · 共 60 分鐘</small><b id="stage">按「開始」從第 1 階段計時</b></div>
+      <div class="ctr"><button class="btn pill" type="button" id="go">開始</button><button class="btn" type="button" id="skip">下一階段</button><button class="btn" type="button" id="reset">重設</button></div>
+    </div>
+    <div class="split" id="split" aria-hidden="true">
+      <div style="flex:8"><span>熱身 </span>8′</div>
+      <div style="flex:12"><span>定位 </span>12′</div>
+      <div style="flex:12"><span>深度 </span>12′</div>
+      <div style="flex:10"><span>落點 </span>10′</div>
+      <div style="flex:8"><span>壓力 </span>8′</div>
+      <div style="flex:10"><span>第三拍 </span>10′</div>
+    </div>
+  </section>
+  <p class="vh" aria-live="polite" id="live"></p>
+
+  <ol class="tl" id="tl">
+    <li><div class="tt"><b>00–08</b><span>8 分鐘</span></div><div><h2><i>1</i>熱身放鬆</h2><p>握力降到 3/10，先發 5～10 顆慢速球。每一顆之前先做一次慢動作空揮，讓拍面中心碰到手上的球，再發一顆完整的球。</p><div class="pass"><b>過關</b>連續 5 球進區，揮拍沒有卡頓。</div><p class="src">出處：Enhance Pickleball 技術篇（慢速球、慢動作空揮）。過關數字為本刊建議。</p></div></li>
+    <li><div class="tt"><b>08–20</b><span>12 分鐘</span></div><div><h2><i>2</i>動作定位</h2><p>照三點檢查發球：腳（前腳約 45 度、後腳平行底線）、手（放球位置每次一樣）、揮拍（從髖部旁由低到高，收到對側肩膀上方）。請隊友用手機慢動作錄影，每 10 球看一次回放。</p><div class="pass"><b>過關</b>10 球進 8 球，而且每球的收拍位置一致。</div><p class="src">出處：Kyle Koszuta、Jordan Briones（PrimeTime）。過關數字為本刊建議。</p></div></li>
+    <li><div class="tt"><b>20–32</b><span>12 分鐘</span></div><div><h2><i>3</i>深度靶區</h2><p>在對角發球區後 1/3 的起點（離底線 5 呎）放一條毛巾或角錐，用中等力量發球。寧可多一點過網高度，也要把球送深。</p><div class="pass"><b>過關</b>10 球進 9 球，再逐步加力。</div><p class="src">出處：Enhance Pickleball 技術篇（後 1/3 標記、10 球進 9 球）。</p></div></li>
+    <li><div class="tt"><b>32–42</b><span>10 分鐘</span></div><div><h2><i>4</i>落點變化</h2><p>把後 1/3 分成兩區（對手的正手、反手），輪流指定目標。轉體動作不變，只用收拍高度控制深淺：收高打深、收低靠身體打短斜角。每 3～4 球穿插一顆螺旋球（Screwball）當變速。</p><div class="pass"><b>過關</b>指定區域 10 球命中 6 球以上。</div><p class="src">出處：Jaume Vich（Ed Ju 頻道）、Enhance Pickleball 戰術篇。過關數字為本刊建議。</p></div></li>
+    <li><div class="tt"><b>42–50</b><span>8 分鐘</span></div><div><h2><i>5</i>例行動作與壓力測試</h2><p>先設計自己的發球前例行動作（Kyle 的版本是拍兩下球、深呼吸），之後每一球都照做。接著挑戰連續 10 球全進：只要失誤一球，就從 0 重新數。</p><div class="pass"><b>過關</b>連續 10 球全進。</div><p class="src">出處：Kyle Koszuta（例行動作）、Enhance Pickleball 戰術篇（10 球全進）。</p></div></li>
+    <li><div class="tt"><b>50–60</b><span>10 分鐘</span></div><div><h2><i>6</i>發球＋第三拍</h2><p>請搭檔回球。發完留在底線後，看回球深淺調整腳步；打出第三拍後喊出燈號再移動：紅燈（給了高球）留後場、黃燈（中等球）進過渡區、綠燈（壓在對手腳邊或低平強抽）直接上廚房線。沒有搭檔時改做影子步法：發球、等待、依想像的回球前進。</p><div class="pass"><b>過關</b>連續 10 個發球分都沒有「發完就往前衝」。</div><p class="src">出處：Enhance Pickleball 戰術篇。過關標準為本刊建議。</p></div></li>
+  </ol>
+  <p class="src" style="margin-top:14px">計時器會記住進度：換頁、鎖螢幕或重新整理後，回來會依實際經過時間接續。手機支援的話，計時時螢幕會保持開啟。</p>
+
+  <div class="end">
+    <div class="card dark">
+      <h3>想要有人在旁邊看你的過關標準？</h3>
+      <p>Coach Ninja 雙北小班課，現場慢動作錄影分析。一對一或 2～4 人小班，每堂 60 分鐘。</p>
+      <a class="btn pill" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">預約小班課 →</a>
+    </div>
+    <div class="card">
+      <h3>回到發球特刊</h3>
+      <p>五位名師的專欄、共同密碼，和可勾選的十項發球檢查清單。</p>
+      <a class="btn" href="../#9">打開檢查清單 →</a>
+    </div>
+  </div>
+  <p class="foot">NinjaPB 發球特刊 · 2026 年 12 月號 · 菜單整理自五支 YouTube 發球教學影片，非影片作者提供；標示「本刊建議」者為 NinjaPB 編輯的建議。</p>
+</main>
+
+<script>
+{
+var $ = function(id){ return document.getElementById(id); };
+var pad2 = function(n){ return (n < 10 ? '0' : '') + n; };
+var ST = [['熱身放鬆', 8], ['動作定位', 12], ['深度靶區', 12], ['落點變化', 10], ['例行動作與壓力測試', 8], ['發球＋第三拍', 10]];
+var TOTAL = 60 * 60, KEY = 'npb_serve60_timer';
+var acc = 0, t0 = 0, tick = null, lastSt = -1, lock = null;
+var lis = document.querySelectorAll('#tl li'), segs = document.querySelectorAll('#split div');
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({acc: acc, t0: t0})); } catch (e) {} }
+function load(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s.acc === 'number'){ acc = s.acc; t0 = s.t0 || 0; } } catch (e) {} }
+function el(){ return Math.min(TOTAL, acc + (t0 ? (Date.now() - t0) / 1000 : 0)); }
+function startOf(i){ var s = 0; for (var k = 0; k < i; k++) s += ST[k][1] * 60; return s; }
+function stageAt(sec){ for (var i = 0; i < ST.length; i++){ if (sec < startOf(i + 1)) return i; } return ST.length - 1; }
+function wake(on){
+  try {
+    if (on && 'wakeLock' in navigator && !lock && !document.hidden){ navigator.wakeLock.request('screen').then(function(l){ lock = l; l.addEventListener('release', function(){ lock = null; }); }, function(){}); }
+    if (!on && lock){ lock.release(); lock = null; }
+  } catch (e) {}
+}
+function draw(){
+  var e = el(), st = stageAt(e), started = t0 || acc > 0;
+  $('clk').textContent = pad2(Math.floor(e / 60)) + ':' + pad2(Math.floor(e % 60));
+  for (var i = 0; i < lis.length; i++){
+    lis[i].classList.toggle('on', !!started && i === st && e < TOTAL);
+    segs[i].classList.toggle('on', !!started && i === st && e < TOTAL);
+    segs[i].classList.toggle('done', !!started && (i < st || e >= TOTAL));
+  }
+  if (e >= TOTAL){ $('stage').textContent = '60 分鐘完成，收操伸展'; if (t0) stop(); }
+  else if (started){
+    var left = startOf(st + 1) - e;
+    $('stage').textContent = '第 ' + (st + 1) + ' 階段 · ' + ST[st][0] + ' · 本段剩 ' + Math.floor(left / 60) + ':' + pad2(Math.floor(left % 60));
+  } else { $('stage').textContent = '按「開始」從第 1 階段計時'; }
+  if (started && st !== lastSt){
+    if (lastSt !== -1){ $('live').textContent = '進入第 ' + (st + 1) + ' 階段：' + ST[st][0]; try { if (t0 && navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (x) {} }
+    lastSt = st;
+  }
+  $('go').textContent = t0 ? '暫停' : (acc > 0 && e < TOTAL ? '繼續' : '開始');
+}
+function start(){ if (el() >= TOTAL){ acc = 0; lastSt = -1; } t0 = Date.now(); if (!tick) tick = setInterval(draw, 500); wake(true); save(); draw(); }
+function stop(){ if (t0){ acc = el(); t0 = 0; } if (tick){ clearInterval(tick); tick = null; } wake(false); save(); }
+
+$('go').addEventListener('click', function(){ if (t0) stop(); else start(); draw(); });
+$('skip').addEventListener('click', function(){
+  var st = stageAt(el());
+  if (st < ST.length - 1){ acc = startOf(st + 1); if (t0) t0 = Date.now(); save(); draw(); var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; lis[st + 1].scrollIntoView({block: 'start', behavior: calm ? 'auto' : 'smooth'}); }
+});
+$('reset').addEventListener('click', function(){ stop(); acc = 0; lastSt = -1; $('live').textContent = ''; save(); draw(); });
+document.addEventListener('visibilitychange', function(){ if (!document.hidden){ draw(); if (t0) wake(true); } });
+
+load();
+if (t0 && !tick){ tick = setInterval(draw, 500); wake(true); }
+lastSt = (t0 || acc > 0) ? stageAt(el()) : -1;
+draw();
+}
+</script>
+</body>
+</html>
