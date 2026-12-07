@@ -153,6 +153,25 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
 .codebig{font-family:var(--mono);font-weight:500;font-size:40px;letter-spacing:.14em;color:var(--red);line-height:1.1}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
+/* cover masthead effects: serve arc, blade-slash sheen, logo entrance, pointer parallax */
+.mast{position:relative;overflow:hidden;isolation:isolate;padding-bottom:min(10.2vw,150px)!important}
+.mast .fx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:transform .35s ease-out}
+.mast>p,.mast>.logo{position:relative;z-index:1}
+.mast>.logo{transition:transform .35s ease-out}
+.mast .tagline,.mast .issueline{text-shadow:0 0 3px var(--ink),0 0 6px var(--ink),0 0 10px var(--ink),0 0 14px var(--ink)}
+.logo .mk{filter:drop-shadow(0 0 22px rgba(163,230,53,.35))}
+.mast::after{content:"";position:absolute;top:-60%;bottom:-60%;left:0;width:22%;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:screen;background:linear-gradient(90deg,transparent,rgba(163,230,53,.12) 38%,rgba(244,240,231,.5) 50%,rgba(163,230,53,.12) 62%,transparent);transform:translateX(-150%) skewX(-28deg)}
+@media (prefers-reduced-motion:no-preference){
+ .mast::after{animation:npbSlash 9s cubic-bezier(.6,0,.2,1) .15s infinite}
+ .logo .mk{animation:npbMk 1s cubic-bezier(.2,.9,.25,1.15) both}
+ .logo>span{animation:npbWm .9s cubic-bezier(.16,1,.3,1) .2s both}
+ .mast .tagline,.mast .issueline{animation:npbUp .7s ease .65s both}
+}
+@keyframes npbSlash{0%{opacity:1;transform:translateX(-150%) skewX(-28deg)}11%{opacity:1;transform:translateX(580%) skewX(-28deg)}11.1%,100%{opacity:0;transform:translateX(580%) skewX(-28deg)}}
+@keyframes npbMk{from{opacity:0;transform:rotate(-220deg) scale(.4)}to{opacity:1;transform:none}}
+@keyframes npbWm{from{opacity:0;transform:translateX(-.18em);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes npbUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
 /* numbers */
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:26px}
 .kpis div{padding:14px 16px}
@@ -407,6 +426,13 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
 <section class="slide on" id="s1" aria-label="封面" data-zh="封面" data-en="Cover">
 <div class="wrap" data-l="zh">
   <div class="mast">
+    <svg class="fx" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+      <g stroke="#A3E635" fill="none" stroke-width="2" opacity=".24"><path d="M40 270H1160"/><path d="M40 270v-16M1160 270v-16M422 270v-10M778 270v-10"/></g>
+      <path d="M600 270V198M588 198H612" stroke="#F4F0E7" stroke-width="3" fill="none" opacity=".5"/>
+      <path d="M70 219C360 40 820 40 1090 270" pathLength="1" stroke="#A3E635" stroke-width="2.5" fill="none" stroke-dasharray="1 1" stroke-dashoffset="0" opacity="0"><animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;.18;.9;1" dur="8s" begin=".6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.55;.55;0;0" keyTimes="0;.02;.3;.42;1" dur="8s" begin=".6s" repeatCount="indefinite"/></path>
+      <ellipse cx="1090" cy="270" rx="0" ry="0" fill="none" stroke="#A3E635" stroke-width="2" opacity="0"><animate attributeName="rx" values="0;0;36;36" keyTimes="0;.18;.28;1" dur="8s" begin=".6s" repeatCount="indefinite"/><animate attributeName="ry" values="0;0;8;8" keyTimes="0;.18;.28;1" dur="8s" begin=".6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.179;.18;.28;1" dur="8s" begin=".6s" repeatCount="indefinite"/></ellipse>
+      <g opacity="0"><circle r="18" fill="#A3E635" opacity=".22"/><circle r="9" fill="#A3E635"/><animateMotion path="M70 219C360 40 820 40 1090 270Q1125 232 1160 270" keyPoints="0;.9297;1;1" keyTimes="0;.18;.23;1" calcMode="linear" dur="8s" begin=".6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.01;.24;.3;1" dur="8s" begin=".6s" repeatCount="indefinite"/></g>
+    </svg>
     <p class="issueline">發球特刊 · 2026 年 12 月號</p>
     <div class="logo" role="img" aria-label="NinjaPB"><svg class="mk" viewBox="0 0 88 88" aria-hidden="true"><use href="#npb"/></svg><span aria-hidden="true">Ninja<i>PB</i></span></div>
     <p class="tagline">Performance Academy</p>
@@ -464,6 +490,13 @@ html[data-dir=back]::view-transition-new(vpage){animation-name:vtInB}
 </div>
 <div class="wrap" data-l="en">
   <div class="mast">
+    <svg class="fx" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+      <g stroke="#A3E635" fill="none" stroke-width="2" opacity=".24"><path d="M40 270H1160"/><path d="M40 270v-16M1160 270v-16M422 270v-10M778 270v-10"/></g>
+      <path d="M600 270V198M588 198H612" stroke="#F4F0E7" stroke-width="3" fill="none" opacity=".5"/>
+      <path d="M70 219C360 40 820 40 1090 270" pathLength="1" stroke="#A3E635" stroke-width="2.5" fill="none" stroke-dasharray="1 1" stroke-dashoffset="0" opacity="0"><animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;.18;.9;1" dur="8s" begin=".6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.55;.55;0;0" keyTimes="0;.02;.3;.42;1" dur="8s" begin=".6s" repeatCount="indefinite"/></path>
+      <ellipse cx="1090" cy="270" rx="0" ry="0" fill="none" stroke="#A3E635" stroke-width="2" opacity="0"><animate attributeName="rx" values="0;0;36;36" keyTimes="0;.18;.28;1" dur="8s" begin=".6s" repeatCount="indefinite"/><animate attributeName="ry" values="0;0;8;8" keyTimes="0;.18;.28;1" dur="8s" begin=".6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.179;.18;.28;1" dur="8s" begin=".6s" repeatCount="indefinite"/></ellipse>
+      <g opacity="0"><circle r="18" fill="#A3E635" opacity=".22"/><circle r="9" fill="#A3E635"/><animateMotion path="M70 219C360 40 820 40 1090 270Q1125 232 1160 270" keyPoints="0;.9297;1;1" keyTimes="0;.18;.23;1" calcMode="linear" dur="8s" begin=".6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.01;.24;.3;1" dur="8s" begin=".6s" repeatCount="indefinite"/></g>
+    </svg>
     <p class="issueline">Serve Special · December 2026</p>
     <div class="logo" role="img" aria-label="NinjaPB"><svg class="mk" viewBox="0 0 88 88" aria-hidden="true"><use href="#npb"/></svg><span aria-hidden="true">Ninja<i>PB</i></span></div>
     <p class="tagline">Performance Academy</p>
@@ -1673,6 +1706,25 @@ function setLang(l, save){
   drawBars();
   if (cur) $('fol').textContent = pad2(cur) + ' / ' + pad2(N) + ' · ' + NAMES[lang][cur - 1];
 }
+(function(){
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var svgs = document.querySelectorAll('.mast .fx');
+  if (calm){
+    for (var i = 0; i < svgs.length; i++){ try { svgs[i].pauseAnimations(); svgs[i].setCurrentTime(.6 + 8 * .2); } catch (e) {} }
+    return;
+  }
+  if (!(window.matchMedia && matchMedia('(pointer: fine)').matches)) return;
+  var ms = document.querySelectorAll('.mast');
+  for (var k = 0; k < ms.length; k++) (function(m){
+    var fx = m.querySelector('.fx'), lg = m.querySelector('.logo'), raf = 0, x = 0, y = 0;
+    m.addEventListener('pointermove', function(e){
+      var r = m.getBoundingClientRect();
+      x = (e.clientX - r.left) / r.width - .5; y = (e.clientY - r.top) / r.height - .5;
+      if (!raf) raf = requestAnimationFrame(function(){ raf = 0; fx.style.transform = 'translate(' + (-x * 18).toFixed(1) + 'px,' + (-y * 8).toFixed(1) + 'px)'; lg.style.transform = 'translate(' + (x * 8).toFixed(1) + 'px,' + (y * 5).toFixed(1) + 'px)'; });
+    });
+    m.addEventListener('pointerleave', function(){ fx.style.transform = ''; lg.style.transform = ''; });
+  })(ms[k]);
+})();
 setLang(lang, false);
 loadCk();
 drawCk();
