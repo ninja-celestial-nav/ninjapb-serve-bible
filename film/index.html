@@ -245,6 +245,24 @@ body:not(.started) #caps,body:not(.started) #labels,body:not(.started) #cards{op
 .port .lb.pc .sm{font-size:10px}
 .og #top,.og #bar,.og #caps,.og #labels{display:none}
 
+#orb{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:99px;background:rgba(15,14,12,.82);border:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#orb.on{display:flex}
+#orb .t1,#orb.s2 .t0{display:none}
+#orb.s2 .t1{display:inline}
+#orb.s1{padding-right:16px}
+#orb.s1 #orbback{display:none}
+#orb .btn{min-height:36px;padding:4px 14px;font-size:14px}
+.port #orb{top:64px;font-size:13px;max-width:calc(100% - 24px)}
+#gofrom{margin-top:14px;font-size:15px;font-weight:600;color:#E5DECE}
+.lnk{text-decoration:underline;text-underline-offset:3px;color:var(--lime);font-weight:600;min-height:44px}
+#sheet li.cr{display:flex;align-items:center;gap:6px}
+#sheet li.cr>button:first-child{flex:1}
+#sheet .cp{flex:none;width:auto;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;font-size:12px;color:#D9D2C3}
+#sheet .cp:hover{border-color:var(--paper);color:var(--paper)}
+.counter.rt{left:auto;right:max(4.5vw,24px);text-align:right;top:96px}
+.port .counter.rt{right:16px;top:84px}
+.port .counter.rt{top:auto;bottom:206px;left:16px;right:16px;text-align:center}
+
 </style>
 </head>
 <body>
@@ -278,6 +296,7 @@ body:not(.started) #caps,body:not(.started) #labels,body:not(.started) #cards{op
     <h1><span data-l="zh">匹克球發球完全聖經</span><span data-l="en">The Complete Pickleball Serve Bible</span></h1>
     <p><span data-l="zh">YouTube 百萬流量教練的共同密碼</span><span data-l="en">The shared code of YouTube’s million-view coaches</span></p>
     <button id="go"><i><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></i><span data-l="zh">播放影片</span><span data-l="en">Play the film</span><span id="dur"></span></button>
+    <div id="gofrom"></div>
     <div class="hint"><span data-l="zh">開聲音觀看更好 · 空白鍵暫停 · ← → 切換章節 · 滾輪可快轉倒帶</span><span data-l="en">Best with sound · Space to pause · ← → for chapters · scroll to scrub</span></div>
     <div id="load"></div>
     <div class="chips" id="chips"></div>
@@ -288,6 +307,7 @@ body:not(.started) #caps,body:not(.started) #labels,body:not(.started) #cards{op
   <button class="hb x" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="sheetbody"></div>
 </aside>
+<div id="orb"><span class="t0"><span data-l="zh">已暫停：拖曳畫面可 360° 環繞觀看</span><span data-l="en">Paused: drag to look around in 3D</span></span><span class="t1"><span data-l="zh">自由視角 · 拖曳環繞、雙指縮放</span><span data-l="en">Free view · drag to orbit, pinch to zoom</span></span><button class="btn" id="orbback"><span data-l="zh">回到鏡頭</span><span data-l="en">Back to the shot</span></button></div>
 <div id="toast"></div>
 </div>
 
@@ -313,6 +333,8 @@ const ei = t => { t = clamp(t); return t * t * t; };
 const eback = t => { t = clamp(t); const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const win = (t, a, b, fi = .5, fo = .5) => sm((t - a) / fi) * (1 - sm((t - b + fo) / fo));
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+let FT = 0; // current film time (breathing, idle motion)
+let IMPACT = null; // {age, p, dir} of the main serve's paddle contact in this frame
 const UP = V3(0, 1, 0);
 // piecewise-linear map through [[x,y],...]
 const pl = (x, P) => { if (x <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) return lerp(P[i - 1][1], P[i][1], (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return P[P.length - 1][1]; };
@@ -625,13 +647,14 @@ class Mannequin {
     }
     const P = (geo, mat, sh = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = sh && !o.ghost && !o.noShadow; m.receiveShadow = !o.ghost; this.g.add(m); return m; };
     const M = this.mats;
-    this.head = P(SPH, M.head); this.neck = P(CYL, M.head);
+    this.head = P(SPH, M.head); this.neck = P(CYL, M.head); this.nose = P(SPH, o.ghost ? this.gm : jointM);
+    if (!o.ghost) { this.mats.paddle = padFaceM.clone(); this.mats.paddle.emissive = C(COL.lime); this.mats.paddle.emissiveIntensity = 0; }
     this.chest = P(SPH, M.torso); this.abd = P(SPH, M.torso); this.pelvis = P(SPH, M.hips);
     this.j = {}; for (const [k, r] of [['shL', .15], ['shR', .15], ['elL', .11], ['elR', .11], ['wrL', .085], ['wrR', .085], ['hipL', .17], ['hipR', .17], ['knL', .13], ['knR', .13], ['anL', .1], ['anR', .1], ['waist', .2]]) { this.j[k] = P(SPH, this.jm); this.j[k].scale.setScalar(r); }
     this.seg = {}; for (const k of ['uaL', 'uaR', 'faL', 'faR', 'thL', 'thR', 'shinL', 'shinR']) this.seg[k] = P(CYL, M[k.endsWith('R') && k[0] !== 't' && !k.startsWith('sh') ? 'armR' : k.endsWith('L') && k[0] !== 't' && !k.startsWith('sh') ? 'armL' : 'legs']);
     this.handL = P(SPH, M.armL); this.handR = P(SPH, M.armR); this.footL = P(SPH, M.legs); this.footR = P(SPH, M.legs);
     this.pad = new THREE.Group(); this.g.add(this.pad);
-    const pf = new THREE.Mesh(PADG, o.ghost ? this.gm : (o.padMat || padFaceM)); pf.castShadow = !o.ghost; this.pad.add(pf);
+    const pf = new THREE.Mesh(PADG, o.ghost ? this.gm : (o.padMat || this.mats.paddle)); pf.castShadow = !o.ghost; this.pad.add(pf);
     const ph = new THREE.Mesh(HANDLEG, o.ghost ? this.gm : padGrip); ph.castShadow = !o.ghost; this.pad.add(ph);
     this.padFace = pf; this.R = { thigh: RIG.thigh, shin: RIG.shin };
     this.showPaddle = true; this.hold = 1;
@@ -659,7 +682,7 @@ class Mannequin {
     const pu = UP, pr = P.pR, pf = V3().crossVectors(pr, pu);
     this.pelvis.position.copy(P.pelvis); this.orient(this.pelvis, pr, pu, pf, [.52, .34, .33]);
     this.neck.position.copy(P.neck).addScaledVector(up, .12); this.neck.quaternion.setFromUnitVectors(UP, up); this.neck.scale.set(.11, .32, .11);
-    this.head.position.copy(P.head); this.orient(this.head, crO, up, cf.clone().crossVectors(crO, up), [.31, .38, .34]);
+    this.head.position.copy(P.head);
     // hands
     for (const [h, w, e] of [[this.handL, P.wrL, P.elL], [this.handR, P.wrR, P.elR]]) { tmpV.copy(w).sub(e).normalize(); h.position.copy(w).addScaledVector(tmpV, .14); h.quaternion.setFromUnitVectors(UP, tmpV); h.scale.set(.085, .17, .12); }
     // feet
@@ -676,7 +699,19 @@ class Mannequin {
       const y = P.tip.clone().normalize(); const z = P.face.clone().sub(y.clone().multiplyScalar(P.face.dot(y))).normalize(); const x = V3().crossVectors(y, z);
       tmpM.makeBasis(x, y, z); this.pad.quaternion.setFromRotationMatrix(tmpM); this.pad.position.copy(P.grip);
     }
-    this.P = P;
+    this.P = P; this.aimHead(P.look);
+  }
+  // turn the head (and its small nose) toward a point, limited to ~70 degrees from the chest
+  aimHead(look) {
+    const P = this.P; if (!P) return;
+    const up = P.spine, crO = P.cR.clone().addScaledVector(up, -P.cR.dot(up)).normalize();
+    const base = V3().crossVectors(up, crO).normalize();
+    let fwd = base.clone();
+    if (look) { const d = look.clone().sub(P.head); if (d.lengthSq() > .01) { d.normalize(); const a = base.angleTo(d), mx = 1.22; fwd = a > mx ? base.clone().lerp(d, mx / a).normalize() : d; } }
+    const x = V3().crossVectors(up, fwd).normalize(), y = V3().crossVectors(fwd, x).normalize();
+    this.orient(this.head, x, y, fwd, [.31, .38, .34]);
+    this.nose.position.copy(P.head).addScaledVector(fwd, .31).addScaledVector(y, -.04); this.nose.scale.set(.055, .075, .07); this.nose.quaternion.copy(this.head.quaternion);
+    this.lookDir = fwd;
   }
 }
 // two-bone IK; returns mid, writes clamped end into endOut
@@ -734,11 +769,11 @@ const yawV = (F, R, deg, out = V3()) => out.copy(F).multiplyScalar(Math.cos(deg 
 function servePose(cfg, s) {
   const T = serveTracks(cfg.v || ''), F = cfg.F, R = V3().crossVectors(F, UP).normalize(), root = cfg.root;
   const W = (a, out = V3()) => out.copy(root).addScaledVector(F, a[0]).addScaledVector(R, a[1]).addScaledVector(UP, a[2]);
-  const lift = T.lift(s)[0];
-  const pel = W(T.pel(s)); pel.y += lift;
+  const lift = T.lift(s)[0], br = Math.sin(FT * 1.7 + (cfg.seed || 0));
+  const pel = W(T.pel(s)); pel.y += lift + .022 * br;
   const Cp = yawV(F, R, T.pyaw(s)[0]), pR = V3().crossVectors(Cp, UP).normalize();
   const Cc = yawV(F, R, T.cyaw(s)[0]), cR0 = V3().crossVectors(Cc, UP).normalize();
-  const lean = T.lean(s)[0] * D2R, roll = T.roll(s)[0] * D2R;
+  const lean = (T.lean(s)[0] + br * 1.1) * D2R, roll = T.roll(s)[0] * D2R;
   const spine = V3().copy(UP).multiplyScalar(Math.cos(lean)).addScaledVector(Cc, Math.sin(lean)).normalize();
   spine.multiplyScalar(Math.cos(roll)).addScaledVector(cR0, -Math.sin(roll)).normalize();
   const cR = cR0.clone().addScaledVector(spine, -cR0.dot(spine)).normalize();
@@ -751,12 +786,12 @@ function servePose(cfg, s) {
   const hipR = pel.clone().addScaledVector(pR, RIG.hipW).addScaledVector(UP, -.08), hipL = pel.clone().addScaledVector(pR, -RIG.hipW).addScaledVector(UP, -.08);
   // feet
   const fl = T.fL(s), fr = T.fR(s);
-  const fpL = W([fl[0], fl[1], 0]), fpR = W([fr[0], fr[1], 0]);
+  const fpL = cfg.feet ? cfg.feet.L.clone().setY(0) : W([fl[0], fl[1], 0]), fpR = cfg.feet ? cfg.feet.R.clone().setY(0) : W([fr[0], fr[1], 0]);
   const fdL = (cfg.fdL || V3(1, 0, -1)).clone().normalize();
   const fdR = (cfg.fdR || V3(1, 0, 0)).clone();
   if (cfg.v && cfg.v.includes('open')) { fdL.copy(F); fdR.copy(F); }
   const heelL = T.heelL(s)[0], heelR = T.heelR(s)[0];
-  const anL = fpL.clone().setY(RIG.ankle + lift + Math.sin(heelL * D2R) * .32), anR = fpR.clone().setY(RIG.ankle + lift + Math.sin(heelR * D2R) * .32);
+  const anL = fpL.clone().setY(RIG.ankle + lift + Math.sin(heelL * D2R) * .32 + (cfg.feet?.liftL || 0)), anR = fpR.clone().setY(RIG.ankle + lift + Math.sin(heelR * D2R) * .32 + (cfg.feet?.liftR || 0));
   if (heelR > 0) anR.addScaledVector(fdR, Math.sin(heelR * D2R) * .1);
   const kPole = Cp.clone().multiplyScalar(.7).addScaledVector(F, .4).normalize();
   const eL = V3(), eR = V3();
@@ -769,34 +804,54 @@ function servePose(cfg, s) {
   const tp = T.tip(s), tip = V3().copy(F).multiplyScalar(tp[0]).addScaledVector(R, tp[1]).addScaledVector(UP, tp[2]).normalize();
   const grip = wrR.clone().addScaledVector(wrR.clone().sub(elR).normalize(), .2);
   const face = F.clone().addScaledVector(UP, .25);
-  return { pelvis: pel, pR, cR, spine, waist, chest, neck, head, shL, shR, elL, elR, wrL, wrR, hipL, hipR, knL, knR, anL: eL, anR: eR, fdL, fdR, heelL, heelR, tip, face, grip, F, R, Cc, root };
+  return { pelvis: pel, pR, cR, spine, waist, chest, neck, head, shL, shR, elL, elR, wrL, wrR, hipL, hipR, knL, knR, anL: eL, anR: eR, fdL, fdR, heelL, heelR, tip, face, grip, F, R, Cc, root, look: root.clone().addScaledVector(F, 24).setY(1) };
 }
 const padCenter = (P, out = V3()) => out.copy(P.grip).addScaledVector(P.tip, .73);
 const padButt = (P, out = V3()) => out.copy(P.grip).addScaledVector(P.tip, -.2);
 const ballInHand = (P, out = V3()) => out.copy(P.wrL).addScaledVector(P.wrL.clone().sub(P.elL).normalize(), .26).addScaledVector(UP, .1);
-// athletic ready / walking pose for other players
-function readyPose(cfg, walk = 0, stepAmt = 0) {
-  const F = cfg.F, R = V3().crossVectors(F, UP).normalize(), root = cfg.root;
+// footsteps: alternate feet between start and end stances; each foot is planted while the other swings
+function stepFeet(Ls, Le, Rs, Re, u, n = 2, firstR = true) {
+  if (u <= 0) return { L: Ls.clone(), R: Rs.clone(), liftL: 0, liftR: 0 };
+  if (u >= 1) return { L: Le.clone(), R: Re.clone(), liftL: 0, liftR: 0 };
+  const mR = firstR ? Math.ceil(n / 2) : Math.floor(n / 2), mL = n - mR;
+  const q = u * n, i = Math.min(n - 1, Math.floor(q)), f = q - i;
+  const dR = firstR ? Math.ceil(i / 2) : Math.floor(i / 2), dL = i - dR, curR = (i % 2 === 0) === firstR;
+  const pR = k => Rs.clone().lerp(Re, mR ? Math.min(1, k / mR) : 1), pL = k => Ls.clone().lerp(Le, mL ? Math.min(1, k / mL) : 1);
+  let R = pR(dR), L = pL(dL), liftR = 0, liftL = 0; const e = sm(f), lift = Math.sin(Math.PI * f) * .3;
+  if (curR) { R = pR(dR).lerp(pR(dR + 1), e); liftR = lift; } else { L = pL(dL).lerp(pL(dL + 1), e); liftL = lift; }
+  return { L, R, liftL, liftR };
+}
+const readyFeet = (root, F, w = 1.0) => { const R = V3().crossVectors(F, UP).normalize(); return { L: root.clone().addScaledVector(F, .15).addScaledVector(R, -w), R: root.clone().addScaledVector(F, .15).addScaledVector(R, w) }; };
+// a ready-stance walk from A to B (both roots), u 0..1
+function walkCfg(A, B, F, u, seed = 0) {
+  const a = readyFeet(A, F), b = readyFeet(B, F), n = Math.max(2, Math.ceil(A.distanceTo(B) / 1.7) + 1);
+  return { root: A.clone().lerp(B, u), F, seed, feet: stepFeet(a.L, b.L, a.R, b.R, u, n, true) };
+}
+// athletic ready pose for returners, partners and the coach; idle sway, optional planted feet
+function readyPose(cfg) {
+  const F = cfg.F, R = V3().crossVectors(F, UP).normalize(), seed = cfg.seed || 0;
+  const ft = cfg.feet || readyFeet(cfg.root, F);
+  const fpL = ft.L.clone().setY(0), fpR = ft.R.clone().setY(0), liftL = ft.liftL || 0, liftR = ft.liftR || 0;
+  const root = fpL.clone().lerp(fpR, .5).addScaledVector(F, -.15);
   const W = (f, r, y) => V3().copy(root).addScaledVector(F, f).addScaledVector(R, r).addScaledVector(UP, y);
-  const bob = Math.abs(Math.sin(walk * Math.PI)) * .12 * stepAmt;
-  const pel = W(0, 0, 2.62 + bob), pR = R.clone(), Cc = F.clone(), cR = R.clone();
-  const spine = UP.clone().multiplyScalar(Math.cos(.28)).addScaledVector(F, Math.sin(.28)).normalize();
+  const sway = Math.sin(FT * 1.25 + seed) * .07, bob = Math.sin(FT * 2.5 + seed * 2) * .025 - Math.max(liftL, liftR) * .18;
+  const pel = W(0, sway, 2.6 + bob), pR = R.clone(), Cc = F.clone(), cR = R.clone();
+  const lean = .3 + Math.sin(FT * 1.7 + seed) * .025;
+  const spine = UP.clone().multiplyScalar(Math.cos(lean)).addScaledVector(F, Math.sin(lean)).addScaledVector(R, -sway * .25).normalize();
   const waist = pel.clone().addScaledVector(UP, .3), chest = waist.clone().addScaledVector(spine, .9), shC = waist.clone().addScaledVector(spine, 1.42), neck = waist.clone().addScaledVector(spine, 1.55), head = neck.clone().addScaledVector(spine, .55);
   const shR = shC.clone().addScaledVector(cR, RIG.shW), shL = shC.clone().addScaledVector(cR, -RIG.shW);
   const hipR = pel.clone().addScaledVector(pR, RIG.hipW).addScaledVector(UP, -.08), hipL = pel.clone().addScaledVector(pR, -RIG.hipW).addScaledVector(UP, -.08);
-  const sw = Math.sin(walk * Math.PI * 2) * stepAmt;
-  const lf = Math.max(0, Math.sin(walk * Math.PI * 2)) * .35 * stepAmt, rf = Math.max(0, -Math.sin(walk * Math.PI * 2)) * .35 * stepAmt;
-  const fpL = W(.15 + sw * .9, -1.0, 0), fpR = W(.15 - sw * .9, 1.0, 0);
-  const anL = fpL.clone().setY(RIG.ankle + lf), anR = fpR.clone().setY(RIG.ankle + rf);
+  const anL = fpL.clone().setY(RIG.ankle + liftL), anR = fpR.clone().setY(RIG.ankle + liftR);
   const eL = V3(), eR = V3();
-  const knL = ik(hipL, anL, RIG.thigh, RIG.shin, F, eL), knR = ik(hipR, anR, RIG.thigh, RIG.shin, F, eR);
-  const hR = W(1.05, .55, 3.75), hL = W(.9, -.6, 3.65);
+  const knL = ik(hipL, anL, RIG.thigh, RIG.shin, F.clone().addScaledVector(R, -.25), eL), knR = ik(hipR, anR, RIG.thigh, RIG.shin, F.clone().addScaledVector(R, .25), eR);
+  const hb = Math.sin(FT * 2.1 + seed) * .05;
+  const hR = W(1.05, .55, 3.75 + hb), hL = W(.9, -.6, 3.65 + hb * .7);
   const wrR = V3(), wrL = V3();
   const elR = ik(shR, hR, RIG.uarm, RIG.farm, V3().addScaledVector(UP, -1).addScaledVector(R, .6), wrR);
   const elL = ik(shL, hL, RIG.uarm, RIG.farm, V3().addScaledVector(UP, -1).addScaledVector(R, -.6), wrL);
   const tip = F.clone().multiplyScalar(.35).addScaledVector(UP, .9).addScaledVector(R, -.2).normalize();
   const grip = wrR.clone().addScaledVector(wrR.clone().sub(elR).normalize(), .2);
-  return { pelvis: pel, pR, cR, spine, waist, chest, neck, head, shL, shR, elL, elR, wrL, wrR, hipL, hipR, knL, knR, anL: eL, anR: eR, fdL: F.clone().addScaledVector(R, -.25), fdR: F.clone().addScaledVector(R, .25), heelL: 0, heelR: 0, tip, face: F.clone(), grip, F, R, Cc, root };
+  return { pelvis: pel, pR, cR, spine, waist, chest, neck, head, shL, shR, elL, elR, wrL, wrR, hipL, hipR, knL, knR, anL: eL, anR: eR, fdL: F.clone().addScaledVector(R, -.25), fdR: F.clone().addScaledVector(R, .25), heelL: 0, heelR: 0, tip, face: F.clone(), grip, F, R, Cc, root, look: cfg.look || null, autoLook: true };
 }
 
 // ================================================================ the serve rig used in most scenes
@@ -903,6 +958,7 @@ function camAt(t) {
   return { fov, ox, oy, shake: lerp(A.o.sh ?? 1, B.o.sh ?? 1, u) };
 }
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ORB = { yaw: 0, pitch: 0, zoom: 1, k: 0, on: false }; // free look while paused
 function placeCamera(t) {
   const k = camAt(t);
   // handheld drift
@@ -919,6 +975,15 @@ function placeCamera(t) {
     fov = Math.min(want, cap);
     const got = Math.tan(fov * D2R / 2) * asp, m = clamp(th / got, 1, 1.9);
     if (m > 1) camP.sub(camL).multiplyScalar(m).add(camL);
+  }
+  // impact kick
+  if (IMPACT && !RM && IMPACT.age < .45) { const a = IMPACT.age, amp = .016 * camP.distanceTo(camL) * Math.exp(-a * 15); camP.x += Math.sin(a * 97) * amp; camP.y += Math.cos(a * 83) * amp * .8; camL.y += Math.sin(a * 71) * amp * .3; }
+  // free orbit around the look point
+  if (ORB.k > .001) {
+    const off = camP.clone().sub(camL), r0 = off.length();
+    const az = Math.atan2(off.x, off.z) + ORB.yaw * ORB.k, el = clamp(Math.asin(clamp(off.y / r0, -1, 1)) + ORB.pitch * ORB.k, -.02, 1.5), r = r0 * lerp(1, ORB.zoom, ORB.k);
+    camP.set(camL.x + r * Math.cos(el) * Math.sin(az), camL.y + r * Math.sin(el), camL.z + r * Math.cos(el) * Math.cos(az));
+    if (camP.y < .5) camP.y = .5;
   }
   camera.fov = fov; camera.position.copy(camP); camera.lookAt(camL);
   const ox = LAYOUT.ox * k.ox * W, oy = LAYOUT.oy * k.oy * H;
@@ -1081,7 +1146,62 @@ const ghost = (id, color = COL.ivory, ei = .35) => ghosts[id] || (ghosts[id] = n
 const balls = {};
 const xball = id => balls[id] || (balls[id] = new Ball({ halo: .7 }));
 const OWN = []; // persistent scene objects hidden every frame unless their scene shows them
+// ---------------------------------------------------------------- per-chapter light moods (blended across chapter boundaries)
+const MOOD0 = { kc: 0xfff0da, ki: 2.9, kp: [22, 52, 44], rc: 0xd9e2ff, ri: .55, hc: 0xfff1de, hi: .55, bg: 0x0f0e0c, ex: .94, bl: .55, wm: .06, tw: 0 };
+const MOODS = {
+  prologue: MOOD0, end: MOOD0, check: Object.assign({}, MOOD0, { kc: 0xfff3e2 }),
+  rank: { kc: 0xf1f3ff, ki: 2.8, kp: [-16, 48, -54], rc: 0xffd2a0, ri: .9, hc: 0xe9eeff, hi: .5, bg: 0x0c0d0f, ex: .94, bl: .62, wm: .02, tw: 0 },
+  kyle: { kc: 0xfff5e8, ki: 3.0, kp: [22, 52, 44], rc: 0xd9e2ff, ri: .5, hc: 0xfff1de, hi: .6, bg: 0x100f0c, ex: .95, bl: .5, wm: .05, tw: 0 },
+  jaume: { kc: 0xffeedd, ki: 2.7, kp: [30, 38, 40], rc: 0xff8a5c, ri: .75, hc: 0xfff0e6, hi: .42, bg: 0x130c0a, ex: .93, bl: .64, wm: .06, tw: 0 },
+  prime: { kc: 0xffe1bd, ki: 3.0, kp: [42, 24, 30], rc: 0xb4c6ff, ri: .65, hc: 0xfff0dc, hi: .5, bg: 0x130f0a, ex: .95, bl: .6, wm: .08, tw: 0 },
+  enh1: { kc: 0xeef3ff, ki: 2.8, kp: [10, 54, 40], rc: 0xc8f03c, ri: .6, hc: 0xeef3ff, hi: .55, bg: 0x0d0f0e, ex: .94, bl: .6, wm: -.02, tw: 0 },
+  enh2: { kc: 0xe4edff, ki: 2.5, kp: [0, 58, 20], rc: 0x7f9cff, ri: .75, hc: 0xd8e2ff, hi: .36, bg: 0x080a0d, ex: .92, bl: .78, wm: -.05, tw: 1 },
+  code: { kc: 0xffe8c4, ki: 3.1, kp: [0, 60, 5], rc: 0xd9e2ff, ri: .3, hc: 0xfff1de, hi: .45, bg: 0x0e0d0b, ex: .94, bl: .5, wm: .08, tw: 0 },
+  menu: { kc: 0xffe0bc, ki: 2.9, kp: [-38, 30, 40], rc: 0xa8c0ff, ri: .7, hc: 0xffeedc, hi: .52, bg: 0x110e0b, ex: .95, bl: .58, wm: .07, tw: 0 },
+  coach: { kc: 0xffeedd, ki: 2.9, kp: [22, 46, 46], rc: 0xffb38a, ri: .6, hc: 0xfff1de, hi: .55, bg: 0x100e0c, ex: .94, bl: .55, wm: .07, tw: 0 },
+};
+const _c1 = new THREE.Color(), _c2 = new THREE.Color();
+function moodAt(t) {
+  let a = MOODS[sceneAt(t).id] || MOOD0, b = a, k = 0;
+  for (let i = 1; i < SC.length; i++) { const bd = SC[i].t0; if (Math.abs(t - bd) < 1.6) { a = MOODS[SC[i - 1].id] || MOOD0; b = MOODS[SC[i].id] || MOOD0; k = sm((t - bd + 1.6) / 3.2); break; } }
+  const C2 = (x, y) => _c1.set(x).lerp(_c2.set(y), k).getHex(), N = q => lerp(a[q], b[q], k);
+  return { kc: C2(a.kc, b.kc), ki: N('ki'), kp: a.kp.map((v, i) => lerp(v, b.kp[i], k)), rc: C2(a.rc, b.rc), ri: N('ri'), hc: C2(a.hc, b.hc), hi: N('hi'), bg: C2(a.bg, b.bg), ex: N('ex'), bl: N('bl'), wm: N('wm'), tw: N('tw') };
+}
+// night-stadium floodlight towers for the tactics chapter
+const towers = (() => {
+  const g = new THREE.Group(), poleM = std(0x1c1b19, { roughness: .6, metalness: .4 }), lampM = basic(glowC(0xeef4ff, 3.2), { opacity: 1, fog: false }), beams = [];
+  for (const [x, z] of [[-19, -31], [19, -31], [-19, 31], [19, 31]]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.2, .32, 30, 10), poleM); pole.position.set(x, 15, z); g.add(pole);
+    const head = new THREE.Group(); head.position.set(x, 30.5, z); head.lookAt(0, 0, 0); g.add(head);
+    const frameB = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.2, .5), poleM); head.add(frameB);
+    for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.CircleGeometry(.42, 18), lampM); l.position.set(-1.4 + (i % 3) * 1.4, i < 3 ? .5 : -.5, .27); head.add(l); }
+    const bg = new THREE.ConeGeometry(9, 34, 28, 1, true); bg.translate(0, -17, 0);
+    const beam = new THREE.Mesh(bg, basic(glowC(0xdfe8ff, 1), { opacity: .05, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+    beam.position.set(x, 30.5, z); beam.quaternion.setFromUnitVectors(UP, V3(x, 30.5, z).negate().normalize().negate()); g.add(beam); beams.push(beam);
+  }
+  g.visible = false; scene.add(g);
+  return { g, set(op) { g.visible = op > .01; lampM.opacity = op; beams.forEach(b => b.material.opacity = .045 * op); } };
+})();
+// impact flash + shockwave sprites
+const ringTex = canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 7; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 10, 0, TAU); g.stroke(); });
+ringTex.colorSpace = THREE.NoColorSpace;
+const flashS = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex, color: glowC(0xf4ffd0, 1.35), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+const shockS = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: glowC(COL.lime, 2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+scene.add(flashS, shockS);
+const ZAX = V3(0, 0, 1);
+function fxImpact() {
+  const I = IMPACT; flashS.visible = shockS.visible = false;
+  if (!I) return;
+  const a = I.age, d = camera.position.distanceTo(I.p), ds = Math.max(1, d / 10);
+  if (a < .22) { flashS.visible = true; flashS.position.copy(I.p); flashS.scale.setScalar((.35 + a * 4) * ds * .5); flashS.material.opacity = .8 * Math.pow(1 - a / .22, 2); }
+  if (a < .5) { shockS.visible = true; shockS.position.copy(I.p); shockS.scale.setScalar((.25 + eo(a / .5) * 3.4) * ds * .55); shockS.material.opacity = .85 * (1 - a / .5); }
+  if (!M.ghost && M.mats.paddle) M.mats.paddle.emissiveIntensity = Math.max(M.mats.paddle.emissiveIntensity, .7 * Math.exp(-a * 14));
+  bloom.strength += .28 * Math.exp(-a * 12);
+  gradePass.uniforms.uFade.value *= 1 + .14 * Math.exp(-a * 16);
+  if (B.g.visible && a < .4) { const sq = -.42 * Math.exp(-a * 18) * Math.cos(a * 42); B.g.quaternion.setFromUnitVectors(ZAX, I.dir); B.g.scale.set(1 - sq * .5, 1 - sq * .5, 1 + sq); }
+}
 function resetFrame() {
+  IMPACT = null; B.g.scale.set(1, 1, 1); B.g.quaternion.identity();
   for (const o of OWN) o.visible = false;
   for (const k in pool) pool[k].visible = false;
   for (const k in trails) trails[k].m.visible = false;
@@ -1089,17 +1209,26 @@ function resetFrame() {
   for (const k in balls) balls[k].hide();
   M.vis(true); M.glowAll(0); M.showPaddle = true; B.hide();
   setLines(9); net.scale.y = 1; net.visible = true; court.visible = true;
-  key.intensity = 2.9; pin.intensity = 0; hemi.intensity = .55; rim.intensity = .55;
-  gradePass.uniforms.uFade.value = 1; bloom.strength = .55;
+  const md = moodAt(T_RENDER);
+  key.color.setHex(md.kc); key.intensity = md.ki; key.position.set(md.kp[0], md.kp[1], md.kp[2]);
+  rim.color.setHex(md.rc); rim.intensity = md.ri; hemi.color.setHex(md.hc); hemi.intensity = md.hi;
+  scene.background.setHex(md.bg); scene.fog.color.setHex(md.bg); renderer.toneMappingExposure = md.ex; gradePass.uniforms.uWarm.value = md.wm;
+  towers.set(md.tw);
+  pin.intensity = 0;
+  gradePass.uniforms.uFade.value = 1; bloom.strength = md.bl;
   for (const k in HUDS) setOp(HUDS[k], 0);
   for (const k in ANCH) delete ANCH[k];
   kitMat.opacity = 1;
 }
-let T = 0, playing = false, RATE = 1, started = false; const POSTER_T = 290.2;
+let T = 0, playing = false, RATE = 1, started = false, POSTER_T = 290.2, START_T = 0, T_RENDER = 0;
 function renderAt(t, wall) {
+  T_RENDER = t; FT = t;
   resetFrame();
   const s = sceneAt(t);
   s.update && s.update(t - s.t0, s, t);
+  // heads follow the ball
+  if (B.g.visible) { const bp = B.g.position; if (M.g.visible && M.P && M.P.autoLook) M.aimHead(bp); for (const k in ghosts) { const g = ghosts[k]; if (g.g.visible && g.P && g.P.autoLook) g.aimHead(bp); } }
+  fxImpact();
   // chapter flash + letterbox
   const lt = t - s.t0; let fl = 1; if (s.chap && lt < 1.2) fl += .32 * Math.sin(Math.PI * clamp(lt / 1.2)) * (1 - lt / 1.2);
   gradePass.uniforms.uFade.value *= fl;
@@ -1137,13 +1266,33 @@ function buildUI() {
   for (const s of SC) if (s.chap) { const b = el('button', '', `<b>${s.chap.no}</b>${bi(s.chap.name)}`); b.onclick = () => { start(); seek(s.t0 + .01); }; chips.appendChild(b); }
 }
 function setPlayIcon() { $('#pi').innerHTML = playing ? '<path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/>' : '<path d="M7 4.5v15l12.5-7.5z"/>'; }
-function play() { if (T >= TOTAL - .05) T = 0; playing = true; setPlayIcon(); audioInit(); AU.last = T; }
+function play() { if (T >= TOTAL - .05) T = 0; playing = true; ORB.on = false; setPlayIcon(); audioInit(); AU.last = T; }
 function pause() { playing = false; setPlayIcon(); audioStop(); }
 function seek(t) { T = clamp(t, 0, TOTAL); audioStop(); AU.last = T; }
-function start() { if (started) return; started = true; document.body.classList.add('started'); $('#poster').classList.add('off'); audioInit(); play(); }
+function start() { if (started) return; started = true; T = START_T; document.body.classList.add('started'); $('#poster').classList.add('off'); audioInit(); play(); }
+// ---------------------------------------------------------------- chapter links (#kyle, #tactics, ...)
+const HASH = { prologue: 'cover', rank: 'ranking', kyle: 'kyle', jaume: 'jaume', prime: 'primetime', enh1: 'technique', enh2: 'tactics', code: 'shared-code', check: 'checklist', menu: 'menu', coach: 'coach', end: 'end' };
+const SHARE = 'https://ninjapb-serve-bible.vercel.app/film';
+const sceneByHash = h => SC.find(s => HASH[s.id] === String(h || '').replace(/^#/, ''));
+const shareUrl = s => SHARE + (LANG === 'en' ? '?lang=en' : '') + '#' + HASH[s.id];
+addEventListener('hashchange', () => { const s = sceneByHash(location.hash); if (!s || sceneAt(T) === s) return; if (started) seek(s.t0 + .01); else { START_T = s.t0 + .01; T = START_T; } });
+// ---------------------------------------------------------------- free orbit while paused
+const ptrs = new Map(); let orbMoved = false, pinch0 = 0, zoom0 = 1, noClick = false;
+canvas.style.touchAction = 'none';
+canvas.addEventListener('pointerdown', e => { if (!started) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch (er) { } if (ptrs.size === 1) orbMoved = false; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = ORB.zoom; orbMoved = true; if (playing) pause(); ORB.on = true; } });
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (!orbMoved && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 7) { orbMoved = true; if (playing) pause(); ORB.on = true; }
+  if (!orbMoved) return;
+  if (ptrs.size >= 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0 > 0 && d > 0) ORB.zoom = clamp(zoom0 * pinch0 / d, .3, 2.6); }
+  else { ORB.yaw -= dx * .0065; ORB.pitch += dy * .005; }
+});
+const ptrUp = e => { ptrs.delete(e.pointerId); if (orbMoved) { noClick = true; setTimeout(() => noClick = false, 80); } if (ptrs.size < 2) pinch0 = 0; };
+canvas.addEventListener('pointerup', ptrUp); canvas.addEventListener('pointercancel', ptrUp);
+$('#orbback').onclick = () => { ORB.on = false; };
 $('#go').onclick = () => { start(); };
 $('#play').onclick = () => { if (!started) return start(); playing ? pause() : play(); };
-$('#app').addEventListener('click', e => { if (e.target === canvas || e.target.id === 'scrim') { if (!started) start(); else playing ? pause() : play(); } });
+$('#app').addEventListener('click', e => { if (noClick) return; if (e.target === canvas || e.target.id === 'scrim') { if (!started) start(); else playing ? pause() : play(); } });
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,textarea')) return;
   const cur = sceneAt(T);
@@ -1152,10 +1301,11 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') { const i = SC.indexOf(cur); seek(T - cur.t0 > 2.5 ? cur.t0 + .01 : (SC[i - 1] ? SC[i - 1].t0 + .01 : 0)); }
   else if (e.key === 'm' || e.key === 'M') toggleSound();
   else if (e.key === 'f' || e.key === 'F') toggleFS();
-  else if (e.key === 'Escape') closeSheet();
+  else if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) closeSheet(); else ORB.on = false; }
+  else if (e.key === 'r' || e.key === 'R') ORB.on = false;
 });
 let wheelAcc = 0;
-addEventListener('wheel', e => { if (e.target.closest && e.target.closest('#sheet')) return; e.preventDefault(); if (!started) return; seek(T + (e.deltaY + e.deltaX) * .012); }, { passive: false });
+addEventListener('wheel', e => { if (e.target.closest && e.target.closest('#sheet')) return; e.preventDefault(); if (!started) return; if (e.ctrlKey) { if (playing) pause(); ORB.on = true; ORB.zoom = clamp(ORB.zoom * Math.exp(e.deltaY * .01), .3, 2.6); return; } seek(T + (e.deltaY + e.deltaX) * .012); }, { passive: false });
 // timeline scrub
 const tl = $('#tl');
 const tAtX = x => { const r = tl.getBoundingClientRect(), u = clamp((x - r.left) / r.width); return u * TOTAL; };
@@ -1173,6 +1323,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-copy]'); if (c) { e.preventDefault(); const v = c.dataset.copy; (navigator.clipboard?.writeText(v) || Promise.reject()).then(() => toast(LANG === 'en' ? `Copied “${v}”` : `已複製「${v}」`)).catch(() => toast(LANG === 'en' ? `Code: ${v}` : `代碼：${v}`)); }
   const o = e.target.closest('[data-sheet]'); if (o) { e.preventDefault(); openSheet(o.dataset.sheet); }
+  const lk = e.target.closest('[data-link]'); if (lk) { e.preventDefault(); const s = SC.find(x => x.id === lk.dataset.link), u = shareUrl(s); (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => toast(LANG === 'en' ? 'Chapter link copied' : '已複製本章連結')).catch(() => toast(u)); }
   const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); closeSheet(); start(); seek(+g.dataset.go); }
 });
 
@@ -1187,7 +1338,7 @@ $('#close').onclick = closeSheet;
 $('#menu').onclick = () => openSheet('contents');
 function contentsHTML() {
   let h = `<h3>${bi({ zh: '章節與連結', en: 'Chapters and links' })}</h3><ul>`;
-  for (const s of SC) if (s.chap) h += `<li><button data-go="${s.t0 + .01}"><b>${s.chap.no}</b><span>${bi(s.chap.name)}<small>${fmt(s.t0)}</small></span></button></li>`;
+  for (const s of SC) if (s.chap) h += `<li class="cr"><button data-go="${s.t0 + .01}"><b>${s.chap.no}</b><span>${bi(s.chap.name)}<small>${fmt(s.t0)}</small></span></button><button class="cp" data-link="${s.id}" aria-label="Copy link">${bi({ zh: '複製連結', en: 'Copy link' })}</button></li>`;
   h += '</ul>';
   for (const s of SC) if (s.links) { h += `<h4>${s.chap.no} · ${bi(s.chap.name)}</h4><ul>` + s.links.map(l => `<li><a href="${l[0]}" target="_blank" rel="noopener"><b>${l[2] || '↗'}</b><span>${bi(l[1])}</span></a></li>`).join('') + '</ul>'; }
   h += `<h4>${bi({ zh: '工具', en: 'Tools' })}</h4><ul><li><button data-sheet="check"><b>✓</b><span>${bi({ zh: '發球現場檢查清單（可勾選）', en: 'Serve checklist (tick it off)' })}</span></button></li><li><a href="https://ninjapb-serve-bible.vercel.app/" target="_blank" rel="noopener"><b>↗</b><span>${bi({ zh: '雜誌版：匹克球發球完全聖經', en: 'Magazine edition: The Complete Pickleball Serve Bible' })}</span></a></li></ul>`;
@@ -1213,13 +1364,15 @@ let lastNow = performance.now(), slow = 0, fpsAcc = 0, fpsN = 0;
 function tick(now) {
   const dt = Math.min(.1, (now - lastNow) / 1000); lastNow = now;
   if (playing && !drag) { T += dt * RATE; if (T >= TOTAL) { T = TOTAL; pause(); } }
+  { const tgt = (!playing && ORB.on) ? 1 : 0; ORB.k += (tgt - ORB.k) * Math.min(1, dt * (tgt ? 7 : 2.2)); if (!tgt && ORB.k < .004) { ORB.k = 0; ORB.yaw = ORB.pitch = 0; ORB.zoom = 1; } }
+  { const o = $('#orb'), st = !started || playing ? 0 : ORB.on ? 2 : 1; if (o._st !== st) { o._st = st; o.className = st ? 'on s' + st : ''; } }
   if (playing) audioSchedule(T, RATE);
   renderAt(started ? T : POSTER_T, now / 1000);
   // progress UI
   const s = sceneAt(T);
   for (const x of SC) { const k = clamp((T - x.t0) / x.dur); x.segEl.firstChild.style.width = (k * 100) + '%'; x.segEl.classList.toggle('cur', x === s); }
   const tt = fmt(T); if (tick.tt !== tt) { tick.tt = tt; $('#time').innerHTML = `${tt} <span>/ ${fmt(TOTAL)}</span>`; }
-  if (tick.cs !== s) { tick.cs = s; $('#chapname').innerHTML = s.chap ? `<b>${s.chap.no}</b>${bi(s.chap.name)}` : bi(s.name || { zh: '', en: '' }); }
+  if (tick.cs !== s) { tick.cs = s; $('#chapname').innerHTML = s.chap ? `<b>${s.chap.no}</b>${bi(s.chap.name)}` : bi(s.name || { zh: '', en: '' }); if (started && HASH[s.id] && location.hash.slice(1) !== HASH[s.id]) { try { history.replaceState(null, '', '#' + HASH[s.id]); } catch (er) { } } }
   // adaptive resolution
   if (playing) { fpsAcc += dt; fpsN++; if (fpsN >= 90) { const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; if (fps < 38 && DPRK > .6) { DPRK = Math.max(.6, DPRK - .15); layout(); } else if (fps > 57 && DPRK < 1) { DPRK = Math.min(1, DPRK + .1); layout(); } } }
   requestAnimationFrame(tick);
@@ -1228,6 +1381,8 @@ function boot() {
   finalize(); buildUI(); layout();
   window.__film = { seek: t => { T = t; renderAt(T, 10); }, total: () => TOTAL, scenes: SC.map(s => [s.id, s.t0, s.dur]), ready: true, start: () => { started = true; $('#poster').classList.add('off'); } };
   const st = qs.get('t'); if (st != null) { T = +st; }
+  const hs = sceneByHash(location.hash);
+  if (hs && hs.id !== 'prologue') { START_T = hs.t0 + .01; T = START_T; POSTER_T = hs.t0 + (hs.posterAt ?? Math.min(14, hs.dur * .3)); $('#gofrom').innerHTML = `<span data-l="zh">從 ${hs.chap ? hs.chap.no + ' ' : ''}${hs.chap ? hs.chap.name.zh : hs.name.zh} 開始播放</span><span data-l="en">Starts at ${hs.chap ? hs.chap.no + ' ' : ''}${hs.chap ? hs.chap.name.en : hs.name.en}</span> · <button class="lnk" id="fromstart"><span data-l="zh">從頭看</span><span data-l="en">From the start</span></button>`; $('#fromstart').onclick = () => { START_T = 0; T = 0; start(); }; }
   if (qs.get('shot')) { document.body.classList.add('shot', 'started'); if (qs.get('og')) document.body.classList.add('og'); started = true; $('#poster').classList.add('off'); renderAt(T, 10); return; }
   $('#load').textContent = '';
   requestAnimationFrame(tick);
@@ -1236,9 +1391,17 @@ function boot() {
 // ================================================================ scene helpers
 const tw = (t, a, b, f = eio) => f(inv(a, b, t)); // tween 0..1 in [a,b]
 function doServe(lt, cfg, ramp, flight, o = {}) {
-  const tau = pl(lt, ramp), st = serveState(cfg, tau, flight, o);
+  const ltC = pl(.95, ramp.map(([a, b]) => [b, a]));
+  let l2 = lt; // hit-stop: hold the contact frame, then catch up so later timing is unchanged
+  if (!o.noHS && lt > ltC) { const HS = o.hs ?? .13, CU = .32; if (lt < ltC + HS) l2 = ltC; else if (lt < ltC + HS + CU) l2 = ltC + (lt - ltC - HS) * (HS + CU) / CU; }
+  const tau = pl(l2, ramp), st = serveState(cfg, tau, flight, o);
+  if (st.phase === 'hold') { if (st.s > .16) st.P.look = st.ball.clone(); }
+  else if (st.phase === 'flight') st.P.look = st.ft < .3 ? st.ball.clone() : flight.s[0].b.clone().setY(1);
+  else if (st.phase !== 'gone') st.P.look = st.ball.clone();
   (o.who || M).apply(st.P);
   if (!o.noBall) (o.ball || B).set(st.ball, st.spin, o.ballOp ?? 1);
+  const age = lt - ltC;
+  if (!o.who && !o.noFX && flight && age >= 0 && age < .9) { const c = contactPoint(cfg).c; IMPACT = { age, p: c.clone(), dir: flight.s[0].b.clone().sub(c).normalize() }; }
   return st;
 }
 function flightTrail(id, color, fl, ft, o = {}) {
@@ -1262,6 +1425,7 @@ function dribble(lt, cfg, n = 2, Tb = .64) {
   const tgt = W0(P, [.38, 1.12, 3.05]).addScaledVector(UP, -dip);
   reachL(P, tgt);
   const ball = h0.clone(); ball.y = (lt >= 0 && k < n) ? y : ballInHand(P).y; if (k >= n || lt < 0) ball.copy(ballInHand(P));
+  P.look = ball.clone();
   return { P, ball, held: lt < 0 || k >= n };
 }
 const W0 = (P, a) => V3().copy(P.root).addScaledVector(P.F, a[0]).addScaledVector(P.R, a[1]).addScaledVector(UP, a[2]);
@@ -1293,18 +1457,18 @@ const LANDS = {};
     caps: [
       [.6, 3.1, { zh: 'NinjaPB 發球特刊 · 2026 年 12 月號', en: 'NinjaPB Serve Special · December 2026' }, 'sm'],
       [3.4, 7.4, { zh: '拍兩下球，深呼吸。', en: 'Two bounces. One deep breath.' }],
-      [24.6, 30.6, { zh: '發球是匹克球裡<em>唯一完全由自己掌控</em>的一拍。', en: 'The serve is the <em>one shot</em> in pickleball you control completely.' }],
-      [30.8, 36.2, { zh: '沒有來球速度可借，力量、深度和旋轉都得自己製造；雙彈跳規則又讓發球方一開局就處於劣勢。', en: 'There is no incoming pace to borrow, so you make the power, depth and spin yourself, and the two-bounce rule puts the serving team behind from the first ball.' }],
-      [36.4, 42, { zh: '我們看完五支 YouTube 高觀看發球長片的逐字稿，對照 2026 年版 USA Pickleball 規則，找出五位教練不約而同強調的事。', en: 'We read the transcripts of the five most-watched serve tutorials on YouTube, checked them against the 2026 USA Pickleball rulebook, and found what all five coaches keep coming back to.' }],
+      [24.6, 30.4, { zh: '發球是匹克球裡<em>唯一完全由自己掌控</em>的一拍。', en: 'The serve is the <em>one shot</em> in pickleball you fully control.' }],
+      [30.6, 36.2, { zh: '沒有來球速度可借，力量、深度、旋轉都得自己製造；雙彈跳規則還讓發球方先吃虧。', en: 'No incoming pace to borrow: you make the power, depth and spin, and the two-bounce rule puts you behind from ball one.' }],
+      [36.4, 42, { zh: '五支高觀看發球長片，逐字稿全部看完、對照 2026 年版規則：這是五位教練的共同重點。', en: 'Five top serve tutorials, every transcript read and checked against the 2026 rulebook: here is what all five agree on.' }],
     ],
     big: [[13.4, 23.8, { k: { zh: 'NinjaPB Performance Academy · 發球特刊', en: 'NinjaPB Performance Academy · Serve Special' }, h1: { zh: '匹克球發球完全聖經', en: 'The Complete Pickleball Serve Bible' }, p: { zh: 'YouTube 百萬流量教練的共同密碼', en: 'The shared code of YouTube’s million-view coaches' } }]],
     sfx: [[1.5, 'click', .7], ...dribbleSfx(2.0), [3.6, 'breath', .9], [8.8, 'whoosh', .45, .6], [9.2, 'pock', 1.1], [9.4, 'whoosh', .5, 1.6], [tLand, 'bounce', .8], [tB2, 'bounce', .5], [13.2, 'boom', .8], [11.6, 'riser', .5, 1.6]],
     update(lt) {
       // light: dark -> pin spot -> breath -> full
       const on = tw(lt, 1.45, 1.6, eo);
-      pin.intensity = on * (6.5 - 6.5 * tw(lt, 7.2, 9.8)); pin.angle = .1 + .05 * tw(lt, 3.6, 5.2) - .02 * tw(lt, 5.2, 6.4);
+      pin.intensity = on * (6.5 - 6.5 * tw(lt, 7.2, 9.8)); pin.angle = .1 + .05 * tw(lt, 3.6, 5.2) - .02 * tw(lt, 5.2, 6.4); const kM = key.intensity, hM = hemi.intensity, rM = rim.intensity;
       const breath = sm(inv(3.6, 5.2, lt)) * .45 - sm(inv(5.2, 6.4, lt)) * .2 + sm(inv(6.6, 9.4, lt)) * .75;
-      key.intensity = 2.9 * clamp(breath, 0, 1); hemi.intensity = .55 * clamp(breath + on * .15, 0, 1); rim.intensity = .55 * clamp(breath, 0, 1);
+      key.intensity = kM * clamp(breath, 0, 1); hemi.intensity = hM * clamp(breath + on * .15, 0, 1); rim.intensity = rM * clamp(breath, 0, 1);
       // court draws itself as the ball flies
       setLines((lt - 9.35) * 1.05);
       kitMat.opacity = tw(lt, 10.2, 12.4);
@@ -1350,10 +1514,10 @@ const VIDS = [
       [33.2, [2, 11, -30], [2, 3, 4], 44],
     ],
     caps: [
-      [4.6, 10.4, { zh: '以發球為主題、排除 Shorts 的長片教學中，觀看數最高的五支。<em>一顆球約等於 1 萬次觀看。</em>', en: 'The five most-watched long-form serve tutorials, Shorts excluded. <em>Each ball is about 10,000 views.</em>' }],
-      [10.6, 16.2, { zh: '合計 408.3 萬次觀看、總片長 55:58，平均每支 81.7 萬。', en: '4.08 million views in all, 55:58 of runtime, 817K views per video on average.' }],
-      [16.4, 23, { zh: '最早上架的是 2020 年 PrimeTime 的五個技巧，將近七年後仍有 81.5 萬次觀看。', en: 'The oldest is PrimeTime’s five tips from 2020, still at 815K views almost seven years later.' }],
-      [23.2, 29.6, { zh: 'Enhance Pickleball 是唯一有兩支入榜的頻道：一支教動作，一支教戰術。', en: 'Enhance Pickleball is the only channel with two videos on the list: one on technique, one on tactics.' }],
+      [4.6, 10.4, { zh: '觀看數最高的五支發球長片（不含 Shorts）。<em>一顆球約 1 萬次觀看。</em>', en: 'The five most-watched long-form serve tutorials, Shorts excluded. <em>Each ball is about 10,000 views.</em>' }],
+      [10.6, 16.2, { zh: '合計 408.3 萬次觀看、總片長 55:58，平均每支 81.7 萬。', en: '4.08M views in all, 55:58 of runtime, 817K per video.' }],
+      [16.4, 23, { zh: '最早的一支是 2020 年的 PrimeTime，將近七年後仍有 81.5 萬次觀看。', en: 'The oldest, PrimeTime’s from 2020, still has 815K views almost seven years on.' }],
+      [23.2, 29.6, { zh: 'Enhance Pickleball 兩支入榜：一支教動作，一支教戰術。', en: 'Enhance Pickleball makes the list twice: one on technique, one on tactics.' }],
       [29.8, 35.6, { zh: '資料來源：各影片 YouTube 頁面的公開觀看數與片長，擷取於 2026 年 12 月 8 日（台北時間）；排行為本刊整理。', en: 'Source: public view counts and lengths on each YouTube page, captured December 8, 2026 (Taipei time). Ranking compiled by NinjaPB.' }, 'sm'],
     ],
     labels: [
@@ -1362,7 +1526,7 @@ const VIDS = [
       [17, 23, [TX[2], top(2) * .42, TZ - 2.1], { zh: '<span class="pill">2020 年 2 月上架</span>', en: '<span class="pill">Posted Feb 2020</span>' }, 'ok'],
       [23.8, 29.6, [(TX[3] + TX[4]) / 2, top(4) * .42, TZ - 2.1], { zh: '<span class="pill">同一個頻道 · 兩支入榜</span>', en: '<span class="pill">One channel · two videos</span>' }, 'ok'],
     ],
-    huds: { cnt: { cls: 'counter lft', html: { zh: '<b class="v">0</b><span>總觀看次數 · 5 支長片</span>', en: '<b class="v">0</b><span>total views · 5 long-form videos</span>' } } },
+    huds: { cnt: { cls: 'counter rt', html: { zh: '<b class="v">0</b><span>總觀看次數 · 5 支長片</span>', en: '<b class="v">0</b><span>total views · 5 long-form videos</span>' } } },
     sfx: [[.2, 'whoosh', .4, 1.2], ...Array.from({ length: 46 }, (_, i) => [2.95 + i * .145, 'bounce', .18 + hash(i) * .12, 1.2 + hash(i * 3) * .5]), [9.4, 'chime', .4], [17, 'tick', .5], [23.8, 'tick', .5], [33.0, 'whoosh', .5, 1.2]],
     init() {
       IM = new THREE.InstancedMesh(SPH, ballMat, N); IM.castShadow = true; IM.frustumCulled = false; scene.add(IM); IM.visible = false; OWN.push(IM);
@@ -1458,18 +1622,18 @@ const VIDS = [
       [75.8, [10.2, 3.6, 30.8], [4.8, 2.2, 23.3], 33, { sh: .5 }],
     ],
     caps: [
-      [1.2, 7.4, { zh: '曾在職業層級打過一年半的 Kyle Koszuta，先把規則講清楚，再把發球拆成腳、手、揮拍三點檢查。這是五支片裡最適合新手的一支。', en: 'Kyle Koszuta, who spent a year and a half playing at the pro level, starts with the rules and then breaks the serve into a three-point check: feet, hands, swing. Of the five videos, this is the friendliest for beginners.' }],
+      [1.2, 7.4, { zh: '打過一年半職業層級的 Kyle Koszuta：先講規則，再拆成腳、手、揮拍三點。最適合新手。', en: 'Kyle Koszuta, a year and a half at the pro level: rules first, then a three-point check of feet, hands and swing. The best start for beginners.' }],
       [7.6, 14, { zh: '球要<em>斜對角</em>過網，落進對角的發球區。', en: 'The ball goes <em>diagonally</em> into the opposite service box.' }],
-      [14.2, 20.8, { zh: '落在<strong>廚房線</strong>上算失誤；落在其他線上，包括邊線、底線和中線，都算好球。', en: 'Landing on the <strong>kitchen line</strong> is a fault; landing on any other line, sideline, baseline or centerline, is in.' }],
-      [21.1, 28.2, { zh: '擊球瞬間至少要有<em>一腳踩在底線後方的地面</em>，不能騰空發球。', en: 'At contact, at least <em>one foot is on the ground behind the baseline</em>. No jumping.' }],
-      [28.6, 36.6, { zh: '凌空發球要同時符合三點：<span class="n">①</span>揮拍呈明顯的向上弧線 <span class="n">②</span>拍頭最高點不高於手腕 <span class="n">③</span>擊球點不高於腰部。', en: 'A volley serve must meet all three: <span class="n">①</span>a clear upward arc <span class="n">②</span>paddle head no higher than the wrist <span class="n">③</span>contact no higher than the waist.' }],
-      [36.8, 44, { zh: '改用落地發球就不受這些揮拍限制，但只能讓球從自然高度落下，不能往下砸；任何發球都不能在擊球前替球加旋轉。<span class="src">規則查核：2026 年版 USA Pickleball 規則。影片中的「拍面低於手腕和腰部」是簡化說法。</span>', en: 'A drop serve frees you from those swing limits, but the ball must be released from a natural height, never thrown down, and no serve may have spin added before contact.<span class="src">Rules check: 2026 USA Pickleball rulebook. The video’s “below the wrist and waist” is a shorthand.</span>' }],
-      [44.6, 52, { zh: '四大優先順序：① 穩定進球 → ② 深度 → ③ 落點與 ④ 力量。Kyle 說<em>後兩項的順序可以互換</em>。', en: 'Four priorities: ① consistency → ② depth → ③ placement and ④ power. Kyle says <em>the last two can swap places</em>.' }],
-      [52.4, 57.3, { zh: '<span class="n">腳</span>右手持拍者左腳約 45 度、右腳平行底線，留出轉髖空間。', en: '<span class="n">Feet</span>For a right-hander, the left foot sits at about 45 degrees and the right foot parallels the baseline, leaving room to turn the hips.' }],
-      [57.5, 61.8, { zh: '<span class="n">手</span>建議用大陸式握拍，像握手。落地發球時手臂伸直放球，讓每次的放球位置一樣。', en: '<span class="n">Hands</span>A continental grip, held like a handshake. On a drop serve, extend the arm so the ball drops from the same spot every time.' }],
-      [62, 66.2, { zh: '<span class="n">揮拍</span>放球後微蹲、轉體、由下往上擊球，<em>拍頭最後指向目標</em>。', en: '<span class="n">Swing</span>Squat slightly, turn and swing up, <em>finishing with the paddle tip toward the target</em>.' }],
-      [66.4, 71.6, { zh: '力量來自重心從後腳移到前腳，再加上核心旋轉；只靠手臂發不出足夠的力量。', en: 'Power comes from shifting your weight from the back foot to the front and turning the core; the arm alone won’t get there.' }],
-      [71.8, 76, { zh: '影片最後的「秘密」：發球前的例行動作。他當場設計了<em>「拍兩下球、深呼吸」</em>，避免因分心或貪求大力而失誤。', en: 'The closing “secret” is a pre-serve routine. He makes one up on the spot, <em>two bounces and a deep breath</em>, to stop losing serves to distraction or to going too big.' }],
+      [14.2, 20.8, { zh: '落在<strong>廚房線</strong>上算失誤；其他線，邊線、底線、中線，都算好球。', en: 'On the <strong>kitchen line</strong> is a fault; any other line, side, base or center, is in.' }],
+      [21.1, 28.2, { zh: '擊球瞬間至少<em>一腳踩在底線後方的地面</em>，不能騰空。', en: 'At contact, <em>one foot is on the ground behind the baseline</em>. No jumping.' }],
+      [28.6, 36.6, { zh: '凌空發球三條件，缺一不可：<span class="n">①</span>向上弧線 <span class="n">②</span>拍頭不高於手腕 <span class="n">③</span>擊球點不高於腰部。', en: 'A volley serve needs all three: <span class="n">①</span>an upward arc <span class="n">②</span>paddle head no higher than the wrist <span class="n">③</span>contact no higher than the waist.' }],
+      [36.8, 44, { zh: '落地發球不受這些限制，但只能讓球自然落下、不能往下砸，也不能先替球加旋轉。<span class="src">依 2026 年版 USA Pickleball 規則；影片中「拍面低於手腕和腰部」是簡化說法。</span>', en: 'A drop serve skips those limits, but the ball must simply fall: never thrown down, never spun first.<span class="src">Per the 2026 USA Pickleball rulebook; the video’s “below the wrist and waist” is a shorthand.</span>' }],
+      [44.6, 52, { zh: '四大優先順序：穩定 → 深度 → 落點、力量。<em>後兩項可以互換。</em>', en: 'Four priorities: consistency → depth → placement, power. <em>The last two can swap.</em>' }],
+      [52.4, 57.3, { zh: '<span class="n">腳</span>左腳約 45 度、右腳平行底線，留出轉髖空間（右手持拍）。', en: '<span class="n">Feet</span>Left foot about 45°, right foot along the baseline, room to turn the hips (right-hander).' }],
+      [57.5, 61.8, { zh: '<span class="n">手</span>大陸式握拍，像握手；手臂伸直放球，每次位置一樣。', en: '<span class="n">Hands</span>Continental grip, like a handshake; straight arm on the drop, same spot every time.' }],
+      [62, 66.2, { zh: '<span class="n">揮拍</span>微蹲、轉體、由下往上，<em>拍頭最後指向目標</em>。', en: '<span class="n">Swing</span>Squat, turn, swing up, <em>paddle tip to the target</em>.' }],
+      [66.4, 71.6, { zh: '力量來自重心從後腳移到前腳，加上核心旋轉；只靠手臂不夠。', en: 'Power is weight moving from back foot to front plus a core turn; the arm alone won’t do it.' }],
+      [71.8, 76, { zh: '最後的秘密是例行動作：<em>拍兩下球、深呼吸</em>，避免分心或貪求大力。', en: 'The closing secret is a routine: <em>two bounces, a deep breath</em>, so you don’t lose serves to distraction or going too big.' }],
     ],
     labels: [
       [landT(8.0, FA), 21, FA.s[0].b, { zh: '<span class="pill">✓ 好球</span>', en: '<span class="pill">✓ In</span>' }, 'ok r', { dx: -16 }],
@@ -1592,14 +1756,14 @@ const VIDS = [
         ripple('kg1', d.ball.clone().setY(0), lt, 72.27); ripple('kg2', d.ball.clone().setY(0), lt, 72.91);
         const br = win(lt, 73.4, 76, .9, .8); ring('kbr', COL.ivory, d.ball.clone().setY(0), 1.6 + Math.sin(inv(73.4, 76, lt) * Math.PI) * 1.4, br * .45);
         ANCH.routine = d.P.anL.clone().lerp(d.P.anR, .5).setY(0);
-        pin.intensity = 2.2 * win(lt, 71.6, 76, 1, .2); pin.angle = .12; key.intensity = 2.9 * (1 - .55 * win(lt, 71.6, 76, 1, .2));
+        pin.intensity = 2.2 * win(lt, 71.6, 76, 1, .2); pin.angle = .12; key.intensity *= (1 - .55 * win(lt, 71.6, 76, 1, .2));
       }
     },
   });
 }
 
 // pose blending (joint positions)
-function lerpPose(A, B, k) { const o = {}; for (const key in A) { const a = A[key], b = B[key]; o[key] = (a && a.isVector3) ? a.clone().lerp(b, k) : (typeof a === 'number' ? lerp(a, b, k) : (k < .5 ? a : b)); } if (o.tip) o.tip.normalize(); return o; }
+function lerpPose(A, B, k) { const o = {}; for (const key in A) { const a = A[key], b = B[key]; o[key] = (a && a.isVector3 && b && b.isVector3) ? a.clone().lerp(b, k) : (typeof a === 'number' && typeof b === 'number' ? lerp(a, b, k) : (k < .5 ? a : b)); } if (o.tip) o.tip.normalize(); return o; }
 const shiftCfg = (o, df) => sCfg(Object.assign({}, o, { root: SERVER.root.clone().addScaledVector(SERVER.F, df) }));
 const sideCam = (t, z = 0) => [t, [15.9, 3.3, 20.8 + z], [4.7, 2.5, 23.2 + z], 38];
 
@@ -1636,17 +1800,18 @@ const sideCam = (t, z = 0) => [t, [15.9, 3.3, 20.8 + z], [4.7, 2.5, 23.2 + z], 3
       [60.6, [8.6, 4.8, 27.8], [4.8, 4.3, 23.4], 33], [63.8, [8.9, 4.9, 28.3], [4.8, 4.3, 23.4], 33],
     ],
     caps: [
-      [1.2, 7.2, { zh: 'Ed Ju 請職業選手 Jaume Vich 拆解他的重砲發球。答案不是手臂更用力：身體動作固定不變，只用收拍的位置控制深淺。', en: 'Ed Ju asks pro Jaume Vich to break down his heavy serve. The answer isn’t a harder arm: keep the body motion the same and control depth with where you finish.' }],
-      [7.4, 14.6, { zh: '轉體動作保持一樣，<em>只改變收拍</em>。', en: 'Keep the rotation the same and <em>change only the finish</em>.' }],
-      [14.8, 25.8, { zh: '收得低、靠近身體，打出<strong>短斜角</strong>；把手收高，球就會<em>變深</em>；對兩種都沒把握的日子，收在中間，打一顆稍快的中路球。', en: 'Finish low and close to the body for a <strong>short angle</strong>; finish higher for a <em>deep serve</em>; on days you trust neither, finish in the middle and hit a slightly faster ball down the middle.' }],
-      [26.2, 31, { zh: '重心從中間、略往前的位置出發，不往後仰。持拍手非常放鬆、拍頭朝下，微幅轉髖之後讓手臂向上加速。', en: 'He starts balanced and slightly forward, never leaning back. The paddle hand is very loose with the head pointing down; a small hip turn, then the arm accelerates upward.' }],
-      [31.2, 36.2, { zh: '想直接搶分時，他會先下蹲，再往前「跳進球裡」。本刊提醒：重心往前送可以，<em>擊球瞬間仍要有一腳接觸底線後方的地面</em>。', en: 'To win the point outright he drops low and “jumps into the ball.” Editor’s note: send your weight forward, but <em>keep a foot on the ground behind the baseline at contact</em>.' }],
-      [36.4, 41.2, { zh: '<span class="n">看對手</span>正反拍都不錯的對手，就一直發中路，讓他自己選。', en: '<span class="n">Read the returner</span>Solid on both sides? Keep serving the middle and let them choose.' }],
-      [41.4, 45.8, { zh: '<span class="n">看對手</span>反拍弱的對手，收高發深球，讓他沒時間繞到正手。', en: '<span class="n">Read the returner</span>Weak backhand? Finish high and serve deep so they have no time to run around it.' }],
-      [46, 50.2, { zh: '<span class="n">看對手</span>習慣繞過來打正手的對手，改發短斜角：他還是得追過去，卻會讓出整片場地。', en: '<span class="n">Read the returner</span>Always running around the backhand? Serve the short angle: they still have to chase it, and they leave the whole court open.' }],
-      [50.4, 55.2, { zh: 'Ed 擊球後身體往後閃，等於先給了球力量又收回來。Jaume 要他往前送：<em>收拍時擊球側的肩膀要到另一側肩膀前方</em>。', en: 'Ed pulled his body back at contact, giving the ball power and then taking it away. Jaume has him go forward, <em>finishing with the hitting shoulder ahead of the other one</em>.' }],
-      [55.4, 60.2, { zh: '想全力發球又怕出界，就往底線後退一步：空間變多，球有足夠距離往下掉。他最不想看到掛網，所以會讓球高過網一些。', en: 'To hit hard without missing long, start a step behind the baseline: the extra space gives the ball room to come down. He hates netting a serve, so he aims a little higher over the net.' }],
-      [60.4, 64, { zh: '裝備小註：影片說明欄列出 Jaume 使用的球拍是 Six Zero Black Diamond Power。<span class="btns"><span class="code">NINJA<button class="btn" data-copy="NINJA">複製折扣碼</button></span><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">Six Zero 官網 ↗</a></span><span class="src">揭露：Coach Ninja 為 Six Zero 官方品牌大使。</span>', en: 'Gear note: the video description lists Jaume’s paddle as the Six Zero Black Diamond Power.<span class="btns"><span class="code">NINJA<button class="btn" data-copy="NINJA">Copy code</button></span><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">Six Zero store ↗</a></span><span class="src">Disclosure: Coach Ninja is an official Six Zero brand ambassador.</span>' }],
+      [1.2, 7.2, { zh: 'Ed Ju 請職業選手 Jaume Vich 拆解重砲發球。答案不是手臂更用力。', en: 'Ed Ju asks pro Jaume Vich to break down his heavy serve. The answer isn’t a harder arm.' }],
+      [7.4, 11, { zh: '轉體動作保持一樣，<em>只改變收拍</em>。', en: 'Same rotation every time; <em>change only the finish</em>.' }],
+      [11.2, 19.2, { zh: '收低、靠近身體 → <strong>短斜角</strong>；收中間 → 稍快的<span style="color:#F3C86B">中路球</span>；收高 → <em>深球</em>。', en: 'Low and close → <strong>short angle</strong>; middle → a slightly faster <span style="color:#F3C86B">ball down the middle</span>; high → <em>deep</em>.' }],
+      [19.4, 25.8, { zh: '同一個轉體，三種收拍，三個落點。沒把握的日子就收在中間。', en: 'One rotation, three finishes, three landings. On an off day, finish in the middle.' }],
+      [26.2, 31, { zh: '重心略往前、不往後仰；手非常放鬆、拍頭朝下，微幅轉髖後手臂向上加速。', en: 'Slightly forward, never leaning back; a very loose hand, head down, a small hip turn, then the arm accelerates up.' }],
+      [31.2, 36.2, { zh: '搶分時他會下蹲、往前「跳進球裡」。但<em>擊球瞬間仍要有一腳著地</em>。', en: 'Going for a winner he drops low and “jumps into the ball.” But <em>keep a foot down at contact</em>.' }],
+      [36.4, 41.2, { zh: '正反拍都不錯的對手：一直發中路，讓他自己選。', en: 'Solid on both sides? Serve the middle and let them choose.' }],
+      [41.4, 45.8, { zh: '反拍弱的對手：收高發深，讓他來不及繞到正手。', en: 'Weak backhand? Finish high and serve deep: no time to run around it.' }],
+      [46, 50.2, { zh: '愛繞正手的對手：發短斜角。他追過去，就讓出整片場地。', en: 'Always running around the backhand? Short angle: they chase it and leave the court open.' }],
+      [50.4, 55.2, { zh: '擊球後往後閃，等於把力量收回來。<em>收拍時，擊球側肩膀要送到前面。</em>', en: 'Pulling back at contact takes the power away. <em>Finish with the hitting shoulder in front.</em>' }],
+      [55.4, 60.2, { zh: '想全力發又怕出界：往後退一步再發。最怕掛網：讓球高過網一些。', en: 'Swinging hard but worried about going long? Step back. Hate netting it? Clear the net by a bit more.' }],
+      [60.4, 64, { zh: '裝備小註：影片說明欄列出 Jaume 的球拍是 Six Zero Black Diamond Power。<span class="btns"><span class="code">NINJA<button class="btn" data-copy="NINJA">複製折扣碼</button></span><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">Six Zero 官網 ↗</a></span><span class="src">揭露：Coach Ninja 為 Six Zero 官方品牌大使。</span>', en: 'Gear note: the video description lists Jaume’s paddle as the Six Zero Black Diamond Power.<span class="btns"><span class="code">NINJA<button class="btn" data-copy="NINJA">Copy code</button></span><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">Six Zero store ↗</a></span><span class="src">Disclosure: Coach Ninja is an official Six Zero brand ambassador.</span>' }],
     ],
     labels: [
       [landT(7.2, FL), 18.8, FL.s[0].b, { zh: '<span class="pill">短斜角</span>', en: '<span class="pill">Short angle</span>' }, 'no b', { dy: -14 }],
@@ -1707,8 +1872,8 @@ const sideCam = (t, z = 0) => [t, [15.9, 3.3, 20.8 + z], [4.7, 2.5, 23.2 + z], 3
         const st = doServe(lt, c, rampN(t0), f); if (st.phase === 'flight') flightTrail('jC' + t0, col, f, st.ft, { comet: .5 });
         if (lt > t0 + 1.9) disc('jCt', col, f.s[0].b, .5, .9);
         const g = ghost('jopp', COL.ivory, .4);
-        const walk = inv(47.2, 49.6, lt), pos = opp0.clone().lerp(V3(-8.3, 0, -12.6), eio(walk));
-        g.apply(readyPose({ root: pos, F: oppF }, walk * 3.4, walk > 0 && walk < 1 ? 1 : 0)); g.opacity(.5 * win(lt, 36.8, 50, .6, .4));
+        const walk = eio(inv(47, 49.7, lt));
+        g.apply(readyPose(walkCfg(opp0, V3(-8.3, 0, -12.6), oppF, walk, 3))); g.opacity(.5 * win(lt, 36.8, 50, .6, .4));
         zone('jopen', COL.lime, -2, -21.8, 10, -7.3, .16 * win(lt, 48.4, 50.2, .5, .3));
       }
       // D — pull-back fix and stepping back
@@ -1718,7 +1883,8 @@ const sideCam = (t, z = 0) => [t, [15.9, 3.3, 20.8 + z], [4.7, 2.5, 23.2 + z], 3
           const g = ghost('jgP', COL.redl, .55); g.apply(servePose(cP, phaseAt(pl(lt, RP)))); g.opacity(.4 * win(lt, 50.6, 55, .4, .3));
           ANCH.gchest = g.P.chest; ANCH.shR = M.P.shR;
         } else {
-          const k = eio(inv(55.4, 56.8, lt)), cfg = sCfg({ root: SERVER.root.clone().addScaledVector(SERVER.F, -2.2 * k) });
+          const k = eio(inv(55.4, 56.8, lt)), P0 = servePose(sCfg(), 0), P1 = servePose(back, 0);
+          const cfg = sCfg({ root: SERVER.root.clone().addScaledVector(SERVER.F, -2.2 * k), feet: stepFeet(P0.anL.clone().setY(0), P1.anL.clone().setY(0), P0.anR.clone().setY(0), P1.anR.clone().setY(0), k, 2, true) });
           if (lt < 56.8) { M.apply(servePose(cfg, 0)); B.set(ballInHand(M.P)); }
           else { const st = doServe(lt, back, [[56.8, 0], [58.25, 1.45], [60.4, 3.6]], FS); if (st.phase === 'flight') flightTrail('jS', COL.lime, FS, st.ft, { comet: .5 }); }
           const op = win(lt, 57.6, 60.2, .4, .3);
@@ -1755,12 +1921,12 @@ const sideCam = (t, z = 0) => [t, [15.9, 3.3, 20.8 + z], [4.7, 2.5, 23.2 + z], 3
       [47.2, [11.4, 3.6, 29.2], [4.8, 2.8, 23.2], 35], [55.8, [11, 3.5, 28.8], [4.8, 2.7, 23.2], 35],
     ],
     caps: [
-      [1.2, 7.2, { zh: 'Jordan Briones 用五個小修正，處理初中階最常見的毛病：只用手腕、站姿太開、握太緊、後擺太大、拋球太高。', en: 'Jordan Briones fixes the most common beginner and intermediate faults with five small changes: all wrist, an open stance, a tight grip, a big backswing and a high toss.' }],
-      [7.4, 16.4, { zh: '<span class="n">①</span>啟動全身動力鏈：別只用手臂或手腕。由腿到核心、再轉到手臂，所有肌肉一起出力，才能發出穩定又有力的球，之後學上旋發球也用得到。', en: '<span class="n">①</span>Use the whole kinetic chain. Legs to core to arm, every muscle working together, gives you a serve that is both consistent and powerful, and sets you up for a topspin serve later.' }],
-      [16.6, 26.4, { zh: '<span class="n">②</span>閉鎖或半閉鎖式站姿：胸口正對球網的開放式站姿很難轉體。讓非持拍側的肩膀朝向球網，揮拍時身體才能順暢旋轉。', en: '<span class="n">②</span>A closed or semi-closed stance. Facing the net square makes it hard to rotate. Turn the non-paddle shoulder toward the net so your body can turn through the ball.' }],
-      [26.6, 37.4, { zh: '<span class="n">③</span>由低到高、流暢揮拍：握拍放鬆，避免急促頓挫。想像<em>一次擊穿排成一列的三顆球</em>，從低處起拍，最後收到對側肩膀上方。', en: '<span class="n">③</span>A smooth swing, low to high. Loosen your grip and avoid a jerky swing. Imagine <em>hitting through three balls lined up in a row</em>, starting low and finishing over the opposite shoulder.' }],
-      [37.6, 46.4, { zh: '<span class="n">④</span>精簡後擺：不需要把拍子大幅拉到身後。站好位置，把拍子放在擊球側的髖部旁，由低到高揮出就有足夠力量。', en: '<span class="n">④</span>A short backswing. You don’t need to take the paddle far behind you. Set it beside your hitting-side hip and swing low to high; that is enough power.' }],
-      [46.6, 56, { zh: '<span class="n">⑤</span>放球，不要拋球：直接從手中擊球很彆扭，往上拋又難抓時機。把球拿在身體前方、約腰部高度，<em>開始向前揮拍時同時放開</em>。', en: '<span class="n">⑤</span>Drop it, don’t toss it. Hitting straight out of your hand is awkward and a high toss is hard to time. Hold the ball in front at about waist height and <em>let go as you start the forward swing</em>.' }],
+      [1.2, 7.2, { zh: 'Jordan Briones 的五個小修正，對付初中階最常見的毛病。', en: 'Jordan Briones’ five small fixes for the most common beginner and intermediate faults.' }],
+      [7.4, 16.4, { zh: '<span class="n">①</span>全身動力鏈：腿 → 核心 → 手臂一起出力，才穩又有力。', en: '<span class="n">①</span>The whole kinetic chain: legs → core → arm together, for a serve that is steady and strong.' }],
+      [16.6, 26.4, { zh: '<span class="n">②</span>閉鎖或半閉鎖站姿：胸口正對球網很難轉體，讓非持拍側肩膀朝向球網。', en: '<span class="n">②</span>A closed or semi-closed stance: square to the net you can’t turn; point the non-paddle shoulder at the net.' }],
+      [26.6, 37.4, { zh: '<span class="n">③</span>由低到高、握拍放鬆：想像<em>一次擊穿排成一列的三顆球</em>，收到對側肩膀上方。', en: '<span class="n">③</span>Low to high with a loose grip: <em>hit through three balls in a row</em> and finish over the opposite shoulder.' }],
+      [37.6, 46.4, { zh: '<span class="n">④</span>精簡後擺：拍子放在擊球側的髖部旁，由低到高揮出就夠力。', en: '<span class="n">④</span>A short backswing: paddle beside the hitting-side hip; low to high is enough power.' }],
+      [46.6, 56, { zh: '<span class="n">⑤</span>放球，不要拋球：球拿在身前、腰部高度，<em>開始向前揮拍時放開</em>。', en: '<span class="n">⑤</span>Drop it, don’t toss it: ball in front at waist height, <em>let go as the forward swing starts</em>.' }],
     ],
     labels: [
       [9.4, 15.8, 'knee', { zh: '<span class="pill">腿</span>', en: '<span class="pill">Legs</span>' }, 'ok r', { dx: -18 }],
@@ -1844,17 +2010,17 @@ const rampN = (t0, end = 3.6) => [[t0, 0], [t0 + 1.45, 1.45], [t0 + end, end]];
       [47, [-5, 27.5, -2.5], [-5, 0, -15.2], 40, { sh: .3 }], [61.6, [-5, 26, -3.5], [-5, 0, -15.4], 40, { sh: .3 }],
     ],
     caps: [
-      [1.2, 7.2, { zh: '這支片先替發球品質排出先後：深度、力量，最後才是弧度與旋轉。再用一條鞭子解釋力量從哪裡來，最後給出可以一個人練的靶區。', en: 'This video ranks what makes a good serve: depth, then power, then height and spin. It explains power with a whip, then gives you a target you can practice alone.' }],
-      [7.4, 13.4, { zh: '深度是力量加上過網高度的結果。寧可<em>慢一點、高一點把球送深</em>，也不要打<strong>又快又短</strong>的球。', en: 'Depth comes from power plus height over the net. Better to go <em>a little slower and higher and land it deep</em> than to hit <strong>fast and short</strong>.' }],
-      [13.6, 19.2, { zh: '主講者觀察到，多數職業選手把<em>強力上旋發球</em>（Hard Topspin Serve）當作預設發球。', en: 'The host notes that most pros use a <em>hard topspin serve</em> as their default.' }],
-      [19.6, 26.2, { zh: '鞭甩式動力鏈：側身站，<em>腿是鞭柄、球拍是鞭梢</em>。重心由後腳移到前腳，同時讓髖和肩從面向側邊轉到面向球網。', en: 'The whip: stand sideways; <em>your legs are the handle and the paddle is the tip</em>. Shift from the back foot to the front while the hips and shoulders turn from the side fence to the net.' }],
-      [26.4, 31, { zh: '手臂的力量主要來自<em>肩膀往前送</em>，不靠手肘。手與手腕的張力約 3/10。', en: 'Arm power comes mainly from <em>driving the shoulder forward</em>, not the elbow. Hold at about 3 out of 10 pressure.' }],
-      [31.2, 35.2, { zh: '揮拍時手腕自然落後，用「手電筒」意象：<em>握把底端像手電筒一樣指向前方</em>。', en: 'Let the wrist lag and think of a flashlight: <em>point the butt of the handle forward</em>.' }],
-      [35.6, 41.2, { zh: '在身體前方、側邊擊球。凌空發球時掌心朝下，等球拍快到了才放球：<em>球在空中的時間越短，越不容易出錯</em>。', en: 'Make contact out in front and to the side. On a volley serve, palm down, let go only as the paddle arrives: <em>the less time the ball spends in the air, the less can go wrong</em>.' }],
-      [41.4, 46.4, { zh: '發球常打到拍框、狀態低潮時，先做一次慢動作空揮，讓拍面中心碰到手上的球，再發一顆完整的球。', en: 'If you keep framing it or have the yips, make one slow practice swing that touches the paddle center to the ball in your hand, then serve for real.' }],
-      [46.8, 52.6, { zh: '先發 5～10 顆慢速球，找到放鬆的感覺。在發球區<em>後 1/3 的起點</em>放一個深度標記，也就是離底線 5 呎。', en: 'Start with 5 to 10 slow serves to find the loose feel. Put a depth marker at <em>the start of the back third</em> of the box, 5 ft from the baseline.' }],
-      [52.8, 56.8, { zh: '再分出 A、B 兩區，分別練發向對手的正手與反手。', en: 'Split it into zones A and B to practice serving to the opponent’s forehand and backhand.' }],
-      [57, 62, { zh: '常見的標準是 <em>10 球進 9 球</em>；還做不到，就先練穩定，不要急著加力。<span class="src">示意圖不依比例；A、B 以右手持拍的接發者為例。15 呎發球區、7 呎廚房依 USA Pickleball 球場尺寸。</span>', en: 'The common standard is <em>9 out of 10</em>; until you get there, build consistency before adding power.<span class="src">Schematic, not to scale; A and B assume a right-handed returner. 15 ft service box and 7 ft kitchen per USA Pickleball court dimensions.</span>' }],
+      [1.2, 7.2, { zh: '先排順序：深度 > 力量 > 弧度與旋轉。再用鞭子講力量，最後給一個人也能練的靶區。', en: 'First the order: depth > power > height and spin. Then a whip for power, then a target you can practice alone.' }],
+      [7.4, 13.4, { zh: '深度＝力量＋過網高度。寧可<em>慢一點、高一點送深</em>，也不要<strong>又快又短</strong>。', en: 'Depth = power + net clearance. Better <em>a little slower and higher, landing deep</em>, than <strong>fast and short</strong>.' }],
+      [13.6, 19.2, { zh: '主講者觀察：多數職業選手的預設發球是<em>強力上旋</em>。', en: 'The host notes most pros default to a <em>hard topspin serve</em>.' }],
+      [19.6, 26.2, { zh: '鞭甩動力鏈：<em>腿是鞭柄、球拍是鞭梢</em>。重心後腳到前腳，髖肩從側面轉向球網。', en: 'The whip: <em>legs are the handle, the paddle is the tip</em>. Back foot to front, hips and shoulders turn from the side to the net.' }],
+      [26.4, 31, { zh: '手臂力量來自<em>肩膀往前送</em>，不靠手肘。握力約 3/10。', en: 'Arm power comes from <em>driving the shoulder</em>, not the elbow. Grip at about 3/10.' }],
+      [31.2, 35.2, { zh: '手腕自然落後：<em>握把底端像手電筒，指向前方</em>。', en: 'Let the wrist lag: <em>point the butt of the handle forward like a flashlight</em>.' }],
+      [35.6, 41.2, { zh: '在身前側邊擊球。掌心朝下，拍子快到才放球：<em>球在空中越短越不容易出錯</em>。', en: 'Contact out front and to the side. Palm down, release late: <em>the less air time, the less goes wrong</em>.' }],
+      [41.4, 46.4, { zh: '常打到拍框？先慢動作空揮，讓拍面中心碰到手上的球。', en: 'Framing it? Make one slow swing that touches the paddle center to the ball in your hand.' }],
+      [46.8, 52.6, { zh: '先發 5～10 顆慢球找放鬆。深度標記放在<em>後 1/3 起點</em>，離底線 5 呎。', en: 'Start with 5 to 10 slow serves. Put a depth marker at <em>the start of the back third</em>, 5 ft from the baseline.' }],
+      [52.8, 56.8, { zh: '分出 A、B 兩區，分別練發對手的正手與反手。', en: 'Zones A and B: practice the opponent’s forehand and backhand.' }],
+      [57, 62, { zh: '常見標準：<em>10 球進 9 球</em>。做不到就先練穩定，別急著加力。<span class="src">示意不依比例；A、B 以右手持拍的接發者為例。</span>', en: 'The common bar: <em>9 out of 10</em>. Not there yet? Build consistency before power.<span class="src">Schematic, not to scale; A and B assume a right-handed returner.</span>' }],
     ],
     labels: [
       [7.6 + .95 + FF.land(0), 13.2, FF.s[0].b, { zh: '<span class="pill">又快又短</span>', en: '<span class="pill">Fast and short</span>' }, 'no b', { dy: -16 }],
@@ -1942,7 +2108,7 @@ const rampN = (t0, end = 3.6) => [[t0, 0], [t0 + 1.45, 1.45], [t0 + end, end]];
   const s3 = V3(4.4, 1.6, 22.4);
   const DROP = new Flight([{ a: s3, b: V3(.6, BALL_R, -4.2), h: 7.6, T: 1.5 }]), DRIVE = new Flight([{ a: s3, b: V3(-.3, 2.3, -14), h: .6, T: .7 }]);
   const LIGHT = [[62.2, COL.redl, 23.7, new Flight([{ a: s3, b: V3(-1, BALL_R, -12), h: 11, T: 1.6 }]), 'no'], [65.6, COL.amber, 14.6, new Flight([{ a: s3, b: V3(-2, BALL_R, -5.2), h: 6, T: 1.2 }]), 'y'], [69, COL.grn, 8.8, new Flight([{ a: s3, b: V3(2.4, BALL_R, -7.6), h: 4.6, T: 1.1 }]), 'g']];
-  const stand = (g, pos, F, op = .45) => { g.apply(readyPose({ root: pos, F })); g.opacity(op); };
+  const stand = (g, pos, F, op = .45, seed = 0) => { g.apply(readyPose({ root: pos, F, seed: seed || pos.x * 1.7 + pos.z })); g.opacity(op); };
   defScene({
     id: 'enh2', chap: { no: 'VI', name: { zh: '發球是第三拍的開頭', en: 'The serve starts the third shot' } }, dur: 72, mus: 2,
     links: [['https://www.youtube.com/watch?v=7J3kepkyQrM', { zh: '觀看原片：How to Score More Points in Pickleball (WHILE SERVING)', en: 'Watch: How to Score More Points in Pickleball (WHILE SERVING)' }], ['https://www.youtube.com/watch?v=7J3kepkyQrM&t=27s', { zh: '發球策略', en: 'Serve strategy' }, '0:27'], ['https://www.youtube.com/watch?v=7J3kepkyQrM&t=332s', { zh: '發球前後站位', en: 'Positioning' }, '5:32'], ['https://www.youtube.com/watch?v=7J3kepkyQrM&t=511s', { zh: '第三拍策略', en: 'Third-shot strategy' }, '8:31'], ['https://www.youtube.com/watch?v=7J3kepkyQrM&t=874s', { zh: '第三拍之後', en: 'After the third shot' }, '14:34'], ['https://ninjapb.vercel.app/', { zh: '發完球不知道該站哪？雙北小班課，從新手到 DUPR 進階都能排', en: 'Not sure where to stand after you serve? Small-group lessons from beginner to DUPR level' }, '→']],
@@ -1955,16 +2121,19 @@ const rampN = (t0, end = 3.6) => [[t0, 0], [t0 + 1.45, 1.45], [t0 + end, end]];
       [56.8, [24.5, 24, 33], [0, 0, 8.5], 40], [71.8, [23, 23, 31], [0, 0, 8.5], 40],
     ],
     caps: [
-      [1.2, 7.2, { zh: '雙彈跳規則讓發球方一開局就吃虧。這支片的答案：發球的任務是讓對手回一顆難受的球，好讓你的第三拍站得住，再一步步上到廚房線。', en: 'The two-bounce rule puts the serving team behind from the start. This video’s answer: the serve’s job is to force a weak return, so your third shot holds up and you can work your way to the kitchen line.' }],
-      [7.4, 13.2, { zh: '發球和回球都必須<em>先落地彈跳</em>，所以發球方每一分都得從後場開始。', en: 'The serve and the return both have to <em>bounce</em>, so the serving team starts every point at the back.' }],
-      [13.4, 19.2, { zh: '接發方回完球就能往廚房線推進，發球方只能先留在後面。', en: 'The returning side can move up to the kitchen after the return; the serving side has to stay back.' }],
-      [19.6, 29.2, { zh: '發深球有兩個好處：對手要<em>多跑好幾步</em>才能上到廚房線；球彈起後他看球的時間更短，更容易打偏拍心、回出品質差的球。', en: 'A deep serve helps twice: the returner needs <em>more steps</em> to reach the kitchen, and has less time to read the ball after the bounce, so mishits and weak returns go up.' }],
-      [29.6, 34.2, { zh: '<span class="n">發球三大武器 ①</span>深度：瞄準發球區後 1/3。', en: '<span class="n">Three weapons ①</span>Depth: aim for the back third of the box.' }],
-      [34.4, 41.2, { zh: '<span class="n">②</span>旋轉：以深上旋為主力，大約每三、四球穿插一顆側旋的<em>螺旋球</em>（Screwball）當變速。主講者要求自己 10 球全進，而不是常聽到的 9 成。', en: '<span class="n">②</span>Spin: deep topspin by default, with a sidespin <em>screwball</em> about one serve in three or four as a change-up. The host aims for 10 out of 10, not the usual 9.' }],
-      [41.4, 47, { zh: '<span class="n">③</span>變化：偶爾把球發高幾呎打亂對手節奏；看到對手站太外側或太靠中線，就往空檔發。', en: '<span class="n">③</span>Variety: now and then serve a few feet higher to throw off the returner’s timing, and serve into the gap when they stand too wide or too close to the middle.' }],
-      [47.4, 56, { zh: '發完<em>留在底線後方</em>，看清回球再動。往前接短球很容易，被深球逼著後退卻很難；目標是每一顆第三拍都能往前移動著打。', en: 'After serving, <em>wait behind the baseline</em> and read the return. Moving in for a short ball is easy; backing up for a deep one is hard. The goal is to move forward through every third shot.' }],
-      [56.4, 62, { zh: '回球一離開對手球拍，就決定打放小球（Drop）或抽球（Drive）。<em>抽中路</em>能讓對方兩人搶球混亂，也不會打出邊線。', en: 'Decide drop or drive the moment the return leaves the opponent’s paddle. A <em>drive down the middle</em> can confuse both opponents and can’t miss wide.' }],
-      [62.2, 72, { zh: '擊出第三拍後依球質移動：<strong>紅燈</strong>（給了高球）留在後場；<span style="color:#F3C86B">黃燈</span>（中等球）推進到過渡區；<em>綠燈</em>（壓在對手腳邊，或低平的強抽）直接上到廚房線。<span class="src">示意圖不依比例；燈號對應影片中依第三拍球質決定前進距離的說法。</span>', en: 'After the third shot, move by its quality: <strong>red</strong> (you gave them a high ball) stay back; <span style="color:#F3C86B">yellow</span> (a medium ball) creep into the transition zone; <em>green</em> (at their feet, or a hard low drive) go straight to the kitchen line.<span class="src">Schematic, not to scale.</span>' }],
+      [1.2, 7.2, { zh: '雙彈跳規則讓發球方先吃虧。發球的任務：逼出難打的回球，讓第三拍站得住。', en: 'The two-bounce rule puts the server behind. The serve’s job: force a weak return so the third shot holds up.' }],
+      [7.4, 13.2, { zh: '發球和回球都必須<em>先落地彈跳</em>，發球方每一分都從後場開始。', en: 'Serve and return must both <em>bounce</em>, so the serving team starts every point at the back.' }],
+      [13.4, 19.2, { zh: '接發方回完球就上網，發球方只能先留在後面。', en: 'The returner moves up after the return; the serving side has to wait back.' }],
+      [19.6, 24.2, { zh: '發深球的好處一：對手要<em>多跑好幾步</em>才上得了廚房線。', en: 'A deep serve helps twice. One: the returner needs <em>more steps</em> to reach the kitchen.' }],
+      [24.4, 29.2, { zh: '好處二：球彈起後他看球的時間更短，更容易回出品質差的球。', en: 'Two: less time to read the bounce, so more mishits and weak returns.' }],
+      [29.6, 34.2, { zh: '<span class="n">武器 ①</span>深度：瞄準發球區後 1/3。', en: '<span class="n">Weapon ①</span>Depth: aim for the back third of the box.' }],
+      [34.4, 41.2, { zh: '<span class="n">②</span>旋轉：深上旋為主，每三、四球穿插一顆<em>側旋螺旋球</em>。主講者要求自己 10 球全進。', en: '<span class="n">②</span>Spin: deep topspin by default, a sidespin <em>screwball</em> every three or four. The host aims for 10 out of 10.' }],
+      [41.4, 47, { zh: '<span class="n">③</span>變化：偶爾發高幾呎打亂節奏；對手站太外或太靠中線，就發空檔。', en: '<span class="n">③</span>Variety: now and then a few feet higher; if they stand too wide or too central, serve the gap.' }],
+      [47.4, 56, { zh: '發完<em>留在底線後</em>，看清回球再動。往前容易、後退難：每一顆第三拍都要往前移動著打。', en: 'After serving, <em>stay behind the baseline</em> and read the return. Moving in is easy, backing up is hard: move forward through every third shot.' }],
+      [56.4, 62, { zh: '回球一離拍就決定：放小球或抽球。<em>抽中路</em>讓對方兩人搶球，也不會出邊線。', en: 'Decide drop or drive as the return leaves the paddle. A <em>drive down the middle</em> splits the pair and can’t miss wide.' }],
+      [62.2, 65.6, { zh: '<strong>紅燈</strong>：給了高球，留在後場。', en: '<strong>Red</strong>: you gave them a high ball. Stay back.' }],
+      [65.8, 69, { zh: '<span style="color:#F3C86B">黃燈</span>：中等球，推進到過渡區。', en: '<span style="color:#F3C86B">Yellow</span>: a medium ball. Creep into the transition zone.' }],
+      [69.2, 72, { zh: '<em>綠燈</em>：壓在腳邊或低平強抽，直接上廚房線。', en: '<em>Green</em>: at their feet or a hard low drive. Straight to the kitchen line.' }],
     ],
     labels: [
       [tL, 13.2, FA.s[0].b, { zh: '<span class="pill">① 發球彈跳</span>', en: '<span class="pill">① Serve bounces</span>' }, 'ok b', { dy: -14 }],
@@ -1996,7 +2165,7 @@ const rampN = (t0, end = 3.6) => [[t0, 0], [t0 + 1.45, 1.45], [t0 + end, end]];
         if (lt > tL) disc('tb1', COL.lime, FA.s[0].b, .45, win(lt, tL, 18.8, .1, .4));
         if (lt > tR + RET.land(0)) disc('tb2', COL.lime, RET.s[0].b, .45, win(lt, tR + RET.land(0), 18.8, .1, .4));
         if (lt > 12.2) { const k = eio(inv(12.2, 14.2, lt)); M.apply(lerpPose(servePose(cfg, 1), readyPose({ root: SERVER.root, F: FW }), k)); }
-        const w = inv(13.6, 17.2, lt); g1.apply(readyPose({ root: r1Deep.clone().lerp(kit1, eio(w)), F: FE }, w * 7, w > 0 && w < 1 ? 1 : 0)); g1.opacity(.5);
+        const w = eio(inv(13.4, 17.6, lt)); g1.apply(readyPose(walkCfg(r1Deep, kit1, FE, w, 5))); g1.opacity(.5);
         ANCH.r1 = g1.P.head; ANCH.srv = M.P.head;
         zone('tkit', COL.lime, -10, -7, 10, 0, .14 * win(lt, 14, 19, .5, .4));
       } else if (lt < 29.4) {
@@ -2039,8 +2208,8 @@ const rampN = (t0, end = 3.6) => [[t0, 0], [t0 + 1.45, 1.45], [t0 + end, end]];
           const zs = [[15.5, 22.6], [9.5, 15.5], [7, 9.5]];
           zs.forEach(([z0, z1], i) => zone('tl' + i, LIGHT[i][1], -10, z0, 10, z1, (i === k ? .3 : .07) * win(lt, 62.2, 72, .4, .3)));
           const ft = lt - t0; flightTrail('tL' + k, col, f, ft, { comet: ft < f.T ? .6 : 1 }); if (ft < f.T) B.set(f.at(ft), ft * 20);
-          const zFrom = k === 0 ? 23.7 : LIGHT[k - 1][2], z = lerp(zFrom, zTo, eio(inv(t0 + .9, t0 + 2.6, lt))), w = inv(t0 + .9, t0 + 2.6, lt);
-          M.apply(readyPose({ root: V3(SERVER.root.x, 0, z), F: FW }, w * 5, w > 0 && w < 1 ? 1 : 0));
+          const zFrom = k === 0 ? 23.7 : LIGHT[k - 1][2], w = eio(inv(t0 + .9, t0 + 2.8, lt));
+          M.apply(readyPose(walkCfg(V3(SERVER.root.x, 0, zFrom), V3(SERVER.root.x, 0, zTo), FW, w, 1)));
         }
       }
     },
@@ -2065,36 +2234,44 @@ const VOTE_COLS = [{ zh: 'Kyle', en: 'Kyle' }, { zh: 'Jaume', en: 'Jaume' }, { z
   const NB = cells.filter(c => c.on).length;
   let VB; const eul = new THREE.Euler(), tv = V3(), tcol = new THREE.Color(), white = C(0xffffff), dim = C(0x403b33);
   const stepX = [-5, 0, 5], stepH = [1.1, 2.2, 3.3];
+  // the three splits: two servers facing each other across the net
+  const nR = V3(-2.4, 0, 9.6), fR = V3(2.4, 0, -9.6), nT = V3(2.6, 0, -15.5), fT = V3(-2.6, 0, 15.5);
+  const cN = { root: nR, F: dirTo(nR, nT), v: '' }, cF = { root: fR, F: dirTo(fR, fT), v: '' };
+  const cNJ = { root: nR, F: dirTo(nR, nT), v: 'jump' }, cFX = { root: fR, F: dirTo(fR, fT), v: 'explode' };
+  const flN = serveFlight(contactPoint(cN).c, nT, { apex: 6.2, T: 1.0 }), flF = serveFlight(contactPoint(cF).c, fT, { apex: 6.2, T: 1.0 });
+  const flNJ = serveFlight(contactPoint(cNJ).c, nT, { apex: 6.2, T: 1.0 }), flFX = serveFlight(contactPoint(cFX).c, fT, { apex: 6.2, T: 1.0 });
+  const loop = (lt, t0, P) => { const c0 = t0 + P * Math.floor(Math.max(0, lt - t0) / P); return [[c0, 0], [c0 + P, P]]; };
+  const RAIN = [...Array.from({ length: 10 }, (_, i) => ({ side: 'n', i, t: 28.9 + i * .44, p: i === 6 ? V3(4.6, 0, 12.4) : V3(1.2 + (i % 4) * 2.3 + hash(i) * .6, 0, 17.6 + (i % 3) * 1.6), ok: i !== 6 })), ...Array.from({ length: 10 }, (_, i) => ({ side: 'f', i, t: 29.1 + i * .44, p: V3(-1.2 - (i % 4) * 2.3 - hash(i + 9) * .6, 0, -17.6 - (i % 3) * 1.6), ok: true }))];
   const hop = lt => { const k = [44, 46, 48]; let p = V3(-9, BALL_R, 10); for (let i = 0; i < 3; i++) { const u = inv(k[i], k[i] + .8, lt); const a = i ? V3(stepX[i - 1], stepH[i - 1] + BALL_R, 10) : V3(-9, BALL_R, 10), b = V3(stepX[i], stepH[i] + BALL_R, 10); if (u > 0) p = arcAt(a, b, 2.2, u); } return p; };
   defScene({
     id: 'code', chap: { no: 'VII', name: { zh: '五位教練的共同密碼', en: 'The shared code of five coaches' } }, dur: 52, mus: 1.5,
     card: { no: 'VII', title: { zh: '共同密碼：五位教練都說，先把球發進', en: 'The shared code: all five say get the serve in' }, t0: .3, t1: 5 },
     cams: [
       [3, [0, 62, 5.5], [0, 0, .6], 36, { ox: 1.5, sh: .3 }], [21, [0, 60, 5], [0, 0, .6], 36, { ox: 1.5, sh: .3 }],
-      [22.8, [19.5, 6.2, 0], [0, 2.3, 0], 44, { ox: .5 }], [27.8, [19, 6.3, .4], [0, 2.3, 0], 44, { ox: .5 }], [29, [8.6, 5.4, 0], [0, .3, 0], 56, { ox: .4 }], [33.6, [8.3, 5.5, 0], [0, .3, 0], 56, { ox: .4 }], [34.8, [19.5, 6.2, 0], [0, 2.3, 0], 44, { ox: .5 }], [39.6, [18.5, 6.6, 1], [0, 2.4, 0], 44, { ox: .5 }],
+      [22.8, [18, 6.6, .5], [0, 2.4, 0], 50, { ox: .45 }], [27.8, [17.4, 6.4, 0], [0, 2.4, 0], 50, { ox: .45 }], [29, [19.5, 12.5, 0], [0, 0, 0], 52, { ox: .45 }], [33.6, [19, 12, -.5], [0, 0, 0], 52, { ox: .45 }], [34.8, [16.6, 5.4, .4], [0, 2.4, 0], 50, { ox: .45 }], [39.6, [16, 5.6, -.3], [0, 2.5, 0], 50, { ox: .45 }],
       [41.2, [0, 6.4, 27], [0, 2.6, 10], 40, { ox: 0 }], [51.6, [0, 6.8, 28.5], [0, 2.8, 10], 40, { ox: 0 }],
     ],
     caps: [
-      [1.4, 9.2, { zh: '把五支影片的重點並排對照，只有一件事<em>全票通過：穩定進球</em>。', en: 'Line the five videos up side by side and only one idea gets every vote: <em>consistency</em>.' }],
-      [9.4, 16, { zh: '其次是深度、全身發力、上旋和延伸收拍，各有<em>四支</em>影片明確提到。', en: 'Depth, full-body power, topspin and extending through the ball each come up in <em>four</em>.' }],
-      [16.2, 21.8, { zh: '● ＝影片中明確提到；空格＝該片沒有談到，不代表反對。EP ＝ Enhance Pickleball。依各片逐字稿整理。', en: '● = stated clearly in the video; a blank means not discussed, which is not disagreeing. EP = Enhance Pickleball. Compiled from each video’s transcript.' }, 'sm'],
-      [22.4, 28.2, { zh: '<span class="n">分歧一</span>新手先學哪一種？Kyle 說不少新手覺得落地發球比較容易，可以先學；Enhance 則建議每個人先試凌空發球，真的做不到再改用落地發球。', en: '<span class="n">Split one</span>Which serve should beginners learn first? Kyle says many find the drop serve easier and can start there; Enhance suggests everyone try the volley serve first and switch only if it really doesn’t work.' }],
-      [28.4, 34, { zh: '<span class="n">分歧二</span>要求幾成進球？Enhance 的技術篇引用「10 球進 9 球」的常見說法；同一個頻道的戰術篇，主講者說自己只接受 10 球全進。', en: '<span class="n">Split two</span>How many should go in? Enhance’s technique video cites the common 9-out-of-10 standard; on the same channel’s tactics video, the host accepts only 10 out of 10.' }],
-      [34.2, 40.4, { zh: '<span class="n">分歧三</span>可以跳嗎？Jaume 搶分時會往前「跳進球裡」；Kyle 和規則都要求擊球瞬間至少一腳著地。本刊解讀：重心往前送可以，擊球那一刻仍要有一腳在地上。', en: '<span class="n">Split three</span>Can you jump? Jaume “jumps into the ball” going for a winner; Kyle and the rulebook both require a foot on the ground at contact. Our reading: send your weight forward, but keep a foot down at contact.' }],
+      [1.4, 9.2, { zh: '五支影片並排對照，只有一件事<em>全票通過：穩定進球</em>。', en: 'Line up all five and only one idea gets every vote: <em>consistency</em>.' }],
+      [9.4, 16, { zh: '深度、全身發力、上旋、延伸收拍：各有<em>四支</em>明確提到。', en: 'Depth, full-body power, topspin and extending through: <em>four</em> each.' }],
+      [16.2, 21.8, { zh: '● ＝明確提到；空格＝沒有談到，不代表反對。EP ＝ Enhance Pickleball。依各片逐字稿整理。', en: '● = stated clearly; blank = not discussed, not disagreement. EP = Enhance Pickleball. From each transcript.' }, 'sm'],
+      [22.4, 28.2, { zh: '<span class="n">分歧一</span>新手先學哪種？Kyle：落地發球比較容易；Enhance：先試凌空，做不到再改。', en: '<span class="n">Split one</span>Which serve first? Kyle: the drop serve is easier; Enhance: try the volley first, switch only if needed.' }],
+      [28.4, 34, { zh: '<span class="n">分歧二</span>要求幾成？技術篇：10 球進 9 球；同頻道的戰術篇：10 球全進。', en: '<span class="n">Split two</span>How many in? The technique video: 9 of 10; the tactics video on the same channel: 10 of 10.' }],
+      [34.2, 40.4, { zh: '<span class="n">分歧三</span>能跳嗎？Jaume 搶分時「跳進球裡」；規則要一腳著地。本刊解讀：重心往前，腳不離地。', en: '<span class="n">Split three</span>Can you jump? Jaume “jumps into the ball”; the rules want a foot down. Our reading: weight forward, foot on the ground.' }],
     ],
     big: [[41, 51.8, { k: { zh: '本刊觀點', en: 'Our view' }, h1: { zh: '差別在細節，不在方向', en: 'The difference is in the details, not the direction' }, p: { zh: '先發進，再發深，最後才加力。', en: 'Get it in, then get it deep, then add power.' } }, 'hi']],
     labels: [
       ...VOTE_COLS.map((c, i) => [2.6 + i * .2, 21.6, [CX(i), 0, RZ(0) - 2.2], { zh: `<span class="pill">${c.zh}</span>`, en: `<span class="pill">${c.en}</span>` }, 'b']),
       ...VOTE_ROWS.map(([n, v], r) => [3 + r * .25, 21.6, [8.2, 0, RZ(r)], { zh: `<span class="pill"><b class="num">${v.reduce((a, b) => a + b)}/5</b><span class="nm">　${n.zh}</span></span>`, en: `<span class="pill"><b class="num">${v.reduce((a, b) => a + b)}/5</b><span class="nm">  ${n.en}</span></span>` }, 'row l' + (r === 0 ? ' ok' : r <= 4 ? ' y' : '')]),
-      [23, 28, [0, 3, 9], { zh: '<span class="pill">Kyle：落地發球可以先學</span>', en: '<span class="pill">Kyle: start with the drop serve</span>' }, 'b'],
-      [23.6, 28, [0, 3, -9], { zh: '<span class="pill">Enhance：先試凌空發球</span>', en: '<span class="pill">Enhance: try the volley serve first</span>' }, 'b'],
-      [29, 34, [0, 0, 8.5], { zh: '<span class="pill">技術篇 · 9/10</span>', en: '<span class="pill">Technique · 9/10</span>' }, 'y t', { dy: 18 }],
-      [29.4, 34, [0, 0, -8.5], { zh: '<span class="pill">戰術篇 · 10/10</span>', en: '<span class="pill">Tactics · 10/10</span>' }, 'ok t', { dy: 18 }],
-      [35, 40.2, 'gj', { zh: '<span class="pill">✗ 騰空擊球</span>', en: '<span class="pill">✗ Airborne at contact</span>' }, 'no b', { dy: -10 }],
+      [23, 28, [nR.x, 6.9, nR.z], { zh: '<span class="pill">Kyle：先學落地發球</span>', en: '<span class="pill">Kyle: drop serve first</span>' }, 'ok b'],
+      [23.4, 28, [fR.x, 6.9, fR.z], { zh: '<span class="pill">Enhance：先試凌空發球</span>', en: '<span class="pill">Enhance: volley serve first</span>' }, 'b'],
+      [33, 34, [5.8, 2.4, 19], { zh: '<b class="bn">9 / 10</b><span class="sm">技術篇 · 常見標準</span>', en: '<b class="bn">9 / 10</b><span class="sm">Technique · the common bar</span>' }, 'col pc b'],
+      [33.2, 34, [-5.8, 2.4, -19], { zh: '<b class="bn">10 / 10</b><span class="sm">戰術篇 · 主講者的要求</span>', en: '<b class="bn">10 / 10</b><span class="sm">Tactics · the host’s bar</span>' }, 'col pc b'],
+      [35, 40.2, 'gj', { zh: '<span class="pill">✗ 擊球瞬間騰空</span>', en: '<span class="pill">✗ Airborne at contact</span>' }, 'no b', { dy: -10 }],
       [35.4, 40.2, 'mj', { zh: '<span class="pill">✓ 重心往前，一腳著地</span>', en: '<span class="pill">✓ Weight forward, a foot down</span>' }, 'ok b', { dy: -10 }],
       ...[{ zh: '發進', en: 'In' }, { zh: '發深', en: 'Deep' }, { zh: '加力', en: 'Power' }].map((s, i) => [42 + i * 2, 51.6, [stepX[i], stepH[i], 11.6], { zh: `<span class="pill"><span class="num">${i + 1}</span> ${s.zh}</span>`, en: `<span class="pill"><span class="num">${i + 1}</span> ${s.en}</span>` }, i === 0 ? 'ok t' : 't', { dy: 8 }]),
     ],
-    sfx: [...cells.filter(c => c.on).filter((_, i) => i % 2 === 0).map(c => [c.t + .5, 'bounce', .35, 1.2]), [9.6, 'chime', .4], [22.6, 'whoosh', .4], [28.6, 'tick', .5], [34.4, 'tick', .5], [44.6, 'bounce', .6], [46.6, 'bounce', .6, 1.1], [48.6, 'bounce', .6, 1.2], [49, 'chime', .5, 1.2]],
+    sfx: [...cells.filter(c => c.on).filter((_, i) => i % 2 === 0).map(c => [c.t + .5, 'bounce', .35, 1.2]), [9.6, 'chime', .4], [22.6, 'whoosh', .4], ...[23.55, 26.45, 35.45, 38.35].map(t => [t, 'pock', .9]), ...[24.25, 27.15, 35.95, 38.85].map(t => [t, 'pock', .6, 1.1]), ...RAIN.map(r => [r.t + .5, 'bounce', .3, r.ok ? 1.2 : .8]), [44.6, 'bounce', .6], [46.6, 'bounce', .6, 1.1], [48.6, 'bounce', .6, 1.2], [49, 'chime', .5, 1.2]],
     init() { VB = new THREE.InstancedMesh(SPH, ballMat, NB); VB.castShadow = true; VB.frustumCulled = false; scene.add(VB); OWN.push(VB); for (let i = 0; i < NB; i++) VB.setColorAt(i, white); },
     update(lt) {
       net.scale.y = Math.max(.001, 1 - eio(inv(1, 3, lt)) + eio(inv(21, 23, lt)));
@@ -2110,19 +2287,23 @@ const VOTE_COLS = [{ zh: 'Kyle', en: 'Kyle' }, { zh: 'Jaume', en: 'Jaume' }, { z
         zone('vr1', COL.lime, -7.6, RZ(0) - 1.35, 7.6, RZ(0) + 1.35, .2 * h1);
         zone('vr4', COL.amber, -7.6, RZ(1) - 1.35, 7.6, RZ(4) + 1.35, .08 * h4);
       } else if (lt < 40.6) {
-        M.vis(false);
         if (lt < 28.3) {
-          const u = ((lt - 22.4) % 1.3) / 1.3, b1 = xball('vq1'); b1.set(V3(0, BALL_R + Math.abs(Math.cos(u * Math.PI)) * 2.6, 9), u * 4, win(lt, 22.8, 28.1, .3, .3));
-          const b2 = xball('vq2'); b2.set(V3(0, 2.6 + Math.sin(u * TAU) * .12, -9), 0, win(lt, 23.2, 28.1, .3, .3));
-          const g = ghost('vqp', COL.ivory, .4); g.apply(servePose({ root: V3(.6, 0, -10.6), F: V3(0, 0, 1) }, .3)); g.opacity(.35 * win(lt, 23.2, 28.1, .3, .3));
+          const op = win(lt, 22.4, 28.2, .5, .4), gF = ghost('vqF', COL.ivory, .45);
+          const sN = doServe(lt, cN, loop(lt, 22.6, 2.9), flN, { drop: true }); if (sN.phase === 'flight') flightTrail('vqN', COL.lime, flN, sN.ft, { comet: .45 });
+          const sF = doServe(lt, cF, loop(lt, 23.3, 2.9), flF, { who: gF, ball: xball('vqb'), noFX: true }); gF.opacity(.55 * op); if (sF.phase === 'flight') flightTrail('vqF', COL.ivory, flF, sF.ft, { comet: .45, op: .8 });
+          if (sN.phase === 'rise' || sN.phase === 'drop') ring('vqr', COL.lime, contactPoint(cN).c.clone().setY(0), .5, .7);
         } else if (lt < 34.1) {
-          for (let i = 0; i < 10; i++) { const op = win(lt, 28.6 + i * .12, 34, .25, .3); xball('v9' + i).set(V3(0, BALL_R, 4 + i * .95), 0, op); disc('v9d' + i, i === 9 ? COL.redl : COL.lime, V3(0, 0, 4 + i * .95), .34, op * .9); xball('v10' + i).set(V3(0, BALL_R, -4 - i * .95), 0, op); disc('v10d' + i, COL.lime, V3(0, 0, -4 - i * .95), .34, op * .9); }
+          M.vis(false);
+          const op = win(lt, 28.4, 34, .4, .4);
+          zone('vqzN', COL.amber, 0, 16.6, 10, 22, .18 * op); zone('vqzF', COL.lime, -10, -22, 0, -16.6, .18 * op);
+          RAIN.forEach(r => { const u = (lt - r.t) / .5; if (u < 0) return; const b = xball('vr' + r.side + r.i), land = r.p.clone().setY(BALL_R); const y = u < 1 ? BALL_R + (1 - u * u) * 9 : BALL_R + Math.abs(Math.sin(Math.min(1, (u - 1) * 1.4) * Math.PI)) * .5 * Math.exp(-(u - 1) * 2); b.set(land.clone().setY(y), u * 3, op); if (u >= 1) { disc('vrd' + r.side + r.i, r.ok ? (r.side === 'n' ? COL.amber : COL.lime) : COL.redl, r.p, .38, op); ripple('vrr' + r.side + r.i, r.p, lt, r.t + .5, r.ok ? COL.lime : COL.redl, 1.2, .6); } });
         } else {
-          const gj = ghost('vgj', COL.redl, .55), op = win(lt, 34.4, 40.2, .4, .4);
-          gj.apply(servePose({ root: V3(-1.2, 0, 9.6), F: V3(0, 0, -1), v: 'jump' }, .55)); gj.opacity(.45 * op);
-          M.vis(op > .5); M.apply(servePose({ root: V3(-1.2, 0, -9.6), F: V3(0, 0, 1), v: 'explode' }, .55));
-          ANCH.gj = gj.P.head.clone().add(V3(0, .6, 0)); ANCH.mj = M.P.head.clone().add(V3(0, .6, 0));
-          ring('vgjr', COL.redl, gj.P.anL.clone().setY(0), .9, op * .6); ring('vmjr', COL.lime, M.P.anR.clone().setY(0), .7, op * .8);
+          const op = win(lt, 34.4, 40.4, .4, .4), gj = ghost('vgj', COL.redl, .55);
+          const sJ = doServe(lt, cNJ, loop(lt, 34.5, 2.8), flNJ, { who: gj, ball: xball('vjb'), noFX: true }); gj.opacity(.5 * op); if (sJ.phase === 'flight') flightTrail('vjN', COL.redl, flNJ, sJ.ft, { comet: .4, op: .8 });
+          const sX = doServe(lt, cFX, loop(lt, 35, 2.8), flFX, {}); if (sX.phase === 'flight') flightTrail('vjF', COL.lime, flFX, sX.ft, { comet: .4 });
+          ANCH.gj = gj.P.head.clone().add(V3(0, .7, 0)); ANCH.mj = M.P.head.clone().add(V3(0, .7, 0));
+          const fy = Math.min(gj.P.anL.y, gj.P.anR.y) - RIG.ankle; if (fy > .08) { const f = gj.P.anL.y < gj.P.anR.y ? gj.P.anL : gj.P.anR; strip('vgap', COL.redl, [V3(f.x, .06, f.z), V3(f.x, fy + .05, f.z)], .05, op, 2); ring('vgapr', COL.redl, V3(f.x, 0, f.z), .5, op * .8); }
+          ring('vmjr', COL.lime, M.P.anR.clone().setY(0), .55, op * .8 * (M.P.heelR > 20 ? 1 : .4));
         }
       } else {
         M.vis(false);
@@ -2226,9 +2407,9 @@ const CHECK = [
     card: { no: 'IX', title: { zh: '60 分鐘實戰訓練菜單', en: 'The 60-minute practice plan' }, meta: [{ zh: '六個階段，每一段都有做法與過關標準', en: 'Six stages, each with drills and a pass standard' }], t0: .3, t1: 5.4 },
     cams: [[3.4, [2, 24, 30], [0, 0, 11], 42, { ox: 1.1 }], [7.4, [0, 20.5, 26.5], [0, 0, 11.2], 42, { ox: 1.1 }], [30.6, [-1.5, 19, 26], [0, 0, 11.4], 42, { ox: 1.1 }], [37.8, [-2.5, 21, 28.5], [0, 0, 11.2], 42, { ox: 1.1 }]],
     caps: [
-      [1.2, 7.4, { zh: '六個階段，從放鬆一路練到發球＋第三拍。每一段都有做法與過關標準，另附手機用的球場計時器。', en: 'Six stages, from loosening up to serve-plus-third-shot. Every stage has drills and a pass standard, plus a court timer for your phone.' }],
+      [1.2, 7.4, { zh: '六個階段，從放鬆練到發球＋第三拍。每段都有做法與過關標準。', en: 'Six stages, from loosening up to serve plus third shot, each with drills and a pass standard.' }],
       ...ST.map(([a, b, n, g]) => [tAt(a) + .1, tAt(b) + .1, { zh: `<span class="n">${String(a).padStart(2, '0')}–${b}</span>${n.zh}：${g.zh}`, en: `<span class="n">${String(a).padStart(2, '0')}–${b}</span>${n.en}: ${g.en}` }]),
-      [31, 38, { zh: '完整版不公開：到 Threads 打開 @ninjapbtw 的發球特刊貼文，留言<em>「菜單」</em>兩個字，Coach Ninja 會私訊你專屬連結：完整做法、過關標準，加上可在球場直接用的計時器。<span class="btns"><a class="btn lime" href="https://www.threads.com/@ninjapbtw" target="_blank" rel="noopener">前往 Threads @ninjapbtw ↗</a><button class="btn" data-copy="菜單">複製「菜單」</button></span>', en: 'The full plan isn’t public: open @ninjapbtw’s serve special post on Threads and comment <em>“menu”</em>. Coach Ninja will message you a private link with the full drills, pass standards and a timer you can use on court.<span class="btns"><a class="btn lime" href="https://www.threads.com/@ninjapbtw" target="_blank" rel="noopener">Go to Threads @ninjapbtw ↗</a><button class="btn" data-copy="menu">Copy “menu”</button></span>' }],
+      [31, 38, { zh: '完整版不公開：到 Threads @ninjapbtw 的發球特刊貼文留言<em>「菜單」</em>，Coach Ninja 會私訊你專屬連結。<span class="btns"><a class="btn lime" href="https://www.threads.com/@ninjapbtw" target="_blank" rel="noopener">前往 Threads @ninjapbtw ↗</a><button class="btn" data-copy="菜單">複製「菜單」</button></span>', en: 'The full plan isn’t public: comment <em>“menu”</em> on @ninjapbtw’s serve special post on Threads and Coach Ninja will message you a private link.<span class="btns"><a class="btn lime" href="https://www.threads.com/@ninjapbtw" target="_blank" rel="noopener">Go to Threads @ninjapbtw ↗</a><button class="btn" data-copy="menu">Copy “menu”</button></span>' }],
     ],
     labels: [
       ...ST.map(([a, b, , , s], i) => [4 + i * .2, 37.6, at((a + b) / 2, R1 + 1.45), { zh: `<span class="pill">${s.zh}</span>`, en: `<span class="pill">${s.en}</span>` }, '']),
@@ -2289,14 +2470,15 @@ const FILM_STRIP = canvasTex(2048, 512, (g, w, h) => {
       [52.6, [0, 4.6, 25.5], [0, 3.7, 14], 34], [59.6, [0, 4.8, 26.2], [0, 3.7, 14], 34],
     ],
     caps: [
-      [1.4, 9.4, { zh: '影片能給你方向，卻看不到你自己的動作。Coach Ninja 的雙北小班課有<em>慢動作錄影分析</em>，能逐格檢查站位、放球和收拍。', en: 'Videos point the way, but they can’t see your swing. Coach Ninja’s small-group lessons in Greater Taipei use <em>slow-motion video</em> to check your stance, release and finish frame by frame.' }],
-      [9.6, 15.6, { zh: '本期建議帶進課堂的三個題目：', en: 'Three things to bring to a lesson (our suggestions):' }],
-      [15.8, 21, { zh: '<span class="n">1</span>三點檢查的慢動作對照：錄下你的發球，看腳、放球和收拍是否每一球都一樣。', en: '<span class="n">1</span>Your three-point check in slow motion: film your serve and see whether your feet, release and finish repeat on every ball.' }],
-      [21.2, 25.6, { zh: '<span class="n">2</span>你的 10 球進幾球：用後 1/3 深度標記測出目前的進球率，找到加力之前的上限。', en: '<span class="n">2</span>How many of 10 go in: use the back-third marker to measure your rate and find your ceiling before you add power.' }],
-      [25.8, 30.4, { zh: '<span class="n">3</span>發球後的第一步：發完站在哪裡、第三拍之後什麼時候上網，用紅黃綠燈檢查。', en: '<span class="n">3</span>Your first step after the serve: where you stand after serving and when you move in after the third shot, checked with the traffic lights.' }],
+      [1.4, 9.4, { zh: '影片給你方向，卻看不到你自己。雙北小班課用<em>慢動作錄影</em>，逐格檢查站位、放球、收拍。', en: 'Videos point the way but can’t see your swing. Small-group lessons in Greater Taipei use <em>slow-motion video</em> to check stance, release and finish frame by frame.' }],
+      [9.6, 15.6, { zh: '建議帶進課堂的三個題目：', en: 'Three things to bring to a lesson:' }],
+      [15.8, 21, { zh: '<span class="n">1</span>三點檢查慢動作對照：腳、放球、收拍，每一球都一樣嗎？', en: '<span class="n">1</span>Your three-point check in slow motion: do feet, release and finish repeat every ball?' }],
+      [21.2, 25.6, { zh: '<span class="n">2</span>你的 10 球進幾球：用後 1/3 標記，測出加力之前的上限。', en: '<span class="n">2</span>How many of 10 go in: measure with the back-third marker before adding power.' }],
+      [25.8, 30.4, { zh: '<span class="n">3</span>發球後的第一步：站哪裡、何時上網，用紅黃綠燈檢查。', en: '<span class="n">3</span>Your first step after the serve: where to stand and when to move in, checked with the traffic lights.' }],
       [30.8, 44, { zh: '課程價格 · 每堂 60 分鐘。4 人全班合計 NT$2,000。<em>場地費另計。</em><span class="btns"><a class="btn red" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">預約小班課 →</a><a class="btn" href="https://ig.me/m/ninjapbtw" target="_blank" rel="noopener">IG 私訊配對開班 ↗</a></span>', en: 'Lesson prices · 60 minutes each. A full group of four is NT$2,000 in total. <em>Court fees are extra.</em><span class="btns"><a class="btn red" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">Book a lesson →</a><a class="btn" href="https://ig.me/m/ninjapbtw" target="_blank" rel="noopener">DM to be matched ↗</a></span>' }],
-      [44.4, 52.2, { zh: 'RPO Level 1 國際匹克球教練 · Six Zero 官方品牌大使 · NinjaPB Performance Academy 創辦人。雙北室內、戶外專業球場，也可安排附近運動中心；新手、有基礎、進階（DUPR）與團隊賽訓練；平日白天、平日晚上或週末，依學員偏好。', en: 'RPO Level 1 international pickleball coach · official Six Zero brand ambassador · founder of NinjaPB Performance Academy. Indoor and outdoor courts in Taipei and New Taipei, or a nearby sports center; beginner to advanced (DUPR) and team training; weekday daytime, weekday evening or weekend.' }],
-      [52.4, 60, { zh: '學員福利：Six Zero 官網 9 折。課堂上可免費試打 Six Zero demo 球拍（Double Black Diamond、Ruby、Coral Pro），並提供拍重與鉛片配重建議。推薦連結不會自動帶入折扣碼，結帳時請輸入 NINJA。<span class="btns"><span class="code">NINJA<button class="btn" data-copy="NINJA">複製折扣碼</button></span><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">前往官網 ↗</a></span>', en: 'Student perk: 10% off at Six Zero. Try Six Zero demo paddles (Double Black Diamond, Ruby, Coral Pro) free during lessons, with advice on paddle weight and lead tape. The referral link doesn’t apply the code; enter NINJA at checkout.<span class="btns"><span class="code">NINJA<button class="btn" data-copy="NINJA">Copy code</button></span><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">Go to the store ↗</a></span>' }],
+      [44.4, 48.2, { zh: 'RPO Level 1 國際匹克球教練 · Six Zero 官方品牌大使 · NinjaPB Performance Academy 創辦人。', en: 'RPO Level 1 international pickleball coach · official Six Zero brand ambassador · founder of NinjaPB Performance Academy.' }],
+      [48.4, 52.2, { zh: '雙北室內外球場或附近運動中心；新手到 DUPR 進階與團隊賽；平日白天、晚上或週末。', en: 'Indoor and outdoor courts in Taipei and New Taipei or a nearby sports center; beginner to DUPR and team training; weekday days, evenings or weekends.' }],
+      [52.4, 60, { zh: '學員福利：Six Zero 官網 9 折，結帳輸入 NINJA（推薦連結不會自動帶入）。課堂可免費試打 Double Black Diamond、Ruby、Coral Pro，並給拍重與鉛片建議。<span class="btns"><span class="code">NINJA<button class="btn" data-copy="NINJA">複製折扣碼</button></span><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">前往官網 ↗</a></span>', en: 'Student perk: 10% off at Six Zero; enter NINJA at checkout (the referral link doesn’t apply it). Try the Double Black Diamond, Ruby and Coral Pro demo paddles free in lessons, with paddle-weight and lead-tape advice.<span class="btns"><span class="code">NINJA<button class="btn" data-copy="NINJA">Copy code</button></span><a class="btn" href="https://www.sixzeropickleball.com/NINJA" target="_blank" rel="noopener">Go to the store ↗</a></span>' }],
     ],
     labels: [
       ...FR.map((s, i) => [2 + i * .25, 11.6, [1.4, 6.5, ZS[i]], { zh: `<b class="num">${String(i + 1).padStart(2, '0')}</b>`, en: `<b class="num">${String(i + 1).padStart(2, '0')}</b>` }, 'b']),
@@ -2356,7 +2538,7 @@ const FILM_STRIP = canvasTex(2048, 512, (g, w, h) => {
       if (lt < 4.6) { const d = dribble(lt - .6, cfg); M.apply(d.P); B.set(d.ball); ripple('fr1', d.ball.clone().setY(0), lt, .87); ripple('fr2', d.ball.clone().setY(0), lt, 1.51); }
       else { const st = doServe(lt, cfg, R, FA); if (st.phase === 'flight') flightTrail('fin', COL.lime, FA, st.ft, { comet: lt < 8 ? .5 : 1 }); }
       if (lt > 8.5) { flightTrail('fin', COL.lime, FA, FA.land(0) + .001, { upto: FA.land(0), op: .9 }); disc('fin', COL.lime, FA.s[0].b, .6, .9); }
-      pin.intensity = 3 * win(lt, 0, 5, .3, 1); pin.angle = .12; key.intensity = 2.9 * (1 - .6 * win(lt, 0, 5, .2, 1)) * (1 - .5 * sm(inv(9.6, 12, lt))) * (1 - .5 * sm(inv(24, 33, lt))); hemi.intensity = .55 * (1 - .5 * sm(inv(9.6, 12, lt)));
+      pin.intensity = 3 * win(lt, 0, 5, .3, 1); pin.angle = .12; key.intensity *= (1 - .6 * win(lt, 0, 5, .2, 1)) * (1 - .5 * sm(inv(9.6, 12, lt))) * (1 - .5 * sm(inv(24, 33, lt))); hemi.intensity *= (1 - .5 * sm(inv(9.6, 12, lt)));
       hud('endc', win(lt, 10.4, 34, 1, .1)); const e = HUDS.endc; if (e && lt > 10.4) e.style.transform = `translate3d(0,${-e.offsetHeight / 2 + (1 - eo(inv(10.4, 12.4, lt))) * 30}px,0)`;
       const c = HUDS.credits; if (c) { const op = win(lt, 15, 34, 1, .1); setOp(c, op); const ci = c.firstChild; if (ci && op > 0) ci.style.transform = `translateY(${(1 - inv(15, 33, lt)) * 100 - inv(15, 33, lt) * 0}%)`; }
     },
