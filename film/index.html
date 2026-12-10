@@ -15,14 +15,14 @@
 <meta property="og:url" content="https://ninjapb-serve-bible.vercel.app/film">
 <meta property="og:title" content="匹克球發球完全聖經｜3D 影片版">
 <meta property="og:description" content="YouTube 百萬流量教練的共同密碼，做成一支 3D 一鏡到底影片：Coach Ninja 的小忍者在紙模型球場上示範每個發球重點，規則、技術、戰術、十項檢查清單和 60 分鐘菜單一次看完。Coach Ninja 出品。">
-<meta property="og:image" content="https://ninjapb-serve-bible.vercel.app/og-film.jpg">
+<meta property="og:image" content="https://ninjapb-serve-bible.vercel.app/og-film.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="匹克球發球完全聖經 3D 影片版：暗色攝影棚裡的紙模型球場與 Coach Ninja 小忍者">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="匹克球發球完全聖經｜3D 影片版">
 <meta name="twitter:description" content="YouTube 百萬流量教練的共同密碼，做成一支 3D 一鏡到底影片：Coach Ninja 的小忍者在紙模型球場上示範每個發球重點，規則、技術、戰術、十項檢查清單和 60 分鐘菜單一次看完。Coach Ninja 出品。">
-<meta name="twitter:image" content="https://ninjapb-serve-bible.vercel.app/og-film.jpg">
+<meta name="twitter:image" content="https://ninjapb-serve-bible.vercel.app/og-film.jpg?v=2">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -827,6 +827,17 @@ function serveTracks(vk = '') {
 }
 const yawV = (F, R, deg, out = V3()) => out.copy(F).multiplyScalar(Math.cos(deg * D2R)).addScaledVector(R, Math.sin(deg * D2R));
 // cfg: {root: V3, F: V3 (horizontal unit toward target), v: variant key}
+// keep a hand target outside the round chibi torso and shorts (both ellipsoids, inflated by the hand's own size)
+function keepOut(h, chest, spine, cR, pel, pR) {
+  const k = CS, m = .3 * k;
+  const crO = cR.clone().addScaledVector(spine, -cR.dot(spine)).normalize(), fw = V3().crossVectors(spine, crO).normalize();
+  const pf = V3().crossVectors(UP, pR).normalize();
+  for (const [c, X, Y, Z, r] of [[chest, crO, spine, fw, [.9 * k + m, .76 * k + m, .66 * k + m]], [pel.clone().addScaledVector(UP, .02), pR, UP, pf, [.82 * k + m, .52 * k + m, .64 * k + m]]]) {
+    const d = h.clone().sub(c), q = V3(d.dot(X) / r[0], d.dot(Y) / r[1], d.dot(Z) / r[2]), L = q.length();
+    if (L < 1 && L > 1e-4) { q.multiplyScalar(1 / L); h.copy(c).addScaledVector(X, q.x * r[0]).addScaledVector(Y, q.y * r[1]).addScaledVector(Z, q.z * r[2]); }
+  }
+  return h;
+}
 function servePose(cfg, s) {
   const T = serveTracks(cfg.v || ''), F = cfg.F, R = V3().crossVectors(F, UP).normalize(), root = cfg.root;
   const W = (a, out = V3(), ky = TK.yH) => out.copy(root).addScaledVector(F, a[0] * TK.h).addScaledVector(R, a[1] * TK.h).addScaledVector(UP, a[2] * ky);
@@ -860,6 +871,7 @@ function servePose(cfg, s) {
   // arms
   const ch = (a) => V3().copy(Cc).multiplyScalar(a[0]).addScaledVector(cR, a[1]).addScaledVector(UP, a[2]);
   const hR = W(T.hR(s)); hR.y += lift; const hL = W(T.hL(s)); hL.y += lift;
+  keepOut(hR, chest, spine, cR, pel, pR); keepOut(hL, chest, spine, cR, pel, pR);
   const wrR = V3(), wrL = V3();
   const elR = ik(shR, hR, RIG.uarm, RIG.farm, ch(T.poleR(s)), wrR), elL = ik(shL, hL, RIG.uarm, RIG.farm, ch(T.poleL(s)), wrL);
   const tp = T.tip(s), tip = V3().copy(F).multiplyScalar(tp[0]).addScaledVector(R, tp[1]).addScaledVector(UP, tp[2]).normalize();
@@ -907,6 +919,7 @@ function readyPose(cfg) {
   const knL = ik(hipL, anL, RIG.thigh, RIG.shin, F.clone().addScaledVector(R, -.25), eL), knR = ik(hipR, anR, RIG.thigh, RIG.shin, F.clone().addScaledVector(R, .25), eR);
   const hb = Math.sin(FT * 2.1 + seed) * .05;
   const hR = W(.8, .5, 2.5 + hb), hL = W(.7, -.52, 2.42 + hb * .7);
+  keepOut(hR, chest, spine, cR, pel, pR); keepOut(hL, chest, spine, cR, pel, pR);
   const wrR = V3(), wrL = V3();
   const elR = ik(shR, hR, RIG.uarm, RIG.farm, V3().addScaledVector(UP, -1).addScaledVector(R, .6), wrR);
   const elL = ik(shL, hL, RIG.uarm, RIG.farm, V3().addScaledVector(UP, -1).addScaledVector(R, -.6), wrL);
