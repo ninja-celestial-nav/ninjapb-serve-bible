@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>發球聖經 3D 影片</title>
-<meta name="claude:search" content="A cinematic one-take 3D film version of a pickleball serve magazine issue. A wooden study mannequin serves on a paper model of a pickleball court in a dark studio while captions, glowing zones and ball trails explain rules, technique and tactics from five popular YouTube serve tutorials. Plays like a promo video with chapters, a scrubbable timeline, sound and a tickable serve checklist; Traditional Chinese and English.">
-<meta name="description" content="YouTube 百萬流量教練的共同密碼，做成一支 3D 一鏡到底影片：木頭人偶在紙模型球場上示範每個發球重點，規則、技術、戰術、十項檢查清單和 60 分鐘菜單一次看完。Coach Ninja 出品。">
+<meta name="claude:search" content="A cinematic one-take 3D film version of a pickleball serve magazine issue. A chibi ninja mascot (Coach Ninja) serves on a paper model of a pickleball court in a dark studio while captions, glowing zones and ball trails explain rules, technique and tactics from five popular YouTube serve tutorials. Plays like a promo video with chapters, a scrubbable timeline, sound and a tickable serve checklist; Traditional Chinese and English.">
+<meta name="description" content="YouTube 百萬流量教練的共同密碼，做成一支 3D 一鏡到底影片：Coach Ninja 的小忍者在紙模型球場上示範每個發球重點，規則、技術、戰術、十項檢查清單和 60 分鐘菜單一次看完。Coach Ninja 出品。">
 <meta name="theme-color" content="#0f0e0c">
 <link rel="canonical" href="https://ninjapb-serve-bible.vercel.app/film">
 <meta property="og:type" content="video.other">
@@ -14,14 +14,14 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://ninjapb-serve-bible.vercel.app/film">
 <meta property="og:title" content="匹克球發球完全聖經｜3D 影片版">
-<meta property="og:description" content="YouTube 百萬流量教練的共同密碼，做成一支 3D 一鏡到底影片：木頭人偶在紙模型球場上示範每個發球重點，規則、技術、戰術、十項檢查清單和 60 分鐘菜單一次看完。Coach Ninja 出品。">
+<meta property="og:description" content="YouTube 百萬流量教練的共同密碼，做成一支 3D 一鏡到底影片：Coach Ninja 的小忍者在紙模型球場上示範每個發球重點，規則、技術、戰術、十項檢查清單和 60 分鐘菜單一次看完。Coach Ninja 出品。">
 <meta property="og:image" content="https://ninjapb-serve-bible.vercel.app/og-film.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="匹克球發球完全聖經 3D 影片版：暗色攝影棚裡的紙模型球場與木頭人偶">
+<meta property="og:image:alt" content="匹克球發球完全聖經 3D 影片版：暗色攝影棚裡的紙模型球場與 Coach Ninja 小忍者">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="匹克球發球完全聖經｜3D 影片版">
-<meta name="twitter:description" content="YouTube 百萬流量教練的共同密碼，做成一支 3D 一鏡到底影片：木頭人偶在紙模型球場上示範每個發球重點，規則、技術、戰術、十項檢查清單和 60 分鐘菜單一次看完。Coach Ninja 出品。">
+<meta name="twitter:description" content="YouTube 百萬流量教練的共同密碼，做成一支 3D 一鏡到底影片：Coach Ninja 的小忍者在紙模型球場上示範每個發球重點，規則、技術、戰術、十項檢查清單和 60 分鐘菜單一次看完。Coach Ninja 出品。">
 <meta name="twitter:image" content="https://ninjapb-serve-bible.vercel.app/og-film.jpg">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -384,7 +384,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = C(COL.void);
 scene.fog = new THREE.Fog(COL.void, 80, 210);
-const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 700);
+const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.4, 700);
 
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: qs.get('shot') ? 0 : 4 }));
 composer.addPass(new RenderPass(scene, camera));
@@ -453,7 +453,7 @@ const radialTex = canvasTex(128, 128, (g, w, h) => {
 });
 radialTex.colorSpace = THREE.NoColorSpace;
 const netTex = canvasTex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeRect(0, 0, w, h); }, [60, 8]);
-netTex.colorSpace = THREE.NoColorSpace;
+netTex.colorSpace = THREE.NoColorSpace; netTex.anisotropy = 8;
 
 // floor + paper sheet
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshStandardMaterial({ color: COL.floor, roughness: .96, metalness: 0 }));
@@ -467,21 +467,39 @@ paper.position.y = .025; paper.receiveShadow = true; scene.add(paper);
 // ================================================================ court (USA Pickleball: 20 x 44 ft, 7 ft kitchen, net 36"/34")
 const court = new THREE.Group(); scene.add(court);
 const Y0 = .052;
-const kitMat = new THREE.MeshStandardMaterial({ color: COL.kitchen, map: paperTex, roughness: .93, transparent: true, opacity: 1 });
-const kitchens = [-1, 1].map(s => { const m = new THREE.Mesh(new THREE.PlaneGeometry(20, 7), kitMat); m.rotation.x = -Math.PI / 2; m.position.set(0, Y0 - .002, s * 3.5); m.receiveShadow = true; court.add(m); return m; });
-const lineMat = new THREE.MeshStandardMaterial({ color: COL.ink, roughness: .7, polygonOffset: true, polygonOffsetFactor: -2 });
-const lineGeo = new THREE.PlaneGeometry(1, 1); lineGeo.rotateX(-Math.PI / 2);
+// Kitchen tint and court lines are painted inside the paper's own shader: no stacked layers (nothing to z-fight)
+// and the lines are anti-aliased per pixel, so they stay clean at grazing camera angles.
+const kitMat = { opacity: 1 }; // kitchen tint strength (animated in the prologue)
 const LW = 2 / 12;
 const LINES = [ // [x1,z1,x2,z2, drawDelay]
   [10, 22, -10, 22, 0], [10, 22, 10, -22, .25], [-10, 22, -10, -22, .35], [0, 22, 0, 7, .1], [10, 7, -10, 7, .45], [-10, -7, 10, -7, .7], [0, -7, 0, -22, .95], [-10, -22, 10, -22, 1.1],
-].map(([x1, z1, x2, z2, d]) => { const m = new THREE.Mesh(lineGeo, lineMat); m.receiveShadow = true; court.add(m); return { m, a: V3(x1, Y0 + .003, z1), b: V3(x2, Y0 + .003, z2), d }; });
+].map(([x1, z1, x2, z2, d]) => ({ a: new THREE.Vector4(x1, z1, x2, z2), d }));
+const paperU = { uL: { value: LINES.map(L => L.a) }, uP: { value: new Float32Array(LINES.length).fill(1) }, uKit: { value: 1 }, uInk: { value: C(COL.ink) }, uKitT: { value: new THREE.Vector3(C(COL.kitchen).r / C(COL.paper).r, C(COL.kitchen).g / C(COL.paper).g, C(COL.kitchen).b / C(COL.paper).b) } };
+paperMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, paperU);
+  sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  sh.fragmentShader = `varying vec3 vWPos;
+uniform vec4 uL[${LINES.length}]; uniform float uP[${LINES.length}]; uniform float uKit; uniform vec3 uInk; uniform vec3 uKitT;
+float segD(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0); return length(pa - ba * h); }
+` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  if (vWPos.y > 0.04) {
+    vec2 p = vWPos.xz;
+    vec2 fw = fwidth(p);
+    float kx = 1.0 - smoothstep(10.0 - fw.x, 10.0 + fw.x, abs(p.x));
+    float kz = 1.0 - smoothstep(7.0 - fw.y, 7.0 + fw.y, abs(p.y));
+    diffuseColor.rgb *= mix(vec3(1.0), uKitT, kx * kz * uKit);
+    float aa = max(fw.x, fw.y) * 0.85, hw = ${(LW / 2).toFixed(4)}, ink = 0.0;
+    for (int i = 0; i < ${LINES.length}; i++) {
+      if (uP[i] <= 0.001) continue;
+      vec2 a = uL[i].xy, b = mix(uL[i].xy, uL[i].zw, uP[i]);
+      float d = segD(p, a, b);
+      ink = max(ink, (1.0 - smoothstep(hw - aa, hw + aa, d)) * clamp(hw * 2.0 / max(aa * 2.0, 1e-4), 0.35, 1.0));
+    }
+    diffuseColor.rgb = mix(diffuseColor.rgb, uInk, ink);
+  }`);
+};
 function setLines(p) { // p: global draw progress seconds-ish 0..2.6
-  for (const L of LINES) {
-    const q = eo(inv(L.d, L.d + 1.35, p)); L.m.visible = q > .001;
-    const len = L.a.distanceTo(L.b) * q, dir = L.b.clone().sub(L.a).normalize();
-    L.m.position.copy(L.a).addScaledVector(dir, len / 2);
-    if (Math.abs(dir.x) > .5) L.m.scale.set(len + LW, 1, LW); else L.m.scale.set(LW, 1, len + LW);
-  }
+  LINES.forEach((L, i) => { paperU.uP.value[i] = eo(inv(L.d, L.d + 1.35, p)); });
 }
 // net
 const net = new THREE.Group(); court.add(net);
@@ -579,16 +597,16 @@ function mark(id, geo, color, o = {}) {
   if (!pool[id]) { const m = new THREE.Mesh(geo, basic(glowC(color, o.glow ?? 1.15), { opacity: 1, side: THREE.DoubleSide, fog: false, blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending, polygonOffset: true, polygonOffsetFactor: -4 })); m.renderOrder = 2; m.frustumCulled = false; scene.add(m); pool[id] = m; }
   return pool[id];
 }
-const ring = (id, color, p, r, op, o) => { const m = mark(id, RING, color, o); m.visible = op > .01; m.position.set(p.x, Y0 + .02 + (o?.lift || 0), p.z); m.scale.setScalar(r); m.material.opacity = op; return m; };
-const disc = (id, color, p, r, op, o) => { const m = mark(id, DISC, color, o); m.visible = op > .01; m.position.set(p.x, Y0 + .015 + (o?.lift || 0), p.z); m.scale.setScalar(r); m.material.opacity = op; return m; };
-const zone = (id, color, x0, z0, x1, z1, op, o) => { const m = mark(id, PLANE, color, o); m.visible = op > .01; m.position.set((x0 + x1) / 2, Y0 + .012 + (o?.lift || 0), (z0 + z1) / 2); m.scale.set(Math.abs(x1 - x0), 1, Math.abs(z1 - z0)); m.material.opacity = op; return m; };
+const ring = (id, color, p, r, op, o) => { const m = mark(id, RING, color, o); m.visible = op > .01; m.position.set(p.x, Y0 + .028 + (o?.lift || 0), p.z); m.scale.setScalar(r); m.material.opacity = op; return m; };
+const disc = (id, color, p, r, op, o) => { const m = mark(id, DISC, color, o); m.visible = op > .01; m.position.set(p.x, Y0 + .024 + (o?.lift || 0), p.z); m.scale.setScalar(r); m.material.opacity = op; return m; };
+const zone = (id, color, x0, z0, x1, z1, op, o) => { const m = mark(id, PLANE, color, o); m.visible = op > .01; m.position.set((x0 + x1) / 2, Y0 + .02 + (o?.lift || 0), (z0 + z1) / 2); m.scale.set(Math.abs(x1 - x0), 1, Math.abs(z1 - z0)); m.material.opacity = op; return m; };
 // outline rectangle on the floor made of 4 thin strips
 function frame(id, color, x0, z0, x1, z1, op, w = .12, p = 1) {
   const e = [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]];
   e.forEach(([a, b, c, d], i) => {
     const q = clamp(p * 4 - i);
     const m = mark(id + i, PLANE, color, { glow: 1.6 }); m.visible = op > .01 && q > 0;
-    const ex = c - a, ez = d - b; m.position.set(a + ex * q / 2, Y0 + .03, b + ez * q / 2);
+    const ex = c - a, ez = d - b; m.position.set(a + ex * q / 2, Y0 + .034, b + ez * q / 2);
     m.scale.set(Math.abs(ex) * q + (ex ? w : w), 1, Math.abs(ez) * q + (ez ? w : w)); if (!ex) m.scale.x = w; if (!ez) m.scale.z = w;
     m.material.opacity = op;
   });
@@ -617,10 +635,13 @@ function box(id, color, o = {}) {
   return pool[id];
 }
 
-// ================================================================ mannequin
-const RIG = { hipW: .34, shW: .64, thigh: 1.56, shin: 1.5, ankle: .27, uarm: 1.02, farm: .94 };
-const woodM = std(0xffffff, { map: woodTex, color: C(COL.wood), roughness: .48 });
-const jointM = std(COL.woodD, { roughness: .42 });
+// ================================================================ the NinjaPB little ninja (chibi rig: big head, short limbs)
+const CS = 1.15; // character scale
+const RIG = { hipW: .3 * CS, shW: .66 * CS, thigh: .72 * CS, shin: .66 * CS, ankle: .3, uarm: .6 * CS, farm: .54 * CS, waistUp: .25 * CS, chestUp: .58 * CS, shUp: 1.0 * CS, neckUp: 1.1 * CS, headUp: 1.95 * CS, headR: .95 * CS };
+const TK = { h: .74, yP: .6, yH: .68 }; // serve-motion targets authored for an adult, scaled to the chibi
+const NV = { navy: 0x29335a, navy2: 0x37436f, skin: 0xf3d3bb, lime: 0xcfeb2e, white: 0xf4f4f0, pink: 0xf3a2a0, eye: 0x111214 };
+const fabricM = std(NV.navy, { roughness: .58 }), fabric2M = std(NV.navy2, { roughness: .55 }), skinM = std(NV.skin, { roughness: .42 }), limeTrimM = std(NV.lime, { roughness: .42, emissive: C(NV.lime), emissiveIntensity: .06 }), whiteM = std(NV.white, { roughness: .45 }), pinkM = std(NV.pink, { roughness: .7 }), eyeM = std(NV.eye, { roughness: .12, metalness: .1 });
+const jointM = fabricM;
 const padFaceM = std(COL.red, { roughness: .45, metalness: .05 });
 const padEdgeM = std(0x161513, { roughness: .4 });
 const padGrip = std(0x2a2724, { roughness: .9 });
@@ -633,66 +654,105 @@ function paddleGeo() {
 }
 const PADG = paddleGeo();
 const HANDLEG = new THREE.CylinderGeometry(.06, .07, .46, 14); HANDLEG.translate(0, .06, 0);
+// head parts on a unit sphere: +z is the face, +x is the ninja's left
+const FACEG = new THREE.SphereGeometry(1.012, 40, 18, Math.PI / 2 - .8, 1.6, .96, .66);
+const MASKG = new THREE.SphereGeometry(1.032, 40, 14, Math.PI / 2 - .98, 1.96, 1.58, .74);
+const BANDG = new THREE.TorusGeometry(.885, .11, 12, 56); BANDG.rotateX(Math.PI / 2);
+const TAILG = new THREE.BoxGeometry(.62, .17, .05); TAILG.translate(.31, 0, 0);
+const BELTG = new THREE.TorusGeometry(1, .085, 10, 44); BELTG.rotateX(Math.PI / 2);
+const BOXG = new THREE.BoxGeometry(1, 1, 1);
+const sdir = (th, az) => V3(Math.sin(th) * Math.sin(az), Math.cos(th), Math.sin(th) * Math.cos(az));
 class Mannequin {
   constructor(o = {}) {
     this.g = new THREE.Group(); scene.add(this.g); this.ghost = !!o.ghost;
     const glowGroups = ['legs', 'hips', 'torso', 'armR', 'armL', 'head', 'paddle'];
     this.mats = {};
+    let gm = null;
     if (o.ghost) {
-      const gm = new THREE.MeshStandardMaterial({ color: o.color ?? COL.ivory, emissive: C(o.color ?? COL.ivory), emissiveIntensity: o.ei ?? .35, roughness: .7, transparent: true, opacity: .35, depthWrite: false });
-      this.gm = gm; glowGroups.forEach(k => this.mats[k] = gm); this.jm = gm;
+      gm = new THREE.MeshStandardMaterial({ color: o.color ?? COL.ivory, emissive: C(o.color ?? COL.ivory), emissiveIntensity: o.ei ?? .35, roughness: .7, transparent: true, opacity: .35, depthWrite: false });
+      this.gm = gm; glowGroups.forEach(k => this.mats[k] = gm);
     } else {
-      glowGroups.forEach(k => { const m = woodM.clone(); m.emissive = C(COL.lime); m.emissiveIntensity = 0; this.mats[k] = m; });
-      this.jm = jointM;
+      glowGroups.forEach(k => { const m = fabricM.clone(); m.emissive = C(COL.lime); m.emissiveIntensity = 0; this.mats[k] = m; });
+      this.mats.paddle = padFaceM.clone(); this.mats.paddle.emissive = C(COL.lime); this.mats.paddle.emissiveIntensity = 0;
     }
-    const P = (geo, mat, sh = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = sh && !o.ghost && !o.noShadow; m.receiveShadow = !o.ghost; this.g.add(m); return m; };
+    const G = o.ghost, mm = m => G ? gm : m;
+    const P = (geo, mat, parent = this.g, sh = true) => { const m = new THREE.Mesh(geo, G ? gm : mat); m.castShadow = sh && !G && !o.noShadow; m.receiveShadow = !G; parent.add(m); return m; };
     const M = this.mats;
-    this.head = P(SPH, M.head); this.neck = P(CYL, M.head); this.nose = P(SPH, o.ghost ? this.gm : jointM);
-    if (!o.ghost) { this.mats.paddle = padFaceM.clone(); this.mats.paddle.emissive = C(COL.lime); this.mats.paddle.emissiveIntensity = 0; }
-    this.chest = P(SPH, M.torso); this.abd = P(SPH, M.torso); this.pelvis = P(SPH, M.hips);
-    this.j = {}; for (const [k, r] of [['shL', .15], ['shR', .15], ['elL', .11], ['elR', .11], ['wrL', .085], ['wrR', .085], ['hipL', .17], ['hipR', .17], ['knL', .13], ['knR', .13], ['anL', .1], ['anR', .1], ['waist', .2]]) { this.j[k] = P(SPH, this.jm); this.j[k].scale.setScalar(r); }
-    this.seg = {}; for (const k of ['uaL', 'uaR', 'faL', 'faR', 'thL', 'thR', 'shinL', 'shinR']) this.seg[k] = P(CYL, M[k.endsWith('R') && k[0] !== 't' && !k.startsWith('sh') ? 'armR' : k.endsWith('L') && k[0] !== 't' && !k.startsWith('sh') ? 'armL' : 'legs']);
-    this.handL = P(SPH, M.armL); this.handR = P(SPH, M.armR); this.footL = P(SPH, M.legs); this.footR = P(SPH, M.legs);
+    // head
+    this.hg = new THREE.Group(); this.g.add(this.hg);
+    this.hood = P(SPH, M.head, this.hg); if (!G) { this.face = P(FACEG, skinM, this.hg, false); this.mask = P(MASKG, M.head, this.hg, false); }
+    this.eyes = G ? [] : [-1, 1].map(sg => { const p = sdir(1.33, .3 * sg); const e = P(SPH, eyeM, this.hg, false); e.position.copy(p); e.scale.set(.095, .115, .05); e.lookAt(p.clone().multiplyScalar(2)); if (!G) { const h = P(SPH, whiteM, this.hg, false); h.position.copy(sdir(1.29, .3 * sg - .03)).multiplyScalar(1.035); h.scale.setScalar(.022); } return e; });
+    if (!G) [-1, 1].forEach(sg => { const p = sdir(1.55, .6 * sg).multiplyScalar(1.004); const c = P(SPH, pinkM, this.hg, false); c.position.copy(p); c.scale.set(.15, .1, .035); c.lookAt(p.clone().multiplyScalar(2)); });
+    this.band = P(BANDG, limeTrimM, this.hg); this.band.position.y = .46; this.band.rotation.x = -.06;
+    const kp = sdir(1.1, 1.5).multiplyScalar(1.07); this.knot = P(SPH, limeTrimM, this.hg); this.knot.position.copy(kp); this.knot.scale.set(.15, .15, .12);
+    this.tails = [[-.45, -.2], [-.8, -.72]].map(([ry, rz]) => { const pv = new THREE.Group(); pv.position.copy(kp); this.hg.add(pv); const t = P(TAILG, limeTrimM, pv); pv.userData = { ry, rz }; return pv; });
+    // body
+    this.torso = P(SPH, M.torso);
+    if (!G) { this.lap1 = P(CYL, fabric2M, this.g, false); this.lap2 = P(CYL, fabric2M, this.g, false); }
+    this.belt = P(BELTG, limeTrimM); this.bknot = P(SPH, limeTrimM); this.btails = [P(CYL, limeTrimM), P(CYL, limeTrimM)];
+    this.shorts = P(SPH, M.hips);
+    this.j = {}; for (const [k, mat] of [['shL', M.torso], ['shR', M.torso], ['elL', M.armL], ['elR', M.armR], ['knL', M.legs], ['knR', M.legs]]) this.j[k] = P(SPH, mat);
+    this.seg = {}; for (const [k, mat] of [['uaL', M.armL], ['uaR', M.armR], ['faL', M.armL], ['faR', M.armR], ['thL', M.legs], ['thR', M.legs], ['shinL', M.legs], ['shinR', M.legs]]) this.seg[k] = P(CYL, mat);
+    this.cuffs = [P(CYL, limeTrimM), P(CYL, limeTrimM)]; this.socks = [P(CYL, limeTrimM), P(CYL, limeTrimM)];
+    this.hands = [P(SPH, skinM), P(SPH, skinM)]; this.thumbs = G ? [] : [P(SPH, skinM), P(SPH, skinM)];
+    this.shoes = [0, 1].map(() => ({ up: P(SPH, fabricM), sole: P(SPH, whiteM), heel: P(SPH, limeTrimM), laces: G ? [] : [0, 1, 2].map(() => P(BOXG, whiteM, this.g, false)) }));
+    // paddle
     this.pad = new THREE.Group(); this.g.add(this.pad);
-    const pf = new THREE.Mesh(PADG, o.ghost ? this.gm : (o.padMat || this.mats.paddle)); pf.castShadow = !o.ghost; this.pad.add(pf);
-    const ph = new THREE.Mesh(HANDLEG, o.ghost ? this.gm : padGrip); ph.castShadow = !o.ghost; this.pad.add(ph);
-    this.padFace = pf; this.R = { thigh: RIG.thigh, shin: RIG.shin };
-    this.showPaddle = true; this.hold = 1;
+    const pf = new THREE.Mesh(PADG, G ? gm : (o.padMat || this.mats.paddle)); pf.castShadow = !G; this.pad.add(pf);
+    const ph = new THREE.Mesh(HANDLEG, G ? gm : padGrip); ph.castShadow = !G; this.pad.add(ph);
+    this.padFace = pf; this.showPaddle = true;
+    if (G) { // depth pre-pass twins: each ghost hides its own inner layers, so it reads as one clean translucent figure
+      const dm = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true });
+      const ms = []; this.g.traverse(m => { if (m.isMesh && m.material === gm) ms.push(m); });
+      this.gms = ms; this.dms = ms.map(m => { const d = new THREE.Mesh(m.geometry, dm); d.castShadow = false; m.add(d); return d; });
+    }
   }
+  order(r) { if (this.gms) { this.dms.forEach(d => d.renderOrder = r); this.gms.forEach(m => m.renderOrder = r + 1); } }
   vis(v) { this.g.visible = v; }
   opacity(a) { if (this.gm) { this.gm.opacity = a; this.g.visible = a > .01; } }
   glow(k, v) { if (!this.ghost) this.mats[k].emissiveIntensity = v; }
   glowAll(v) { for (const k in this.mats) this.glow(k, v); }
-  limb(m, a, b, r0, r1) { m.position.copy(a).add(b).multiplyScalar(.5); tmpV.copy(a).sub(b); const l = tmpV.length(); m.quaternion.setFromUnitVectors(UP, tmpV.normalize()); m.scale.set(1, l, 1); m.geometry === CYL; m.scale.x = m.scale.z = (r0 + r1) / 2; }
+  limb(m, a, b, r0, r1) { m.position.copy(a).add(b).multiplyScalar(.5); tmpV.copy(a).sub(b); const l = tmpV.length(); m.quaternion.setFromUnitVectors(UP, tmpV.normalize()); m.scale.set((r0 + r1) / 2, l, (r0 + r1) / 2); }
   orient(m, x, y, z, s) { tmpM.makeBasis(x, y, z); m.quaternion.setFromRotationMatrix(tmpM); m.scale.set(s[0], s[1], s[2]); }
   apply(P) {
-    const J = this.j;
-    J.shL.position.copy(P.shL); J.shR.position.copy(P.shR); J.elL.position.copy(P.elL); J.elR.position.copy(P.elR);
-    J.wrL.position.copy(P.wrL); J.wrR.position.copy(P.wrR); J.hipL.position.copy(P.hipL); J.hipR.position.copy(P.hipR);
-    J.knL.position.copy(P.knL); J.knR.position.copy(P.knR); J.anL.position.copy(P.anL); J.anR.position.copy(P.anR); J.waist.position.copy(P.waist);
-    this.limb(this.seg.uaL, P.shL, P.elL, .13, .1); this.limb(this.seg.uaR, P.shR, P.elR, .13, .1);
-    this.limb(this.seg.faL, P.elL, P.wrL, .1, .075); this.limb(this.seg.faR, P.elR, P.wrR, .1, .075);
-    this.limb(this.seg.thL, P.hipL, P.knL, .2, .14); this.limb(this.seg.thR, P.hipR, P.knR, .2, .14);
-    this.limb(this.seg.shinL, P.knL, P.anL, .14, .09); this.limb(this.seg.shinR, P.knR, P.anR, .14, .09);
-    // torso
-    const up = P.spine, cr = P.cR, cf = tmpV2.copy(cr).cross(up).normalize(); // forward = right x up
-    const crO = cr.clone().sub(up.clone().multiplyScalar(cr.dot(up))).normalize();
-    this.chest.position.copy(P.chest); this.orient(this.chest, crO, up, cf.clone().crossVectors(crO, up), [.6, .74, .36]);
-    this.abd.position.copy(P.waist).addScaledVector(up, .12); this.orient(this.abd, crO, up, cf.clone().crossVectors(crO, up), [.42, .4, .3]);
-    const pu = UP, pr = P.pR, pf = V3().crossVectors(pr, pu);
-    this.pelvis.position.copy(P.pelvis); this.orient(this.pelvis, pr, pu, pf, [.52, .34, .33]);
-    this.neck.position.copy(P.neck).addScaledVector(up, .12); this.neck.quaternion.setFromUnitVectors(UP, up); this.neck.scale.set(.11, .32, .11);
-    this.head.position.copy(P.head);
-    // hands
-    for (const [h, w, e] of [[this.handL, P.wrL, P.elL], [this.handR, P.wrR, P.elR]]) { tmpV.copy(w).sub(e).normalize(); h.position.copy(w).addScaledVector(tmpV, .14); h.quaternion.setFromUnitVectors(UP, tmpV); h.scale.set(.085, .17, .12); }
-    // feet
-    for (const [f, a, d, lift] of [[this.footL, P.anL, P.fdL, P.heelL], [this.footR, P.anR, P.fdR, P.heelR]]) {
+    const J = this.j, k = CS;
+    J.shL.position.copy(P.shL); J.shR.position.copy(P.shR); J.shL.scale.setScalar(.22 * k); J.shR.scale.setScalar(.22 * k);
+    J.elL.position.copy(P.elL); J.elR.position.copy(P.elR); J.elL.scale.setScalar(.165 * k); J.elR.scale.setScalar(.165 * k);
+    J.knL.position.copy(P.knL); J.knR.position.copy(P.knR); J.knL.scale.setScalar(.215 * k); J.knR.scale.setScalar(.215 * k);
+    this.limb(this.seg.uaL, P.shL, P.elL, .2 * k, .17 * k); this.limb(this.seg.uaR, P.shR, P.elR, .2 * k, .17 * k);
+    this.limb(this.seg.faL, P.elL, P.wrL, .17 * k, .15 * k); this.limb(this.seg.faR, P.elR, P.wrR, .17 * k, .15 * k);
+    this.limb(this.seg.thL, P.hipL, P.knL, .29 * k, .24 * k); this.limb(this.seg.thR, P.hipR, P.knR, .29 * k, .24 * k);
+    this.limb(this.seg.shinL, P.knL, P.anL, .22 * k, .19 * k); this.limb(this.seg.shinR, P.knR, P.anR, .22 * k, .19 * k);
+    // torso, collar, belt, shorts
+    const up = P.spine, crO = P.cR.clone().addScaledVector(up, -P.cR.dot(up)).normalize(), fw = V3().crossVectors(up, crO).normalize(), xL = crO.clone().negate();
+    this.torso.position.copy(P.chest); this.orient(this.torso, xL, up, fw, [.9 * k, .76 * k, .66 * k]);
+    const at = (x, y, z) => P.chest.clone().addScaledVector(crO, x * k).addScaledVector(up, y * k).addScaledVector(fw, z * k);
+    if (this.lap1) { this.limb(this.lap1, at(.36, .5, .36), at(-.12, -.32, .55), .05 * k, .05 * k); this.limb(this.lap2, at(-.36, .5, .36), at(-.02, .0, .58), .045 * k, .045 * k); }
+    const pf = V3().crossVectors(UP, P.pR).normalize(), pxL = P.pR.clone().negate();
+    const wb = P.waist.clone().addScaledVector(up, .1 * k);
+    this.belt.position.copy(wb); this.orient(this.belt, pxL, UP, pf, [.74 * k, 1.15 * k, .58 * k]);
+    const bk = wb.clone().addScaledVector(pf, .59 * k); this.bknot.position.copy(bk); this.orient(this.bknot, pxL, UP, pf, [.11 * k, .1 * k, .07 * k]);
+    this.btails.forEach((t, i) => this.limb(t, bk.clone().addScaledVector(pxL, (i ? .05 : -.05) * k), bk.clone().addScaledVector(pxL, (i ? .14 : -.12) * k).addScaledVector(UP, -.34 * k).addScaledVector(pf, .04), .035 * k, .035 * k));
+    this.shorts.position.copy(P.pelvis).addScaledVector(UP, .02); this.orient(this.shorts, pxL, UP, pf, [.82 * k, .52 * k, .64 * k]);
+    // arms: cuffs, hands, thumbs
+    [[P.wrL, P.elL, 0, -1], [P.wrR, P.elR, 1, 1]].forEach(([w, e, i, sg]) => {
+      const d = w.clone().sub(e).normalize();
+      this.limb(this.cuffs[i], w.clone().addScaledVector(d, -.06 * k), w.clone().addScaledVector(d, .07 * k), .18 * k, .18 * k);
+      const h = this.hands[i]; h.position.copy(w).addScaledVector(d, .19 * k); h.quaternion.setFromUnitVectors(UP, d); h.scale.set(.17 * k, .2 * k, .12 * k);
+      if (this.thumbs[i]) { const side = V3().crossVectors(d, P.Cc || fw).normalize(); this.thumbs[i].position.copy(h.position).addScaledVector(side, .14 * k * sg).addScaledVector(d, -.04); this.thumbs[i].scale.setScalar(.07 * k); }
+    });
+    // socks and sneakers
+    [[P.anL, P.fdL, P.heelL, P.knL, 0], [P.anR, P.fdR, P.heelR, P.knR, 1]].forEach(([a, d, lift, kn, i]) => {
+      const sd = a.clone().sub(kn).normalize(); this.limb(this.socks[i], a.clone().addScaledVector(sd, -.2 * k), a.clone().addScaledVector(sd, .03), .19 * k, .19 * k);
       const fd = d.clone(); fd.y = 0; fd.normalize(); const pitch = lift * D2R;
       const dir = fd.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(UP, -Math.sin(pitch));
-      f.position.copy(a).addScaledVector(dir, .2); f.position.y = Math.max(f.position.y - .14, .1 + Math.sin(pitch) * .12);
-      const side = V3().crossVectors(dir, UP).normalize(); const up2 = V3().crossVectors(side, dir);
-      this.orient(f, side, up2, dir, [.15, .1, .44]);
-    }
+      const side = V3().crossVectors(UP, dir).normalize(), up2 = V3().crossVectors(dir, side);
+      const S = this.shoes[i], c = a.clone().addScaledVector(dir, .17 * k); c.y = Math.max(a.y - .1, .17 + Math.sin(pitch) * .14);
+      S.up.position.copy(c); this.orient(S.up, side, up2, dir, [.22 * k, .16 * k, .4 * k]);
+      S.sole.position.copy(c).addScaledVector(up2, -.1 * k); this.orient(S.sole, side, up2, dir, [.24 * k, .075 * k, .43 * k]);
+      S.heel.position.copy(c).addScaledVector(dir, -.33 * k).addScaledVector(up2, .02); this.orient(S.heel, side, up2, dir, [.17 * k, .11 * k, .09 * k]);
+      S.laces.forEach((l, j) => { l.position.copy(c).addScaledVector(dir, (.04 + j * .1) * k).addScaledVector(up2, (.15 - j * .012) * k); this.orient(l, side, up2, dir, [.17 * k, .022 * k, .035 * k]); });
+    });
     // paddle
     this.pad.visible = this.showPaddle;
     if (this.showPaddle) {
@@ -701,16 +761,17 @@ class Mannequin {
     }
     this.P = P; this.aimHead(P.look);
   }
-  // turn the head (and its small nose) toward a point, limited to ~70 degrees from the chest
+  // turn the whole head toward a point, limited to ~70 degrees from the chest; the headband tails flutter
   aimHead(look) {
     const P = this.P; if (!P) return;
     const up = P.spine, crO = P.cR.clone().addScaledVector(up, -P.cR.dot(up)).normalize();
     const base = V3().crossVectors(up, crO).normalize();
     let fwd = base.clone();
-    if (look) { const d = look.clone().sub(P.head); if (d.lengthSq() > .01) { d.normalize(); const a = base.angleTo(d), mx = 1.22; fwd = a > mx ? base.clone().lerp(d, mx / a).normalize() : d; } }
+    if (look) { const d = look.clone().sub(P.head); if (d.lengthSq() > .01) { d.normalize(); const a = base.angleTo(d), mx = 1.15; fwd = a > mx ? base.clone().lerp(d, mx / a).normalize() : d; } }
+    { const h = Math.hypot(fwd.x, fwd.z) || 1, pitch = clamp(Math.atan2(fwd.y, h), -.5, .4); fwd.set(fwd.x / h * Math.cos(pitch), Math.sin(pitch), fwd.z / h * Math.cos(pitch)); } // a big head only nods a little
     const x = V3().crossVectors(up, fwd).normalize(), y = V3().crossVectors(fwd, x).normalize();
-    this.orient(this.head, x, y, fwd, [.31, .38, .34]);
-    this.nose.position.copy(P.head).addScaledVector(fwd, .31).addScaledVector(y, -.04); this.nose.scale.set(.055, .075, .07); this.nose.quaternion.copy(this.head.quaternion);
+    tmpM.makeBasis(x, y, fwd); this.hg.quaternion.setFromRotationMatrix(tmpM); this.hg.position.copy(P.head); this.hg.scale.setScalar(RIG.headR);
+    this.tails.forEach((t, i) => { t.rotation.set(0, t.userData.ry + Math.sin(FT * 2.6 + i) * .1, t.userData.rz + Math.sin(FT * 3.4 + i * 1.7) * .12); });
     this.lookDir = fwd;
   }
 }
@@ -768,20 +829,20 @@ const yawV = (F, R, deg, out = V3()) => out.copy(F).multiplyScalar(Math.cos(deg 
 // cfg: {root: V3, F: V3 (horizontal unit toward target), v: variant key}
 function servePose(cfg, s) {
   const T = serveTracks(cfg.v || ''), F = cfg.F, R = V3().crossVectors(F, UP).normalize(), root = cfg.root;
-  const W = (a, out = V3()) => out.copy(root).addScaledVector(F, a[0]).addScaledVector(R, a[1]).addScaledVector(UP, a[2]);
-  const lift = T.lift(s)[0], br = Math.sin(FT * 1.7 + (cfg.seed || 0));
-  const pel = W(T.pel(s)); pel.y += lift + .022 * br;
+  const W = (a, out = V3(), ky = TK.yH) => out.copy(root).addScaledVector(F, a[0] * TK.h).addScaledVector(R, a[1] * TK.h).addScaledVector(UP, a[2] * ky);
+  const lift = T.lift(s)[0] * TK.yP, br = Math.sin(FT * 1.7 + (cfg.seed || 0));
+  const pel = W(T.pel(s), V3(), TK.yP); pel.y += lift + .02 * br;
   const Cp = yawV(F, R, T.pyaw(s)[0]), pR = V3().crossVectors(Cp, UP).normalize();
   const Cc = yawV(F, R, T.cyaw(s)[0]), cR0 = V3().crossVectors(Cc, UP).normalize();
   const lean = (T.lean(s)[0] + br * 1.1) * D2R, roll = T.roll(s)[0] * D2R;
   const spine = V3().copy(UP).multiplyScalar(Math.cos(lean)).addScaledVector(Cc, Math.sin(lean)).normalize();
   spine.multiplyScalar(Math.cos(roll)).addScaledVector(cR0, -Math.sin(roll)).normalize();
   const cR = cR0.clone().addScaledVector(spine, -cR0.dot(spine)).normalize();
-  const waist = pel.clone().addScaledVector(UP, .3);
-  const chest = waist.clone().addScaledVector(spine, .9);
-  const shC = waist.clone().addScaledVector(spine, 1.42);
-  const neck = waist.clone().addScaledVector(spine, 1.55);
-  const head = neck.clone().addScaledVector(spine, .55).addScaledVector(Cc, .06);
+  const waist = pel.clone().addScaledVector(UP, RIG.waistUp);
+  const chest = waist.clone().addScaledVector(spine, RIG.chestUp);
+  const shC = waist.clone().addScaledVector(spine, RIG.shUp);
+  const neck = waist.clone().addScaledVector(spine, RIG.neckUp);
+  const head = waist.clone().addScaledVector(spine, RIG.headUp).addScaledVector(Cc, .05);
   const shR = shC.clone().addScaledVector(cR, RIG.shW), shL = shC.clone().addScaledVector(cR, -RIG.shW);
   const hipR = pel.clone().addScaledVector(pR, RIG.hipW).addScaledVector(UP, -.08), hipL = pel.clone().addScaledVector(pR, -RIG.hipW).addScaledVector(UP, -.08);
   // feet
@@ -821,7 +882,7 @@ function stepFeet(Ls, Le, Rs, Re, u, n = 2, firstR = true) {
   if (curR) { R = pR(dR).lerp(pR(dR + 1), e); liftR = lift; } else { L = pL(dL).lerp(pL(dL + 1), e); liftL = lift; }
   return { L, R, liftL, liftR };
 }
-const readyFeet = (root, F, w = 1.0) => { const R = V3().crossVectors(F, UP).normalize(); return { L: root.clone().addScaledVector(F, .15).addScaledVector(R, -w), R: root.clone().addScaledVector(F, .15).addScaledVector(R, w) }; };
+const readyFeet = (root, F, w = .78) => { const R = V3().crossVectors(F, UP).normalize(); return { L: root.clone().addScaledVector(F, .15).addScaledVector(R, -w), R: root.clone().addScaledVector(F, .15).addScaledVector(R, w) }; };
 // a ready-stance walk from A to B (both roots), u 0..1
 function walkCfg(A, B, F, u, seed = 0) {
   const a = readyFeet(A, F), b = readyFeet(B, F), n = Math.max(2, Math.ceil(A.distanceTo(B) / 1.7) + 1);
@@ -835,17 +896,17 @@ function readyPose(cfg) {
   const root = fpL.clone().lerp(fpR, .5).addScaledVector(F, -.15);
   const W = (f, r, y) => V3().copy(root).addScaledVector(F, f).addScaledVector(R, r).addScaledVector(UP, y);
   const sway = Math.sin(FT * 1.25 + seed) * .07, bob = Math.sin(FT * 2.5 + seed * 2) * .025 - Math.max(liftL, liftR) * .18;
-  const pel = W(0, sway, 2.6 + bob), pR = R.clone(), Cc = F.clone(), cR = R.clone();
+  const pel = W(0, sway * .8, 1.6 + bob), pR = R.clone(), Cc = F.clone(), cR = R.clone();
   const lean = .3 + Math.sin(FT * 1.7 + seed) * .025;
   const spine = UP.clone().multiplyScalar(Math.cos(lean)).addScaledVector(F, Math.sin(lean)).addScaledVector(R, -sway * .25).normalize();
-  const waist = pel.clone().addScaledVector(UP, .3), chest = waist.clone().addScaledVector(spine, .9), shC = waist.clone().addScaledVector(spine, 1.42), neck = waist.clone().addScaledVector(spine, 1.55), head = neck.clone().addScaledVector(spine, .55);
+  const waist = pel.clone().addScaledVector(UP, RIG.waistUp), chest = waist.clone().addScaledVector(spine, RIG.chestUp), shC = waist.clone().addScaledVector(spine, RIG.shUp), neck = waist.clone().addScaledVector(spine, RIG.neckUp), head = waist.clone().addScaledVector(spine, RIG.headUp);
   const shR = shC.clone().addScaledVector(cR, RIG.shW), shL = shC.clone().addScaledVector(cR, -RIG.shW);
   const hipR = pel.clone().addScaledVector(pR, RIG.hipW).addScaledVector(UP, -.08), hipL = pel.clone().addScaledVector(pR, -RIG.hipW).addScaledVector(UP, -.08);
   const anL = fpL.clone().setY(RIG.ankle + liftL), anR = fpR.clone().setY(RIG.ankle + liftR);
   const eL = V3(), eR = V3();
   const knL = ik(hipL, anL, RIG.thigh, RIG.shin, F.clone().addScaledVector(R, -.25), eL), knR = ik(hipR, anR, RIG.thigh, RIG.shin, F.clone().addScaledVector(R, .25), eR);
   const hb = Math.sin(FT * 2.1 + seed) * .05;
-  const hR = W(1.05, .55, 3.75 + hb), hL = W(.9, -.6, 3.65 + hb * .7);
+  const hR = W(.8, .5, 2.5 + hb), hL = W(.7, -.52, 2.42 + hb * .7);
   const wrR = V3(), wrL = V3();
   const elR = ik(shR, hR, RIG.uarm, RIG.farm, V3().addScaledVector(UP, -1).addScaledVector(R, .6), wrR);
   const elL = ik(shL, hL, RIG.uarm, RIG.farm, V3().addScaledVector(UP, -1).addScaledVector(R, -.6), wrL);
@@ -955,7 +1016,7 @@ function camAt(t) {
   camL.copy(A.l).multiplyScalar(a).addScaledVector(A.ml, b * h).addScaledVector(B.l, c).addScaledVector(B.ml, d * h);
   const fov = lerp(A.fov, B.fov, u);
   const ox = lerp(A.o.ox ?? 1, B.o.ox ?? 1, u), oy = lerp(A.o.oy ?? 1, B.o.oy ?? 1, u);
-  return { fov, ox, oy, shake: lerp(A.o.sh ?? 1, B.o.sh ?? 1, u) };
+  return { fov, ox, oy, shake: lerp(A.o.sh ?? 1, B.o.sh ?? 1, u), pm: lerp(A.o.pm ?? 1.9, B.o.pm ?? 1.9, u) };
 }
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ORB = { yaw: 0, pitch: 0, zoom: 1, k: 0, on: false }; // free look while paused
@@ -973,7 +1034,7 @@ function placeCamera(t) {
     const th = Math.tan(fov * D2R / 2) * (16 / 9);
     const want = 2 * Math.atan(th / asp) / D2R, cap = LAYOUT.port ? 64 : 58;
     fov = Math.min(want, cap);
-    const got = Math.tan(fov * D2R / 2) * asp, m = clamp(th / got, 1, 1.9);
+    const got = Math.tan(fov * D2R / 2) * asp, m = clamp(th / got, 1, LAYOUT.port ? k.pm : 1.9); // pm: how far a shot may pull back on a phone to keep both subjects
     if (m > 1) camP.sub(camL).multiplyScalar(m).add(camL);
   }
   // impact kick
@@ -1169,7 +1230,7 @@ function moodAt(t) {
 }
 // night-stadium floodlight towers for the tactics chapter
 const towers = (() => {
-  const g = new THREE.Group(), poleM = std(0x1c1b19, { roughness: .6, metalness: .4 }), lampM = basic(glowC(0xeef4ff, 3.2), { opacity: 1, fog: false }), beams = [];
+  const parts = [], g = new THREE.Group(), poleM = std(0x1c1b19, { roughness: .6, metalness: .4 }), lampM = basic(glowC(0xeef4ff, 3.2), { opacity: 1, fog: false }), beams = [];
   for (const [x, z] of [[-19, -31], [19, -31], [-19, 31], [19, 31]]) {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(.2, .32, 30, 10), poleM); pole.position.set(x, 15, z); g.add(pole);
     const head = new THREE.Group(); head.position.set(x, 30.5, z); head.lookAt(0, 0, 0); g.add(head);
@@ -1178,9 +1239,17 @@ const towers = (() => {
     const bg = new THREE.ConeGeometry(9, 34, 28, 1, true); bg.translate(0, -17, 0);
     const beam = new THREE.Mesh(bg, basic(glowC(0xdfe8ff, 1), { opacity: .05, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
     beam.position.set(x, 30.5, z); beam.quaternion.setFromUnitVectors(UP, V3(x, 30.5, z).negate().normalize().negate()); g.add(beam); beams.push(beam);
+    parts.push({ x, z, objs: [pole, head, beam] });
   }
   g.visible = false; scene.add(g);
-  return { g, set(op) { g.visible = op > .01; lampM.opacity = op; beams.forEach(b => b.material.opacity = .045 * op); } };
+  const v = V3();
+  return {
+    g, set(op) { g.visible = op > .01; lampM.opacity = op; beams.forEach(b => b.material.opacity = .045 * op); },
+    cull(cam) { // a tower standing between the lens and the court would slice the frame in two: drop it from that shot
+      if (!g.visible) return; const dc = cam.position.length();
+      for (const P of parts) { const near = cam.position.distanceTo(v.set(P.x, 12, P.z)) < dc; v.project(cam); const hide = near && Math.abs(v.x) < 1.4 && v.z < 1; P.objs.forEach(o => o.visible = !hide); }
+    },
+  };
 })();
 // impact flash + shockwave sprites
 const ringTex = canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 7; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 10, 0, TAU); g.stroke(); });
@@ -1229,6 +1298,7 @@ function renderAt(t, wall) {
   // heads follow the ball
   if (B.g.visible) { const bp = B.g.position; if (M.g.visible && M.P && M.P.autoLook) M.aimHead(bp); for (const k in ghosts) { const g = ghosts[k]; if (g.g.visible && g.P && g.P.autoLook) g.aimHead(bp); } }
   fxImpact();
+  paperU.uKit.value = kitMat.opacity;
   // chapter flash + letterbox
   const lt = t - s.t0; let fl = 1; if (s.chap && lt < 1.2) fl += .32 * Math.sin(Math.PI * clamp(lt / 1.2)) * (1 - lt / 1.2);
   gradePass.uniforms.uFade.value *= fl;
@@ -1238,6 +1308,11 @@ function renderAt(t, wall) {
   placeCamera(t);
   gradePass.uniforms.uTime.value = wall;
   domFrame(t);
+  { // translucent ghosts back-to-front, each after its own depth pre-pass
+    const cp = camera.position, gv = []; for (const k in ghosts) { const g = ghosts[k]; if (g.g.visible && g.P) gv.push([g, cp.distanceToSquared(g.P.chest || g.g.position)]); }
+    gv.sort((a, b) => b[1] - a[1]); gv.forEach(([g], i) => g.order(10 + 2 * i));
+    towers.cull(camera);
+  }
   composer.render();
 }
 
@@ -1379,7 +1454,7 @@ function tick(now) {
 }
 function boot() {
   finalize(); buildUI(); layout();
-  window.__film = { seek: t => { T = t; renderAt(T, 10); }, total: () => TOTAL, scenes: SC.map(s => [s.id, s.t0, s.dur]), ready: true, start: () => { started = true; $('#poster').classList.add('off'); } };
+  window.__film = { seek: t => { T = t; renderAt(T, 10); }, total: () => TOTAL, scenes: SC.map(s => [s.id, s.t0, s.dur]), ready: true, calls: () => { const I = renderer.info; I.autoReset = false; I.reset(); renderAt(T, 10); const c = I.render.calls; I.autoReset = true; return c; }, start: () => { started = true; $('#poster').classList.add('off'); } };
   const st = qs.get('t'); if (st != null) { T = +st; }
   const hs = sceneByHash(location.hash);
   if (hs && hs.id !== 'prologue') { START_T = hs.t0 + .01; T = START_T; POSTER_T = hs.t0 + (hs.posterAt ?? Math.min(14, hs.dur * .3)); $('#gofrom').innerHTML = `<span data-l="zh">從 ${hs.chap ? hs.chap.no + ' ' : ''}${hs.chap ? hs.chap.name.zh : hs.name.zh} 開始播放</span><span data-l="en">Starts at ${hs.chap ? hs.chap.no + ' ' : ''}${hs.chap ? hs.chap.name.en : hs.name.en}</span> · <button class="lnk" id="fromstart"><span data-l="zh">從頭看</span><span data-l="en">From the start</span></button>`; $('#fromstart').onclick = () => { START_T = 0; T = 0; start(); }; }
@@ -1428,7 +1503,7 @@ function dribble(lt, cfg, n = 2, Tb = .64) {
   P.look = ball.clone();
   return { P, ball, held: lt < 0 || k >= n };
 }
-const W0 = (P, a) => V3().copy(P.root).addScaledVector(P.F, a[0]).addScaledVector(P.R, a[1]).addScaledVector(UP, a[2]);
+const W0 = (P, a) => V3().copy(P.root).addScaledVector(P.F, a[0] * TK.h).addScaledVector(P.R, a[1] * TK.h).addScaledVector(UP, a[2] * TK.yH);
 const dribbleSfx = (t, n = 2, Tb = .64) => Array.from({ length: n }, (_, i) => [t + i * Tb + .27, 'bounce', .9, 1]);
 // floor ripple at a point
 function ripple(id, p, lt, t0, color = COL.lime, R = 2.4, dur = 1.1) { const k = (lt - t0) / dur; if (k < 0 || k > 1) return; ring(id, color, p, .2 + eo(k) * R, (1 - k) * .9); }
@@ -1447,7 +1522,7 @@ const LANDS = {};
       [0, [8.4, 2.5, 28.9], [5.4, 1.2, 23.3], 30, { ox: 0, sh: .5 }],
       [3.6, [9.0, 2.9, 29.7], [5.2, 1.7, 23.3], 30, { ox: 0, sh: .5 }],
       [6.7, [11.6, 3.7, 30.6], [4.6, 2.6, 23.4], 34, { ox: 0 }],
-      [9.3, [9.6, 2.5, 27.5], [4.8, 2.1, 23.0], 31, { ox: 0 }],
+      [9.3, [10.8, 2.0, 28.9], [4.9, 1.3, 22.9], 34, { ox: 0 }],
       [11.2, [6.6, 5.4, 32.5], [-2.5, 1.8, -6], 40, { ox: 0, e: 'io' }],
       [14.4, [3.5, 25, 54], [-1, 0, -1.5], 40, { ox: 0 }],
       [24, [-15, 29, 47], [0, 0, 1], 38, { ox: 0 }],
@@ -1612,8 +1687,8 @@ const VIDS = [
       [51.4, [-4.4, 4.0, 22.8], [-4.5, 1.5, 13.5], 34],
       [52.8, [8.6, 8.4, 30.2], [4.5, .4, 23.1], 36, { sh: .4 }],
       [56.8, [8.2, 8.0, 29.6], [4.5, .4, 23.1], 34, { sh: .4 }],
-      [57.8, [10.6, 4.0, 27.6], [4.9, 2.7, 23.3], 34],
-      [61.2, [10.2, 3.9, 27.2], [4.9, 2.7, 23.3], 34],
+      [57.8, [10.8, 3.3, 28.2], [4.9, 2.0, 23.3], 36],
+      [61.2, [10.4, 3.2, 27.8], [4.9, 2.0, 23.3], 36],
       [62.2, [11.5, 4.8, 31.5], [2.0, 2.6, 15.5], 38],
       [65.8, [11.0, 4.6, 31.0], [1.5, 2.4, 14.5], 38],
       [66.8, [13.0, 6.2, 32.2], [4.2, 2.0, 23.5], 36],
@@ -1697,7 +1772,7 @@ const VIDS = [
           const tr = trail('karc', COL.lime, .045); tr.path(arcPath, 'karc'); tr.show(0, inv(.22, .9, s), op);
           ANCH.arcTop = arcPath(.82, V3());
           const pw = servePose(cfg, SK.con);
-          const wy = pw.pelvis.y + .3; zone('kwaist', COL.red, SERVER.root.x - 1.6, SERVER.root.z - 2.4, SERVER.root.x + 2.6, SERVER.root.z + 1.6, op * .32 * win(lt, 31.2, 36.6, .5, .5), { lift: wy - Y0 });
+          const wy = pw.waist.y; zone('kwaist', COL.red, SERVER.root.x - 1.6, SERVER.root.z - 2.4, SERVER.root.x + 2.6, SERVER.root.z + 1.6, op * .32 * win(lt, 31.2, 36.6, .5, .5), { lift: wy - Y0 });
           ANCH.waist = V3(SERVER.root.x + 2.6, wy, SERVER.root.z - .4);
           const w = pw.wrR.clone(), ow = win(lt, 32.2, 36.6, .4, .5);
           if (ow > 0) { strip('kwr', COL.amber, [w.clone().addScaledVector(pw.F, -1.1), w.clone().addScaledVector(pw.F, 1.1)], .03, ow, 2); const hp = pw.grip.clone().addScaledVector(pw.tip, .27); strip('kwr2', COL.amber, [hp.clone().addScaledVector(pw.F, -.6), hp.clone().addScaledVector(pw.F, .6)], .02, ow * .8, 1.6); }
@@ -2004,7 +2079,7 @@ const rampN = (t0, end = 3.6) => [[t0, 0], [t0 + 1.45, 1.45], [t0 + end, end]];
       [3.4, [46, 13, 3], [0, 3, 1.5], 40], [7.2, [44, 11.5, 1.5], [0, 3.4, 1], 40], [12.6, [43, 11.8, 1], [0, 3.8, .5], 40],
       [14, [apexP.x + 4.6, apexP.y + .7, apexP.z + 2.4], apexP.toArray(), 30, { sh: .3 }], [18.6, [apexP.x + 4.2, apexP.y + .9, apexP.z + 1.6], apexP.toArray(), 30, { sh: .3 }],
       [19.8, [11.9, 4.2, 30.8], [4.6, 2.7, 23.4], 34], [25.6, [11.4, 4.4, 30.2], [4.6, 2.8, 23.4], 34],
-      [26.6, [11.4, 4.4, 29.8], [4.8, 2.7, 23.4], 34], [30.6, [11.0, 4.3, 29.4], [4.8, 2.7, 23.4], 34],
+      [26.6, [11.6, 3.5, 30.2], [4.8, 2.0, 23.4], 36], [30.6, [11.2, 3.4, 29.8], [4.8, 2.0, 23.4], 36],
       [31.4, [12.4, 5.2, 31.6], [3.6, 2.0, 20.5], 40], [34.8, [12.2, 5.4, 31.2], [3.4, 2.0, 20], 40],
       sideCam(35.8), sideCam(45.6, -.4),
       [47, [-5, 27.5, -2.5], [-5, 0, -15.2], 40, { sh: .3 }], [61.6, [-5, 26, -3.5], [-5, 0, -15.4], 40, { sh: .3 }],
@@ -2248,7 +2323,7 @@ const VOTE_COLS = [{ zh: 'Kyle', en: 'Kyle' }, { zh: 'Jaume', en: 'Jaume' }, { z
     card: { no: 'VII', title: { zh: '共同密碼：五位教練都說，先把球發進', en: 'The shared code: all five say get the serve in' }, t0: .3, t1: 5 },
     cams: [
       [3, [0, 62, 5.5], [0, 0, .6], 36, { ox: 1.5, sh: .3 }], [21, [0, 60, 5], [0, 0, .6], 36, { ox: 1.5, sh: .3 }],
-      [22.8, [18, 6.6, .5], [0, 2.4, 0], 50, { ox: .45 }], [27.8, [17.4, 6.4, 0], [0, 2.4, 0], 50, { ox: .45 }], [29, [19.5, 12.5, 0], [0, 0, 0], 52, { ox: .45 }], [33.6, [19, 12, -.5], [0, 0, 0], 52, { ox: .45 }], [34.8, [16.6, 5.4, .4], [0, 2.4, 0], 50, { ox: .45 }], [39.6, [16, 5.6, -.3], [0, 2.5, 0], 50, { ox: .45 }],
+      [22.8, [18, 6.6, .5], [0, 2.4, 0], 50, { ox: .45 }], [27.8, [17.4, 6.4, 0], [0, 2.4, 0], 50, { ox: .45 }], [29, [19.5, 12.5, 0], [0, 0, 0], 52, { ox: .45 }], [33.6, [19, 12, -.5], [0, 0, 0], 52, { ox: .45 }], [34.8, [19.4, 6.0, 1.6], [0, 2.4, -1.6], 50, { ox: .45, pm: 2.85 }], [39.6, [18.8, 6.2, 1.0], [0, 2.5, -1.7], 50, { ox: .45, pm: 2.85 }],
       [41.2, [0, 6.4, 27], [0, 2.6, 10], 40, { ox: 0 }], [51.6, [0, 6.8, 28.5], [0, 2.8, 10], 40, { ox: 0 }],
     ],
     caps: [
@@ -2301,7 +2376,7 @@ const VOTE_COLS = [{ zh: 'Kyle', en: 'Kyle' }, { zh: 'Jaume', en: 'Jaume' }, { z
           const op = win(lt, 34.4, 40.4, .4, .4), gj = ghost('vgj', COL.redl, .55);
           const sJ = doServe(lt, cNJ, loop(lt, 34.5, 2.8), flNJ, { who: gj, ball: xball('vjb'), noFX: true }); gj.opacity(.5 * op); if (sJ.phase === 'flight') flightTrail('vjN', COL.redl, flNJ, sJ.ft, { comet: .4, op: .8 });
           const sX = doServe(lt, cFX, loop(lt, 35, 2.8), flFX, {}); if (sX.phase === 'flight') flightTrail('vjF', COL.lime, flFX, sX.ft, { comet: .4 });
-          ANCH.gj = gj.P.head.clone().add(V3(0, .7, 0)); ANCH.mj = M.P.head.clone().add(V3(0, .7, 0));
+          ANCH.gj = gj.P.head.clone().add(V3(0, RIG.headR + .3, 0)); ANCH.mj = M.P.head.clone().add(V3(0, RIG.headR + .3, 0));
           const fy = Math.min(gj.P.anL.y, gj.P.anR.y) - RIG.ankle; if (fy > .08) { const f = gj.P.anL.y < gj.P.anR.y ? gj.P.anL : gj.P.anR; strip('vgap', COL.redl, [V3(f.x, .06, f.z), V3(f.x, fy + .05, f.z)], .05, op, 2); ring('vgapr', COL.redl, V3(f.x, 0, f.z), .5, op * .8); }
           ring('vmjr', COL.lime, M.P.anR.clone().setY(0), .55, op * .8 * (M.P.heelR > 20 ? 1 : .4));
         }
@@ -2497,11 +2572,12 @@ const FILM_STRIP = canvasTex(2048, 512, (g, w, h) => {
     },
     update(lt) {
       if (lt < 14.6) {
-        M.vis(false); strip3.visible = true; strip3.material.opacity = win(lt, 1, 13.6, 1, 1.2);
+        strip3.visible = true; strip3.material.opacity = win(lt, 1, 13.6, 1, 1.2);
         const conv = eio(inv(11.6, 14.4, lt));
-        FR.forEach((s, i) => { const g = ghost('xf' + i, COL.ivory, .45); const root = V3(1.4, 0, ZS[i]).lerp(SERVER.root, conv); g.apply(servePose(sCfg({ root }), s)); g.opacity(.62 * win(lt, 1.6 + i * .25, 15, .5, .5)); });
+        if (conv > .62) M.apply(servePose(cfg, 1)); else M.vis(false); // the frames collapse into the solid ninja
+        FR.forEach((s, i) => { const g = ghost('xf' + i, COL.ivory, .45); const root = V3(1.4, 0, ZS[i]).lerp(SERVER.root, conv); g.apply(servePose(sCfg({ root }), s)); g.opacity(.62 * (1 - .72 * conv) * win(lt, 1.6 + i * .25, 15, .5, .5)); });
       } else if (lt < 30.6) {
-        if (lt < 21.2) { M.apply(servePose(cfg, 1)); FR.forEach((s, i) => { if (i % 2) return; const g = ghost('xf' + i, COL.ivory, .45); g.apply(servePose(cfg, s)); g.opacity(.2 * win(lt, 14.4, 21, .4, .5)); }); }
+        if (lt < 21.2) { M.apply(servePose(cfg, 1)); FR.forEach((s, i) => { if (i % 2) return; const g = ghost('xf' + i, COL.ivory, .45); g.apply(servePose(cfg, s)); g.opacity(.15 * win(lt, 14.4, 21, .4, .5)); }); }
         else if (lt < 25.8) { M.apply(servePose(cfg, 0)); for (let i = 0; i < 10; i++) { const p = V3(-5 + i * 1.05, 0, 17), u = inv(21.6 + i * .12, 22.1 + i * .12, lt); xball('x10' + i).set(p.clone().setY(BALL_R + (1 - u * u) * 6 * (u < 1 ? 1 : 0)), 0, u > 0 ? win(lt, 21.6, 25.6, .2, .3) : 0); } }
         else { M.apply(readyPose({ root: SERVER.root, F: V3(0, 0, -1) })); [[15.5, 22.6, COL.redl], [9.5, 15.5, COL.amber], [7, 9.5, COL.grn]].forEach(([a, b, c], i) => zone('xz' + i, c, -10, a, 10, b, .24 * win(lt, 26 + i * .3, 30.4, .4, .4))); }
       } else if (lt < 44.4) {
@@ -2510,7 +2586,7 @@ const FILM_STRIP = canvasTex(2048, 512, (g, w, h) => {
         GO.forEach((os, gi) => { disc('xpd' + gi, gi === 0 ? COL.lime : COL.ivory, V3(GC[gi], 0, 12.6), 1.3 + os.length * .35, .16 * op * sm(inv(31 + gi * .5, 31.6 + gi * .5, lt))); ring('xpr' + gi, gi === 0 ? COL.lime : COL.ivory, V3(GC[gi], 0, 12.6), 1.4 + os.length * .35, .5 * op * sm(inv(31 + gi * .5, 31.6 + gi * .5, lt))); });
       } else if (lt < 52.4) {
         M.apply(servePose(cfg, 0)); B.set(ballInHand(M.P));
-        ANCH.cr1 = M.P.head.clone().add(V3(.9, .1, 0)); ANCH.cr2 = M.P.chest.clone().add(V3(1.2, 0, 0)); ANCH.cr3 = M.P.pelvis.clone().add(V3(1.3, 0, 0));
+        ANCH.cr1 = M.P.head.clone().add(V3(RIG.headR + .35, .2, 0)); ANCH.cr2 = M.P.chest.clone().add(V3(1.25, 0, 0)); ANCH.cr3 = M.P.pelvis.clone().add(V3(1.2, 0, 0));
       } else {
         M.apply(servePose(cfg, 0)); pad.visible = true;
         const k = eo(inv(52.6, 54.2, lt)); pad.position.set(0, 2.2 + k * 1.2 + Math.sin(lt * 1.3) * .08, 14); pad.rotation.set(.15, lt * .9, Math.sin(lt * .7) * .1);
