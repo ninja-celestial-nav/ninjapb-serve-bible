@@ -320,6 +320,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 {
 // ================================================================ utils
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
@@ -642,9 +643,10 @@ const TK = { h: .74, yP: .6, yH: .68 }; // serve-motion targets authored for an 
 const NV = { navy: 0x29335a, navy2: 0x37436f, skin: 0xf3d3bb, lime: 0xcfeb2e, white: 0xf4f4f0, pink: 0xf3a2a0, eye: 0x111214 };
 const fabricM = std(NV.navy, { roughness: .58 }), fabric2M = std(NV.navy2, { roughness: .55 }), skinM = std(NV.skin, { roughness: .42 }), limeTrimM = std(NV.lime, { roughness: .42, emissive: C(NV.lime), emissiveIntensity: .06 }), whiteM = std(NV.white, { roughness: .45 }), pinkM = std(NV.pink, { roughness: .7 }), eyeM = std(NV.eye, { roughness: .12, metalness: .1 });
 const jointM = fabricM;
-const padFaceM = std(COL.red, { roughness: .45, metalness: .05 });
-const padEdgeM = std(0x161513, { roughness: .4 });
-const padGrip = std(0x2a2724, { roughness: .9 });
+const padFaceM = std(0x26282e, { roughness: .34, metalness: .35 });
+const padEdgeM = limeTrimM;
+const padGrip = std(0x1d1e22, { roughness: .7 });
+const padWrapM = std(0xebebe6, { roughness: .85 });
 function paddleGeo() {
   const w = .66, h = .92, r = .16, s = new THREE.Shape();
   s.moveTo(-w / 2 + r, 0); s.lineTo(w / 2 - r, 0); s.quadraticCurveTo(w / 2, 0, w / 2, r); s.lineTo(w / 2, h - r); s.quadraticCurveTo(w / 2, h, w / 2 - r, h); s.lineTo(-w / 2 + r, h); s.quadraticCurveTo(-w / 2, h, -w / 2, h - r); s.lineTo(-w / 2, r); s.quadraticCurveTo(-w / 2, 0, -w / 2 + r, 0);
@@ -654,6 +656,20 @@ function paddleGeo() {
 }
 const PADG = paddleGeo();
 const HANDLEG = new THREE.CylinderGeometry(.06, .07, .46, 14); HANDLEG.translate(0, .06, 0);
+// Sculta-style paddle trim: lime edge guard, lime N on both faces, white grip wrap
+function rrShape(w, h, r, y0) {
+  const s = new THREE.Shape(); s.moveTo(-w / 2 + r, y0); s.lineTo(w / 2 - r, y0); s.quadraticCurveTo(w / 2, y0, w / 2, y0 + r); s.lineTo(w / 2, y0 + h - r); s.quadraticCurveTo(w / 2, y0 + h, w / 2 - r, y0 + h); s.lineTo(-w / 2 + r, y0 + h); s.quadraticCurveTo(-w / 2, y0 + h, -w / 2, y0 + h - r); s.lineTo(-w / 2, y0 + r); s.quadraticCurveTo(-w / 2, y0, -w / 2 + r, y0); return s;
+}
+const PADEDGEG = (() => { const o = rrShape(.72, .98, .19, .24), i = rrShape(.64, .9, .15, .28); o.holes.push(i); const g = new THREE.ExtrudeGeometry(o, { depth: .08, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 2, curveSegments: 10 }); g.translate(0, 0, -.04); return g; })();
+const NLOGOG = (() => { const w = .3, h = .36, t = .07, k = t * 1.9, P = [[-w / 2, -h / 2], [-w / 2 + t, -h / 2], [-w / 2 + t, h / 2 - k], [w / 2 - t, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [w / 2 - t, h / 2], [w / 2 - t, -h / 2 + k], [-w / 2 + t, h / 2], [-w / 2, h / 2]];
+  const s = new THREE.Shape(P.map(([x, y]) => new THREE.Vector2(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: .012, bevelEnabled: false }); g.translate(0, .73, 0); return g; })();
+const WRAPG = (() => { const pts = []; for (let i = 0; i <= 160; i++) { const u = i / 160, a = u * TAU * 7; pts.push(V3(Math.cos(a) * .072, -.15 + u * .36, Math.sin(a) * .072)); } return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 220, .016, 6, false); })();
+const THROATG = new THREE.CylinderGeometry(.085, .07, .06, 16); THROATG.translate(0, .26, 0);
+function paddleTrim(g, ghostMat) {
+  const add = (geo, mat, f) => { const m = new THREE.Mesh(geo, ghostMat || mat); m.castShadow = !ghostMat; if (f) f(m); g.add(m); return m; };
+  add(PADEDGEG, padEdgeM); add(THROATG, padEdgeM);
+  if (!ghostMat) { add(NLOGOG, padEdgeM, m => m.position.z = .036); add(NLOGOG, padEdgeM, m => { m.rotation.y = Math.PI; m.position.z = -.036; }); add(WRAPG, padWrapM); }
+}
 // head parts on a unit sphere: +z is the face, +x is the ninja's left
 const FACEG = new THREE.SphereGeometry(1.012, 40, 18, Math.PI / 2 - .8, 1.6, .96, .66);
 const MASKG = new THREE.SphereGeometry(1.032, 40, 14, Math.PI / 2 - .98, 1.96, 1.58, .74);
@@ -661,7 +677,21 @@ const BANDG = new THREE.TorusGeometry(.885, .11, 12, 56); BANDG.rotateX(Math.PI 
 const TAILG = new THREE.BoxGeometry(.62, .17, .05); TAILG.translate(.31, 0, 0);
 const BELTG = new THREE.TorusGeometry(1, .085, 10, 44); BELTG.rotateX(Math.PI / 2);
 const BOXG = new THREE.BoxGeometry(1, 1, 1);
+const WRAPRG = new THREE.TorusGeometry(1, .13, 8, 28); WRAPRG.rotateX(Math.PI / 2); // lime leg wraps
+const toeM = std(0x161a2e, { roughness: .7 }); // tabi split-toe groove
 const sdir = (th, az) => V3(Math.sin(th) * Math.sin(az), Math.cos(th), Math.sin(th) * Math.cos(az));
+// ---------------------------------------------------------------- the Sculta-built head (film/ninja-head.glb): hood, N plate, headband and four faces
+// parts are authored on a unit head (+z is the face); each face set = eyes, shine, brows, cheeks
+const EXPRS = ['determined', 'happy', 'wink', 'surprised'];
+const browM = std(0x3a2820, { roughness: .7 }), steelM = std(0xc9ced8, { roughness: .3, metalness: .6 }), shineM = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const headMat = (name, M) => ({ navy: M.head, navy_trim: fabric2M, lime: limeTrimM, skin: skinM, eye: eyeM, shine: shineM, blush: pinkM, brow: browM, steel: steelM })[name] || M.head;
+let HEADKIT = null;
+try {
+  const gl = await new GLTFLoader().loadAsync(qs.get('headglb') || '/film/ninja-head.glb');
+  const kit = { shared: [], faces: {} }; EXPRS.forEach(e => kit.faces[e] = []);
+  gl.scene.traverse(o => { if (!o.isMesh) return; const [part, ex] = o.name.split('_'); const it = { part, geo: o.geometry, mat: o.material.name, sc: o.scale.x }; if (ex && kit.faces[ex]) kit.faces[ex].push(it); else kit.shared.push(it); });
+  HEADKIT = kit;
+} catch (e) { console.warn('ninja head failed to load; using the built-in head', e); }
 class Mannequin {
   constructor(o = {}) {
     this.g = new THREE.Group(); scene.add(this.g); this.ghost = !!o.ghost;
@@ -680,26 +710,45 @@ class Mannequin {
     const M = this.mats;
     // head
     this.hg = new THREE.Group(); this.g.add(this.hg);
-    this.hood = P(SPH, M.head, this.hg); if (!G) { this.face = P(FACEG, skinM, this.hg, false); this.mask = P(MASKG, M.head, this.hg, false); }
-    this.eyes = G ? [] : [-1, 1].map(sg => { const p = sdir(1.33, .3 * sg); const e = P(SPH, eyeM, this.hg, false); e.position.copy(p); e.scale.set(.095, .115, .05); e.lookAt(p.clone().multiplyScalar(2)); if (!G) { const h = P(SPH, whiteM, this.hg, false); h.position.copy(sdir(1.29, .3 * sg - .03)).multiplyScalar(1.035); h.scale.setScalar(.022); } return e; });
-    if (!G) [-1, 1].forEach(sg => { const p = sdir(1.55, .6 * sg).multiplyScalar(1.004); const c = P(SPH, pinkM, this.hg, false); c.position.copy(p); c.scale.set(.15, .1, .035); c.lookAt(p.clone().multiplyScalar(2)); });
-    this.band = P(BANDG, limeTrimM, this.hg); this.band.position.y = .46; this.band.rotation.x = -.06;
-    const kp = sdir(1.1, 1.5).multiplyScalar(1.07); this.knot = P(SPH, limeTrimM, this.hg); this.knot.position.copy(kp); this.knot.scale.set(.15, .15, .12);
-    this.tails = [[-.45, -.2], [-.8, -.72]].map(([ry, rz]) => { const pv = new THREE.Group(); pv.position.copy(kp); this.hg.add(pv); const t = P(TAILG, limeTrimM, pv); pv.userData = { ry, rz }; return pv; });
+    if (!G && HEADKIT) {
+      const mk = (it, parent) => { const m = new THREE.Mesh(it.geo, headMat(it.mat, M)); m.scale.setScalar(it.sc); m.castShadow = it.part === 'head' || it.part === 'headband'; m.receiveShadow = true; parent.add(m); return m; };
+      // ribbon tails hang from the back bow and flutter around it
+      const TP = V3(0, .37, -1.0); this.tails = [];
+      for (const it of HEADKIT.shared) {
+        if (it.part !== 'tails') { mk(it, this.hg); continue; }
+        const pv = new THREE.Group(); pv.position.copy(TP); this.hg.add(pv); pv.userData = { ry: 0, rz: 0, rx: 0 }; const m = mk(it, pv); m.position.copy(TP).negate(); this.tails.push(pv);
+      }
+      // four faces; the eyes sit in a pivot so they can blink
+      this.faces = {}; this.eyePiv = {};
+      for (const e of EXPRS) {
+        const fg = new THREE.Group(); this.hg.add(fg); const ep = new THREE.Group(); ep.position.set(0, .03, .9); fg.add(ep);
+        for (const it of HEADKIT.faces[e]) { if (it.part === 'eyes' || it.part === 'shine') { const m = mk(it, ep); m.position.set(0, -.03, -.9); } else mk(it, fg); }
+        fg.visible = e === 'determined'; this.faces[e] = fg; this.eyePiv[e] = ep;
+      }
+      this.expr = 'determined';
+    } else {
+      this.hood = P(SPH, M.head, this.hg); if (!G) { this.face = P(FACEG, skinM, this.hg, false); this.mask = P(MASKG, M.head, this.hg, false); }
+      this.eyes = G ? [] : [-1, 1].map(sg => { const p = sdir(1.33, .3 * sg); const e = P(SPH, eyeM, this.hg, false); e.position.copy(p); e.scale.set(.095, .115, .05); e.lookAt(p.clone().multiplyScalar(2)); if (!G) { const h = P(SPH, whiteM, this.hg, false); h.position.copy(sdir(1.29, .3 * sg - .03)).multiplyScalar(1.035); h.scale.setScalar(.022); } return e; });
+      if (!G) [-1, 1].forEach(sg => { const p = sdir(1.55, .6 * sg).multiplyScalar(1.004); const c = P(SPH, pinkM, this.hg, false); c.position.copy(p); c.scale.set(.15, .1, .035); c.lookAt(p.clone().multiplyScalar(2)); });
+      this.band = P(BANDG, limeTrimM, this.hg); this.band.position.y = .46; this.band.rotation.x = -.06;
+      const kp = sdir(1.1, 1.5).multiplyScalar(1.07); this.knot = P(SPH, limeTrimM, this.hg); this.knot.position.copy(kp); this.knot.scale.set(.15, .15, .12);
+      this.tails = [[-.45, -.2], [-.8, -.72]].map(([ry, rz]) => { const pv = new THREE.Group(); pv.position.copy(kp); this.hg.add(pv); const t = P(TAILG, limeTrimM, pv); pv.userData = { ry, rz }; return pv; });
+    }
     // body
     this.torso = P(SPH, M.torso);
     if (!G) { this.lap1 = P(CYL, fabric2M, this.g, false); this.lap2 = P(CYL, fabric2M, this.g, false); }
-    this.belt = P(BELTG, limeTrimM); this.bknot = P(SPH, limeTrimM); this.btails = [P(CYL, limeTrimM), P(CYL, limeTrimM)];
+    this.belt = P(BELTG, limeTrimM); this.bknot = P(SPH, limeTrimM); this.btails = [P(BOXG, limeTrimM), P(BOXG, limeTrimM)];
     this.shorts = P(SPH, M.hips);
     this.j = {}; for (const [k, mat] of [['shL', M.torso], ['shR', M.torso], ['elL', M.armL], ['elR', M.armR], ['knL', M.legs], ['knR', M.legs]]) this.j[k] = P(SPH, mat);
     this.seg = {}; for (const [k, mat] of [['uaL', M.armL], ['uaR', M.armR], ['faL', M.armL], ['faR', M.armR], ['thL', M.legs], ['thR', M.legs], ['shinL', M.legs], ['shinR', M.legs]]) this.seg[k] = P(CYL, mat);
-    this.cuffs = [P(CYL, limeTrimM), P(CYL, limeTrimM)]; this.socks = [P(CYL, limeTrimM), P(CYL, limeTrimM)];
+    this.cuffs = [P(CYL, limeTrimM), P(CYL, limeTrimM)]; this.socks = [P(CYL, M.legs), P(CYL, M.legs)]; this.wraps = [0, 1].map(() => [P(WRAPRG, limeTrimM), P(WRAPRG, limeTrimM)]);
     this.hands = [P(SPH, skinM), P(SPH, skinM)]; this.thumbs = G ? [] : [P(SPH, skinM), P(SPH, skinM)];
-    this.shoes = [0, 1].map(() => ({ up: P(SPH, fabricM), sole: P(SPH, whiteM), heel: P(SPH, limeTrimM), laces: G ? [] : [0, 1, 2].map(() => P(BOXG, whiteM, this.g, false)) }));
+    this.shoes = [0, 1].map(() => ({ up: P(SPH, fabricM), sole: P(SPH, whiteM), heel: P(SPH, fabric2M), laces: G ? [] : [P(BOXG, toeM, this.g, false)] }));
     // paddle
     this.pad = new THREE.Group(); this.g.add(this.pad);
     const pf = new THREE.Mesh(PADG, G ? gm : (o.padMat || this.mats.paddle)); pf.castShadow = !G; this.pad.add(pf);
     const ph = new THREE.Mesh(HANDLEG, G ? gm : padGrip); ph.castShadow = !G; this.pad.add(ph);
+    paddleTrim(this.pad, G ? gm : null);
     this.padFace = pf; this.showPaddle = true;
     if (G) { // depth pre-pass twins: each ghost hides its own inner layers, so it reads as one clean translucent figure
       const dm = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true });
@@ -712,6 +761,12 @@ class Mannequin {
   opacity(a) { if (this.gm) { this.gm.opacity = a; this.g.visible = a > .01; } }
   glow(k, v) { if (!this.ghost) this.mats[k].emissiveIntensity = v; }
   glowAll(v) { for (const k in this.mats) this.glow(k, v); }
+  // show one of the four faces; b (0..1) closes the open eyes for a blink
+  face(e, b = 0) {
+    if (!this.faces) return; if (!this.faces[e]) e = 'determined';
+    if (e !== this.expr) { this.faces[this.expr].visible = false; this.faces[e].visible = true; this.expr = e; }
+    const k = 1 - .92 * clamp(b); this.eyePiv[e].scale.set(1, e === 'happy' ? 1 : k, 1);
+  }
   limb(m, a, b, r0, r1) { m.position.copy(a).add(b).multiplyScalar(.5); tmpV.copy(a).sub(b); const l = tmpV.length(); m.quaternion.setFromUnitVectors(UP, tmpV.normalize()); m.scale.set((r0 + r1) / 2, l, (r0 + r1) / 2); }
   orient(m, x, y, z, s) { tmpM.makeBasis(x, y, z); m.quaternion.setFromRotationMatrix(tmpM); m.scale.set(s[0], s[1], s[2]); }
   apply(P) {
@@ -732,7 +787,7 @@ class Mannequin {
     const wb = P.waist.clone().addScaledVector(up, .1 * k);
     this.belt.position.copy(wb); this.orient(this.belt, pxL, UP, pf, [.74 * k, 1.15 * k, .58 * k]);
     const bk = wb.clone().addScaledVector(pf, .59 * k); this.bknot.position.copy(bk); this.orient(this.bknot, pxL, UP, pf, [.11 * k, .1 * k, .07 * k]);
-    this.btails.forEach((t, i) => this.limb(t, bk.clone().addScaledVector(pxL, (i ? .05 : -.05) * k), bk.clone().addScaledVector(pxL, (i ? .14 : -.12) * k).addScaledVector(UP, -.34 * k).addScaledVector(pf, .04), .035 * k, .035 * k));
+    this.btails.forEach((t, i) => { const a = bk.clone().addScaledVector(pxL, (i ? .05 : -.05) * k), b = bk.clone().addScaledVector(pxL, (i ? .14 : -.12) * k).addScaledVector(UP, -.34 * k).addScaledVector(pf, .04); const y = a.clone().sub(b), l = y.length(); y.normalize(); const z = pf.clone().addScaledVector(y, -pf.dot(y)).normalize(), x = V3().crossVectors(y, z); t.position.copy(a).add(b).multiplyScalar(.5); this.orient(t, x, y, z, [.085 * k, l, .02 * k]); });
     this.shorts.position.copy(P.pelvis).addScaledVector(UP, .02); this.orient(this.shorts, pxL, UP, pf, [.82 * k, .52 * k, .64 * k]);
     // arms: cuffs, hands, thumbs
     [[P.wrL, P.elL, 0, -1], [P.wrR, P.elR, 1, 1]].forEach(([w, e, i, sg]) => {
@@ -744,14 +799,15 @@ class Mannequin {
     // socks and sneakers
     [[P.anL, P.fdL, P.heelL, P.knL, 0], [P.anR, P.fdR, P.heelR, P.knR, 1]].forEach(([a, d, lift, kn, i]) => {
       const sd = a.clone().sub(kn).normalize(); this.limb(this.socks[i], a.clone().addScaledVector(sd, -.2 * k), a.clone().addScaledVector(sd, .03), .19 * k, .19 * k);
+      this.wraps[i].forEach((w, j) => { w.position.copy(a).addScaledVector(sd, (-.24 + j * .1) * k); w.quaternion.setFromUnitVectors(UP, sd); w.scale.setScalar(.2 * k); });
       const fd = d.clone(); fd.y = 0; fd.normalize(); const pitch = lift * D2R;
       const dir = fd.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(UP, -Math.sin(pitch));
       const side = V3().crossVectors(UP, dir).normalize(), up2 = V3().crossVectors(dir, side);
       const S = this.shoes[i], c = a.clone().addScaledVector(dir, .17 * k); c.y = Math.max(a.y - .1, .17 + Math.sin(pitch) * .14);
       S.up.position.copy(c); this.orient(S.up, side, up2, dir, [.22 * k, .16 * k, .4 * k]);
       S.sole.position.copy(c).addScaledVector(up2, -.1 * k); this.orient(S.sole, side, up2, dir, [.24 * k, .075 * k, .43 * k]);
-      S.heel.position.copy(c).addScaledVector(dir, -.33 * k).addScaledVector(up2, .02); this.orient(S.heel, side, up2, dir, [.17 * k, .11 * k, .09 * k]);
-      S.laces.forEach((l, j) => { l.position.copy(c).addScaledVector(dir, (.04 + j * .1) * k).addScaledVector(up2, (.15 - j * .012) * k); this.orient(l, side, up2, dir, [.17 * k, .022 * k, .035 * k]); });
+      S.heel.position.copy(c).addScaledVector(dir, -.3 * k).addScaledVector(up2, .02); this.orient(S.heel, side, up2, dir, [.19 * k, .13 * k, .12 * k]);
+      S.laces.forEach(l => { l.position.copy(c).addScaledVector(dir, .3 * k).addScaledVector(up2, .02 * k).addScaledVector(side, (i ? -.05 : .05) * k); this.orient(l, side, up2, dir, [.016 * k, .15 * k, .17 * k]); });
     });
     // paddle
     this.pad.visible = this.showPaddle;
@@ -771,7 +827,7 @@ class Mannequin {
     { const h = Math.hypot(fwd.x, fwd.z) || 1, pitch = clamp(Math.atan2(fwd.y, h), -.5, .4); fwd.set(fwd.x / h * Math.cos(pitch), Math.sin(pitch), fwd.z / h * Math.cos(pitch)); } // a big head only nods a little
     const x = V3().crossVectors(up, fwd).normalize(), y = V3().crossVectors(fwd, x).normalize();
     tmpM.makeBasis(x, y, fwd); this.hg.quaternion.setFromRotationMatrix(tmpM); this.hg.position.copy(P.head); this.hg.scale.setScalar(RIG.headR);
-    this.tails.forEach((t, i) => { t.rotation.set(0, t.userData.ry + Math.sin(FT * 2.6 + i) * .1, t.userData.rz + Math.sin(FT * 3.4 + i * 1.7) * .12); });
+    this.tails.forEach((t, i) => { t.rotation.set((t.userData.rx ?? 0) + Math.sin(FT * 2.2 + i) * .05, t.userData.ry + Math.sin(FT * 2.6 + i) * .1, t.userData.rz + Math.sin(FT * 3.4 + i * 1.7) * .12); });
     this.lookDir = fwd;
   }
 }
@@ -1016,6 +1072,30 @@ function finalize() {
   }
 }
 const sceneAt = t => { for (const s of SC) if (t < s.t1) return s; return SC[SC.length - 1]; };
+// ---------------------------------------------------------------- the ninja's face per chapter: [local time, face]
+// determined for technique, surprised for faults and big numbers, happy for wins, wink for the links and codes
+const FACES = {
+  prologue: [[0, 'determined'], [12.4, 'happy'], [24.4, 'determined'], [36.4, 'happy']],
+  rank: [[0, 'happy'], [4.6, 'surprised'], [10.6, 'happy'], [16.4, 'surprised'], [23.2, 'happy']],
+  kyle: [[0, 'happy'], [7.6, 'determined'], [14.2, 'surprised'], [21.1, 'determined'], [71.8, 'happy']],
+  jaume: [[0, 'determined'], [31.2, 'surprised'], [36.4, 'determined'], [46, 'wink'], [50.4, 'determined'], [60.4, 'wink']],
+  prime: [[0, 'determined'], [46.6, 'happy']],
+  enh1: [[0, 'determined'], [41.4, 'surprised'], [46.8, 'determined'], [57, 'happy']],
+  enh2: [[0, 'determined'], [62.2, 'surprised'], [65.8, 'determined'], [69.2, 'happy']],
+  code: [[0, 'happy'], [22.4, 'determined'], [40.4, 'happy']],
+  check: [[0, 'determined'], [43.6, 'wink']],
+  menu: [[0, 'happy'], [31, 'wink']],
+  coach: [[0, 'happy'], [30.8, 'wink'], [44.4, 'determined'], [52.4, 'wink']],
+  end: [[0, 'happy'], [20, 'wink']],
+};
+function faceAt(t) {
+  const s = sceneAt(t), lt = t - s.t0, K = FACES[s.id] || [[0, 'determined']];
+  let i = 0; while (i + 1 < K.length && K[i + 1][0] <= lt) i++;
+  const since = lt - K[i][0], e = K[i][1];
+  let b = since < .18 ? Math.sin(Math.PI * since / .18) : 0; // a quick blink as the face changes
+  const ph = (t + 1.3) % 3.9; if (ph < .15) b = Math.max(b, Math.sin(Math.PI * ph / .15)); // idle blink
+  return { e, b };
+}
 
 // ================================================================ camera rail
 const camL = V3(), camP = V3();
@@ -1308,6 +1388,7 @@ function renderAt(t, wall) {
   resetFrame();
   const s = sceneAt(t);
   s.update && s.update(t - s.t0, s, t);
+  if (M.faces) { const f = faceAt(t); M.face(f.e, f.b); }
   // heads follow the ball
   if (B.g.visible) { const bp = B.g.position; if (M.g.visible && M.P && M.P.autoLook) M.aimHead(bp); for (const k in ghosts) { const g = ghosts[k]; if (g.g.visible && g.P && g.P.autoLook) g.aimHead(bp); } }
   fxImpact();
@@ -2581,7 +2662,7 @@ const FILM_STRIP = canvasTex(2048, 512, (g, w, h) => {
     init() {
       strip3 = new THREE.Mesh(new THREE.PlaneGeometry(23, 6.6), new THREE.MeshBasicMaterial({ map: FILM_STRIP, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide }));
       strip3.rotation.y = Math.PI / 2; strip3.position.set(-.8, 3.4, 11.4); scene.add(strip3); OWN.push(strip3);
-      pad = new THREE.Group(); const f = new THREE.Mesh(PADG, padFaceM); f.castShadow = true; const h = new THREE.Mesh(HANDLEG, padGrip); pad.add(f, h); pad.scale.setScalar(1.9); scene.add(pad); OWN.push(pad);
+      pad = new THREE.Group(); const f = new THREE.Mesh(PADG, padFaceM); f.castShadow = true; const h = new THREE.Mesh(HANDLEG, padGrip); pad.add(f, h); paddleTrim(pad); pad.scale.setScalar(1.9); scene.add(pad); OWN.push(pad);
     },
     update(lt) {
       if (lt < 14.6) {
